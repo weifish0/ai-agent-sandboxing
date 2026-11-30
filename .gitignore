@@ -1,0 +1,42 @@
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/*
+!.vscode/extensions.json
+.idea/
+
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+
+# Node
+node_modules/
+dist/
+
+# Large virtualization artifacts (generate via scripts in environments/)
+*.img
+*.ext4
+*.qcow2
+*.raw
+*.iso
+*.squashfs
+vmlinux*
+*.tar.gz
+*.tar.zst
+
+# Raw media & temporary logs
+*.mp4
+*.mov
+*.mkv
+*.log
+tmp/

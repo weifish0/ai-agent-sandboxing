@@ -95,3 +95,19 @@ Use a Conventional Commit PR title (e.g., `feat(bench): add gVisor cold-start la
 - [ ] Numbers / claims match verified outputs
 - [ ] Approved -> ready for **Squash and merge**
 ```
+
+## 7. Shared Experiment VMs (GCP)
+
+The team shares two pre-provisioned GCE VMs. Every runtime under test (Docker/runc, gVisor, Kata, Firecracker) is already installed. Full guide: [`docs/vm-access.md`](docs/vm-access.md).
+
+| VM | Role | Zone |
+| --- | --- | --- |
+| `sandbox-lab` | Performance suites only (keep it quiet for timing runs) | `asia-east1-b` |
+| `sandbox-lab-2` | Security suites, LLM experiments, ad-hoc testing | `asia-east1-b` |
+
+- **Project**: `project-3c0b3f3e-f09c-41ac-aff`. Spend comes out of one teammate's credits, and a budget alert is set.
+- **Access**: sign in to gcloud with your own Google account (each teammate's account is granted access). You can start, stop, and SSH into the VMs (with sudo). You cannot create or delete VMs.
+- **Stop the VM when you are done** (`gcloud compute instances stop ...`). A running VM costs about NT$12/hour. Before stopping, check with `who` that no teammate is still using it.
+- **Don't leave secrets on the VMs**: pass your own `GEMINI_API_KEY` inline for a single command. Never write it to files, `.bashrc`, or the repo.
+- **Work in your own clone** (`~/ai-agent-sandboxing`), and push results through a PR like any other change. The VM is not a source of truth.
+- Don't run benchmarks on `sandbox-lab` while someone else is running one. Concurrent runs corrupt timing data.

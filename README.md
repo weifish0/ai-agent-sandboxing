@@ -69,13 +69,13 @@ python3 slides/build_data.py
 
 ## Team
 
-| Student ID | Name |
-| --- | --- |
-| 114062306 | 沈言 |
-| 112062313 | 柯俊安 |
-| 113000125 | 鄭名緯 |
+| Student ID | Name | Workstream |
+| --- | --- | --- |
+| 114062306 | 沈言 | Security: isolation and escape evaluation |
+| 112062313 | 柯俊安 | Performance & microVMs |
+| 113000125 | 鄭名緯 | AI, statistics & integration |
 
-See [AGENTS.md](./AGENTS.md) for the collaboration workflow (feature branches, PR template with AI-usage section, squash merges).
+See [AGENTS.md](./AGENTS.md) for the collaboration workflow (feature branches, PR template with AI-usage section, squash merges, experiment log) and the full work split (§8).
 
 ## References
 

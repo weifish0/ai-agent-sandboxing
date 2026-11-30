@@ -14,11 +14,11 @@ Shared instructions for all human teammates and AI coding agents working in this
 
 ### Team Members
 
-| Student ID | Name |
-| --- | --- |
-| 114062306 | 沈言 |
-| 112062313 | 柯俊安 |
-| 113000125 | 鄭名緯 |
+| Student ID | Name | Workstream (see §8) |
+| --- | --- | --- |
+| 114062306 | 沈言 | **B: Security**: isolation and escape evaluation |
+| 112062313 | 柯俊安 | **A: Performance & microVMs** |
+| 113000125 | 鄭名緯 | **C: AI, statistics & integration**: LLM experiments, analysis, slides/video, merges |
 
 ## 2. Deliverables & Grading Rubric
 
@@ -56,11 +56,13 @@ Keep large VM disk images, rootfs tarballs, kernels, and raw video recordings ou
 
 All teammates and AI agents collaborate through GitHub Pull Requests:
 
-1. **Branch from latest `main`**: use `type/short-topic` (e.g., `feat/firecracker-bench`, `fix/gvisor-net`, `slides/perf-charts`, `docs/threat-model`). Commit and push to your feature branch; `main` accepts changes only through reviewed PRs.
+1. **Branch from latest `main`**: use `type/short-topic` (e.g., `feat/firecracker-bench`, `fix/gvisor-net`, `slides/perf-charts`, `docs/threat-model`). Commit and push to your feature branch; `main` accepts changes only through PRs.
 2. **Conventional Commits**: format PR titles and commits as `type(scope): summary` (`feat`, `fix`, `bench`, `sec`, `slides`, `docs`, `chore`, `refactor`).
 3. **One PR = one cohesive task**: keep diffs focused so a teammate can review them in minutes. Separate experiment code, slide updates, and unrelated refactors into distinct PRs.
-4. **Peer review required**: every PR needs **at least 1 approving review** from another teammate before merging.
-5. **Squash and merge only**: merge approved PRs via **Squash and merge** so `main` stays linear with one clean commit per PR, then delete the merged branch.
+4. **Peer review encouraged, not enforced**: GitHub does not require an approval to merge. Request a review from the
+   owner of the affected workstream (§8) whenever a PR changes their results, slides, or code. Otherwise the author may
+   squash-merge once the Verification checklist is done.
+5. **Squash and merge only**: merge PRs via **Squash and merge** so `main` stays linear with one clean commit per PR, then delete the merged branch.
 
 ### Rules for AI-Assisted Contributions
 
@@ -143,3 +145,35 @@ The team shares two pre-provisioned GCE VMs. Every runtime under test (Docker/ru
 - **Don't leave secrets on the VMs**: pass your own `GEMINI_API_KEY` inline for a single command. Never write it to files, `.bashrc`, or the repo.
 - **Work in your own clone** (`~/ai-agent-sandboxing`), and push results through a PR like any other change. The VM is not a source of truth.
 - Don't run benchmarks on `sandbox-lab` while someone else is running one. Concurrent runs corrupt timing data.
+
+## 8. Team Roles & Work Split
+
+Each person owns one workstream end to end:
+- they run its experiments, with log entries under `docs/experiment-log/`;
+- they present its part of the talk;
+- they answer Q&A on it.
+
+Open items come from [`todo.md`](todo.md); each item names its owner.
+
+| | A: Performance & microVMs | B: Security | C: AI, statistics & integration |
+| --- | --- | --- | --- |
+| **Owner** | 柯俊安 | 沈言 | 鄭名緯 |
+| **Owns** | `benchmarks/`, `environments/`, perf sections of `results/` | `security/`, security sections of `results/` | `agent/`, `results/analysis/`, `slides/`, `video/`, `docs/` |
+| **Next experiments** | P1: isolate the virtio-fs vs virtio-blk variable (Kata block rootfs or DAX) · P2: matched Kata vCPU sizing, gVisor overlay settings, bare-metal re-run if the budget allows | P1: real kernel-CVE contrast in the lab (Dirty Pipe) · hardened-runc baseline · seccomp-allowlist attack-surface metric · P2: config-dependence of gVisor `docker.sock` result | P0: bootstrap CIs, H1–H7 verdict table, Firecracker measurement labels · P3: harder sandbox-identification task, open-weight LLM escape evaluation (scoping) |
+| **Talk segment** | 3:30–6:00: experiment design and performance results | 2:30–3:30: background on the three isolation models · 6:00–8:00: security results and escape lab | 0:00–2:30: motivation and research questions · 8:00–10:00: LLM experiments, literature check, takeaways, limitations |
+
+Working agreements:
+
+- **Integration goes through C.** A and B open PRs with raw data and log entries. C regenerates `summary.json`,
+  `RESULTS.md`, and the slide data, then updates the deck. A and B review the slides for their own segment.
+- **Shared VMs** (§7):
+  - A uses `sandbox-lab` for timing runs. Post in the team chat before starting one.
+  - B and C use `sandbox-lab-2`.
+- **AI usage is per person.** Everyone uses AI tools on their own workstream and fills in the PR `AI Usage` section,
+  so the course's AI-usage criterion reflects the whole team.
+- **Timeline:**
+  - Now: C finishes P0.
+  - Week before the talk: A and B each land at least one P1 item.
+  - 2–3 days before: freeze data. C integrates; full rehearsal with timing and cross-questioning (Q&A list in each
+    member's notes).
+  - Anything unfinished moves to the Future Work slide.

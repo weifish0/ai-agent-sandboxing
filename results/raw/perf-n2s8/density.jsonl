@@ -1,0 +1,14 @@
+{"ts": 1796026087.079438, "runtime": "runc", "rep": 0, "n": 10, "launch_all_s": 0.7774288589998832, "mem_per_sandbox_MiB": 16.41640625}
+{"ts": 1796026104.9952507, "runtime": "runsc", "rep": 0, "n": 10, "launch_all_s": 0.782929396000327, "mem_per_sandbox_MiB": 19.1375}
+{"ts": 1796026122.9901187, "runtime": "runsc-kvm", "rep": 0, "n": 10, "launch_all_s": 0.8472436179999931, "mem_per_sandbox_MiB": 17.137109375}
+{"ts": 1796026146.7606215, "runtime": "kata-clh", "rep": 0, "n": 10, "launch_all_s": 6.557869082000252, "mem_per_sandbox_MiB": 182.176953125}
+{"ts": 1796026173.8061955, "runtime": "kata-qemu", "rep": 0, "n": 10, "launch_all_s": 7.166689645000588, "mem_per_sandbox_MiB": 202.52734375}
+{"ts": 1796026201.4271433, "runtime": "kata-dragonball", "rep": 0, "n": 10, "launch_all_s": 7.75174534100006, "mem_per_sandbox_MiB": 179.4046875}
+{"ts": 1796026221.7150047, "runtime": "runc", "rep": 1, "n": 10, "launch_all_s": 0.6958201440002085, "mem_per_sandbox_MiB": 8.195703125}
+{"ts": 1796026239.5840852, "runtime": "runsc", "rep": 1, "n": 10, "launch_all_s": 0.7873464360000071, "mem_per_sandbox_MiB": 19.76015625}
+{"ts": 1796026257.4885075, "runtime": "runsc-kvm", "rep": 1, "n": 10, "launch_all_s": 0.8153518489998532, "mem_per_sandbox_MiB": 16.851171875}
+{"ts": 1796026281.161237, "runtime": "kata-clh", "rep": 1, "n": 10, "launch_all_s": 6.526846434000618, "mem_per_sandbox_MiB": 181.977734375}
+{"ts": 1796026308.2435138, "runtime": "kata-qemu", "rep": 1, "n": 10, "launch_all_s": 7.180588251999325, "mem_per_sandbox_MiB": 201.80625}
+{"ts": 1796026335.5384681, "runtime": "kata-dragonball", "rep": 1, "n": 10, "launch_all_s": 7.517424404999474, "mem_per_sandbox_MiB": 178.292578125}
+{"ts": 1796026573.310457, "runtime": "firecracker", "rep": 0, "n": 10, "launch_all_s": 1.1478485650004586, "mem_per_sandbox_MiB": 80.62109375}
+{"ts": 1796026590.7281692, "runtime": "firecracker", "rep": 1, "n": 10, "launch_all_s": 1.159871538000516, "mem_per_sandbox_MiB": 75.301953125}

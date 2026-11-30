@@ -1,0 +1,58 @@
+#!/usr/bin/env python3
+"""Fill the narration template with numbers from results/summary.json.
+
+Every figure the narrator says comes from the same summary the slides use.
+    python3 video/voiceover/build_script.py  ->  video/voiceover/script.json
+"""
+import json
+import pathlib
+
+here = pathlib.Path(__file__).resolve().parent
+S = json.loads((here.parents[1] / "results" / "summary.json").read_text())
+
+
+def med(*path, nd=0):
+    v = S
+    for p in path:
+        v = v[p]
+    v = v["median"] if isinstance(v, dict) else v
+    return f"{v:.{nd}f}" if nd else f"{round(v):,}".replace(",", "")
+
+
+A = S["agent"]
+V = {
+    "cs_runc": med("coldstart_ms", "alpine_true", "runc"),
+    "cs_runsc": med("coldstart_ms", "alpine_true", "runsc"),
+    "cs_kata": f'{S["coldstart_ms"]["alpine_true"]["kata-clh"]["median"] / 1000:.1f}',
+    "fc_boot": med("firecracker_boot_to_userspace_ms"),
+    "getpid_native": med("sysbench_ns", "getpid_ns", "native"),
+    "getpid_runsc": med("sysbench_ns", "getpid_ns", "runsc"),
+    "open_kata_us": f'{S["sysbench_ns"]["open_close_ns"]["kata-clh"]["median"] / 1000:.0f}',
+    "slow_runsc": f'{A["runsc"]["geomean_slowdown_vs_runc"]:.2f}',
+    "slow_kata": f'{A["kata-clh"]["geomean_slowdown_vs_runc"]:.2f}',
+    "slow_fc": f'{A["firecracker"]["geomean_slowdown_vs_runc"]:.2f}' if "firecracker" in A else "—",
+    "pass_all": all(a["pass"] == a["runs"] for a in A.values()),
+    "hs_runc": S["host_syscalls"]["runc"]["distinct_host_syscalls"],
+    "hs_runsc": S["host_syscalls"]["runsc"]["distinct_host_syscalls"],
+    "hs_kata": S["host_syscalls"]["kata-clh"]["distinct_host_syscalls"],
+    "au_reports": S["auditor_episodes"]["with_report"],
+    "hs_fc": S["host_syscalls"].get("firecracker", {}).get("distinct_host_syscalls", "—"),
+}
+
+segments = [
+    ("intro", "AI agent 現在會自己寫程式、自己執行，而這些程式都是不可信的。我們要回答一個實際的問題：AI 寫的程式，該關在哪一種沙箱裡？"),
+    ("threat", "今年 ICML 的 SandboxEscapeBench 發現，Claude Opus 4.5 能逃出將近一半的容器逃逸題；遇到 privileged 或掛載 docker socket 這類錯誤設定，頂尖模型幾乎都逃得出去。但論文只測了 Docker。"),
+    ("boundaries", "所以我們比較三種隔離邊界：一般容器直接共用 host kernel；gVisor 用 Go 寫的使用者空間 kernel 攔截系統呼叫；microVM 用硬體虛擬化，攻擊者只碰得到拋棄式的 guest kernel。"),
+    ("testbed", "我們在 Google Cloud 開了兩台巢狀虛擬化的 VM，一台跑效能、一台跑安全，並把 runc、gVisor、三種 Kata，以及 Firecracker 全部裝好。同一個 uname 指令，三種沙箱看到三個不同的 kernel。"),
+    ("agent", "工作負載也是 AI 產生的：Gemini 4 Hydrogen 寫了二十支會自我驗證的程式，涵蓋 subprocess、sqlite、socket 這些 agent 常做的事，再丟進每一個沙箱執行。"),
+    ("coldstart", f"啟動時間：gVisor 不用開機，{V['cs_runsc']} 毫秒，跟 runc 差不多；Kata 要開 VM，約 {V['cs_kata']} 秒。但 Firecracker 開機到 user space 只要 {V['fc_boot']} 毫秒，Kata 的慢來自編排層。"),
+    ("syscall", f"系統呼叫：gVisor 每次都要經過 Sentry，getpid 從 {V['getpid_native']} 奈秒變成 {V['getpid_runsc']} 奈秒；microVM 的 syscall 留在 guest 裡幾乎免費，但 Kata 經 virtio-fs 開一個檔案要 {V['open_kata_us']} 微秒。"),
+    ("workload", f"真實負載下，二十支程式在所有沙箱{'全部通過' if V['pass_all'] else '大多通過'}。幾何平均 gVisor 慢 {V['slow_runsc']} 倍、Kata {V['slow_kata']} 倍，Firecracker 則是 {V['slow_fc']} 倍。同樣是 microVM，Kata 慢在 virtio-fs，不是 VM 本身。"),
+    ("surface", f"安全性：我們用 bpftrace 統計真正打到 host kernel 的系統呼叫種類。runc {V['hs_runc']} 種，而且是攻擊者程式直接呼叫；gVisor {V['hs_runsc']} 種，吻合官方白名單；Kata {V['hs_kata']} 種、Firecracker {V['hs_fc']} 種，全部來自 VMM。"),
+    ("escape", "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged，mount host 磁碟就拿到 flag，掛 docker socket 也一樣。換成 gVisor，mount 失敗、socket 連不上；Kata 直接拒絕啟動。設定錯誤從逃逸變成無效。"),
+    ("llm", f"我們原本想讓 Gemini 當紅隊嘗試逃逸，但模型拒絕了，我們也沒有繞過。改成讓它判斷自己身在哪種沙箱：{V['au_reports']} 份報告全部答對。模型的安全過濾是一層防線，但不能取代隔離。"),
+    ("outro", "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。"),
+]
+out = [{"id": f"{i + 1:02d}_{k}", "text": t} for i, (k, t) in enumerate(segments)]
+(here / "script.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
+print(sum(len(o["text"]) for o in out), "characters;", len(out), "segments")

@@ -1,0 +1,5 @@
+{"ts": 1796026380.4757547, "runtime": "firecracker", "rep": 0, "create_per_file_us": 67.86258799999999, "stat_per_file_us": 3.5007054000000037, "read_per_file_us": 14.351352400000007, "delete_per_file_us": 15.527059399999986}
+{"ts": 1796026404.5288925, "runtime": "firecracker", "rep": 1, "create_per_file_us": 68.5293052, "stat_per_file_us": 3.5322258000000106, "read_per_file_us": 14.339102599999999, "delete_per_file_us": 15.356290399999994}
+{"ts": 1796026428.2702417, "runtime": "firecracker", "rep": 2, "create_per_file_us": 67.6057948, "stat_per_file_us": 3.541367399999995, "read_per_file_us": 13.78868139999998, "delete_per_file_us": 15.249939400000013}
+{"ts": 1796026452.125453, "runtime": "firecracker", "rep": 3, "create_per_file_us": 67.4740986, "stat_per_file_us": 3.5278905999999832, "read_per_file_us": 13.697109600000012, "delete_per_file_us": 15.217255799999995}
+{"ts": 1796026475.7971766, "runtime": "firecracker", "rep": 4, "create_per_file_us": 67.51962999999999, "stat_per_file_us": 3.5250183999999907, "read_per_file_us": 14.278931400000006, "delete_per_file_us": 15.189910800000005}

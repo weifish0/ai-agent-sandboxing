@@ -7,6 +7,7 @@
 ## Verification
 <!-- Commands run, host/runtime versions, or screenshot for HTML slides -->
 - [ ] Tested locally: `<command or steps>`
+- Experiment log: `docs/experiment-log/<entry>.md` <!-- required when the PR runs or changes an experiment -->
 
 ## AI Usage
 <!-- Required for course rubric: tool/model, role, and human verification -->

@@ -1,0 +1,5 @@
+{"ts": 1796026379.4206657, "runtime": "firecracker", "rep": 0, "getpid_ns": 97.0, "open_close_ns": 1308.4, "stat_ns": 478.9, "read_4k_ns": 165.8, "pipe_pingpong_ns": 56972.4, "fork_wait_ns": 136445.9, "mmap_touch_1MiB_ns": 243087.5}
+{"ts": 1796026403.4998384, "runtime": "firecracker", "rep": 1, "getpid_ns": 97.1, "open_close_ns": 1312.2, "stat_ns": 476.9, "read_4k_ns": 166.2, "pipe_pingpong_ns": 56374.9, "fork_wait_ns": 137237.2, "mmap_touch_1MiB_ns": 243003.4}
+{"ts": 1796026427.2444527, "runtime": "firecracker", "rep": 2, "getpid_ns": 98.0, "open_close_ns": 1316.4, "stat_ns": 478.0, "read_4k_ns": 165.8, "pipe_pingpong_ns": 56377.4, "fork_wait_ns": 137747.2, "mmap_touch_1MiB_ns": 241229.4}
+{"ts": 1796026451.1080313, "runtime": "firecracker", "rep": 3, "getpid_ns": 97.4, "open_close_ns": 1302.8, "stat_ns": 478.1, "read_4k_ns": 165.1, "pipe_pingpong_ns": 56929.3, "fork_wait_ns": 138758.4, "mmap_touch_1MiB_ns": 240931.1}
+{"ts": 1796026474.7720497, "runtime": "firecracker", "rep": 4, "getpid_ns": 96.9, "open_close_ns": 1381.3, "stat_ns": 479.8, "read_4k_ns": 165.3, "pipe_pingpong_ns": 52342.7, "fork_wait_ns": 143344.2, "mmap_touch_1MiB_ns": 242975.0}

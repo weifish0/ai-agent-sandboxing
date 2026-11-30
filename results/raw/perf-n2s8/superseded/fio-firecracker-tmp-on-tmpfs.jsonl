@@ -1,0 +1,15 @@
+{"ts": 1796026395.3739743, "runtime": "firecracker", "rep": 0, "job": "seq_write", "bw_MiBps": 200.39138889312744, "iops": 200.391389}
+{"ts": 1796026395.3774395, "runtime": "firecracker", "rep": 0, "job": "seq_read", "bw_MiBps": 3555.555555343628, "iops": 3555.555556}
+{"ts": 1796026395.3775566, "runtime": "firecracker", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 34.46959972381592, "iops": 8824.217578}
+{"ts": 1796026419.221146, "runtime": "firecracker", "rep": 1, "job": "seq_write", "bw_MiBps": 203.01348114013672, "iops": 203.013481}
+{"ts": 1796026419.2213047, "runtime": "firecracker", "rep": 1, "job": "seq_read", "bw_MiBps": 3631.2056732177734, "iops": 3631.205674}
+{"ts": 1796026419.2213566, "runtime": "firecracker", "rep": 1, "job": "rand_read_4k", "bw_MiBps": 37.09785270690918, "iops": 9497.050295}
+{"ts": 1796026442.950308, "runtime": "firecracker", "rep": 2, "job": "seq_write", "bw_MiBps": 200.94191455841064, "iops": 200.941915}
+{"ts": 1796026442.950484, "runtime": "firecracker", "rep": 2, "job": "seq_read", "bw_MiBps": 2666.666666030884, "iops": 2666.666667}
+{"ts": 1796026442.9505355, "runtime": "firecracker", "rep": 2, "job": "rand_read_4k", "bw_MiBps": 35.40231895446777, "iops": 9062.993701}
+{"ts": 1796026466.7960217, "runtime": "firecracker", "rep": 3, "job": "seq_write", "bw_MiBps": 199.68798732757568, "iops": 199.687988}
+{"ts": 1796026466.796166, "runtime": "firecracker", "rep": 3, "job": "seq_read", "bw_MiBps": 3303.225806236267, "iops": 3303.225806}
+{"ts": 1796026466.7962174, "runtime": "firecracker", "rep": 3, "job": "rand_read_4k", "bw_MiBps": 35.66947937011719, "iops": 9131.386861}
+{"ts": 1796026490.458297, "runtime": "firecracker", "rep": 4, "job": "seq_write", "bw_MiBps": 198.98950576782227, "iops": 198.989506}
+{"ts": 1796026490.458473, "runtime": "firecracker", "rep": 4, "job": "seq_read", "bw_MiBps": 2909.0909090042114, "iops": 2909.090909}
+{"ts": 1796026490.4585276, "runtime": "firecracker", "rep": 4, "job": "rand_read_4k", "bw_MiBps": 35.47067165374756, "iops": 9080.491951}

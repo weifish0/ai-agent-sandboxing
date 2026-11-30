@@ -47,7 +47,8 @@ Keep contributions organized so teammates and AI agents can work in parallel wit
 - `security/` — contained, defensive isolation checks and sandbox-escape surface evaluations.
 - `results/` — structured raw metrics (CSV/JSON) and plotting/analysis scripts.
 - `slides/` — HTML presentation deck and lightweight visual assets.
-- `docs/` — architecture notes, threat model, experiment logs, demo script, and aggregated AI usage notes.
+- `docs/` — architecture notes, threat model, demo script, and aggregated AI usage notes.
+- `docs/experiment-log/` — one dated entry per experiment run, including failed, refused, and superseded attempts (see §5.1).
 
 Keep large VM disk images, rootfs tarballs, kernels, and raw video recordings out of git (track scripts/configs that generate them instead).
 
@@ -68,6 +69,36 @@ All teammates and AI agents collaborate through GitHub Pull Requests:
 - **Confine security testing**: keep all escape/isolation tests strictly defensive, educational, and isolated to disposable local/lab sandboxes; document assumptions and mitigations.
 - **HTML slides**: design for 16:9 presentation screens, keep HTML/CSS/JS clean and easy to diff, and verify layout in a browser before requesting review.
 - **Log AI usage in every PR**: fill in the `AI Usage` section honestly so our team has concrete, auditable records for the course's AI-usage grading criterion.
+- **Log every experiment you run**: see §5.1. A result that has no log entry does not count as a result.
+
+### 5.1 Experiment Log (`docs/experiment-log/`)
+
+Every experiment run by an AI agent (or a human) gets an entry, so a teammate can later trace **what was tried, what
+failed, and why the final design looks the way it does**, using only the repo.
+
+1. **One file per experiment**: `docs/experiment-log/YYYY-MM-DD-NN-<slug>.md`, copied from `_template.md`.
+   Add a row to the index in `docs/experiment-log/README.md` in the same PR.
+2. **Log failures, not just successes.** Record aborted runs, harness bugs, refusals, timeouts, and negative or
+   surprising results. These are the entries reviewers need most.
+3. **Record every change made after seeing data.** If a script, parameter, or technique changed because of an
+   observed result, say what changed, why, and whether it applied equally to every runtime. This guards against
+   silently tuning toward a desired outcome.
+4. **Never delete evidence.**
+   - Move abandoned code to an `archive/` folder next to it, with a header saying why it was abandoned.
+   - Move invalidated data to a `superseded/` folder with a README explaining why.
+   - Then link both from the log entry.
+5. **LLM / API calls.** Record:
+   - model, settings (thinking level, temperature, JSON mode), and where the prompt lives;
+   - the raw outcome: `responseId`, `finishReason`, `blockReason`, token usage.
+
+   Keep raw records as JSONL under `results/raw/<run-id>/`. Never write API keys, tokens, or account emails into the
+   repo.
+6. **Provider refusals are results.** Report them with the raw response. Do not reword prompts to get past a
+   safety filter. If the scope changes because of a refusal, the log entry must say so.
+7. **Link the trail.** Each entry names the code commit or branch, the host (see `results/raw/<run-id>/host.json`),
+   the exact commands, and the raw-data paths. PRs that add experiments list their log entries under `Verification`.
+8. **Backfilling.** If an experiment was not logged at the time, reconstruct the entry from session logs or terminal
+   output, and mark it `Backfilled from <source> on <date>`.
 
 ## 6. Pull Request Format
 
@@ -83,6 +114,7 @@ Use a Conventional Commit PR title (e.g., `feat(bench): add gVisor cold-start la
 ## Verification
 <!-- Commands run, host/runtime versions, or screenshot for HTML slides -->
 - [ ] Tested locally: `<command or steps>`
+- Experiment log: `docs/experiment-log/<entry>.md` <!-- required when the PR runs or changes an experiment -->
 
 ## AI Usage
 <!-- Required for course rubric: tool/model, role, and human verification -->

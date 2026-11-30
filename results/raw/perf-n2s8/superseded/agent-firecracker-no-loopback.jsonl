@@ -1,0 +1,40 @@
+{"ts": 1796026543.1766925, "runtime": "firecracker", "rep": 0, "task": "csv_stats", "wall_s": 1.9841, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1777813, "runtime": "firecracker", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2841, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1778789, "runtime": "firecracker", "rep": 0, "task": "small_files", "wall_s": 0.3122, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1779242, "runtime": "firecracker", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.4526, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.177963, "runtime": "firecracker", "rep": 0, "task": "json_transform", "wall_s": 3.2853, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1780024, "runtime": "firecracker", "rep": 0, "task": "regex_logs", "wall_s": 1.8418, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.178043, "runtime": "firecracker", "rep": 0, "task": "gzip_tar", "wall_s": 0.2298, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1780775, "runtime": "firecracker", "rep": 0, "task": "threads_queue", "wall_s": 0.2049, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1781108, "runtime": "firecracker", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.0974, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1781433, "runtime": "firecracker", "rep": 0, "task": "socket_echo", "wall_s": 0.1237, "ok": false, "rc": 1, "tail": "FAIL: unexpected client/setup error: [Errno 101] Network is unreachable\n"}
+{"ts": 1796026543.1781776, "runtime": "firecracker", "rep": 0, "task": "http_localhost", "wall_s": 0.5872, "ok": false, "rc": 0, "tail": "FAIL: <urlopen error [Errno 101] Network is unreachable>\n"}
+{"ts": 1796026543.1782103, "runtime": "firecracker", "rep": 0, "task": "matrix_pure", "wall_s": 0.4823, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.178242, "runtime": "firecracker", "rep": 0, "task": "text_index", "wall_s": 2.5592, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1782737, "runtime": "firecracker", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1609, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1783056, "runtime": "firecracker", "rep": 0, "task": "git_like_objects", "wall_s": 0.5152, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1783366, "runtime": "firecracker", "rep": 0, "task": "pickle_cache", "wall_s": 0.0436, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.178401, "runtime": "firecracker", "rep": 0, "task": "env_and_proc", "wall_s": 0.0283, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.1784413, "runtime": "firecracker", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.0889, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.178474, "runtime": "firecracker", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.231, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026543.178506, "runtime": "firecracker", "rep": 0, "task": "unit_tests", "wall_s": 0.0902, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.814553, "runtime": "firecracker", "rep": 1, "task": "csv_stats", "wall_s": 1.9762, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8146935, "runtime": "firecracker", "rep": 1, "task": "sqlite_crud", "wall_s": 0.2699, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8147438, "runtime": "firecracker", "rep": 1, "task": "small_files", "wall_s": 0.242, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.814782, "runtime": "firecracker", "rep": 1, "task": "subprocess_pipeline", "wall_s": 0.4375, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.814819, "runtime": "firecracker", "rep": 1, "task": "json_transform", "wall_s": 3.2509, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8148544, "runtime": "firecracker", "rep": 1, "task": "regex_logs", "wall_s": 1.8547, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8148882, "runtime": "firecracker", "rep": 1, "task": "gzip_tar", "wall_s": 0.227, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8149211, "runtime": "firecracker", "rep": 1, "task": "threads_queue", "wall_s": 0.3039, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8149652, "runtime": "firecracker", "rep": 1, "task": "multiprocessing_primes", "wall_s": 0.0899, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8149996, "runtime": "firecracker", "rep": 1, "task": "socket_echo", "wall_s": 0.124, "ok": false, "rc": 1, "tail": "FAIL: unexpected client/setup error: [Errno 101] Network is unreachable\n"}
+{"ts": 1796026557.8150444, "runtime": "firecracker", "rep": 1, "task": "http_localhost", "wall_s": 0.5872, "ok": false, "rc": 0, "tail": "FAIL: <urlopen error [Errno 101] Network is unreachable>\n"}
+{"ts": 1796026557.8150818, "runtime": "firecracker", "rep": 1, "task": "matrix_pure", "wall_s": 0.4905, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8151186, "runtime": "firecracker", "rep": 1, "task": "text_index", "wall_s": 2.5293, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8151526, "runtime": "firecracker", "rep": 1, "task": "file_append_fsync", "wall_s": 0.161, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8151863, "runtime": "firecracker", "rep": 1, "task": "git_like_objects", "wall_s": 0.5139, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8152184, "runtime": "firecracker", "rep": 1, "task": "pickle_cache", "wall_s": 0.0428, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.815251, "runtime": "firecracker", "rep": 1, "task": "env_and_proc", "wall_s": 0.0282, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8152838, "runtime": "firecracker", "rep": 1, "task": "tempfile_mmap", "wall_s": 0.0971, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8153162, "runtime": "firecracker", "rep": 1, "task": "asyncio_tasks", "wall_s": 0.2255, "ok": true, "rc": 0, "tail": ""}
+{"ts": 1796026557.8153481, "runtime": "firecracker", "rep": 1, "task": "unit_tests", "wall_s": 0.0854, "ok": true, "rc": 0, "tail": ""}

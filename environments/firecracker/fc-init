@@ -1,0 +1,56 @@
+#!/bin/sh
+# PID 1 inside the Firecracker guest. Runs exactly one workload chosen by the
+# kernel cmdline (fc_cmd=...), prints its JSON between markers, then reboots
+# (reboot=k makes Firecracker exit), so the host can time the full lifecycle.
+mount -t proc proc /proc
+mount -t sysfs sys /sys
+mount -t devtmpfs dev /dev 2>/dev/null
+mkdir -p /dev/pts /dev/shm
+mount -t devpts devpts /dev/pts
+mount -t tmpfs tmpfs /dev/shm
+mount -t tmpfs tmpfs /run
+# Writable storage: with a scratch disk, /work AND /tmp live on it (containers also
+# write /tmp to their disk-backed rootfs); without one, fall back to tmpfs.
+if [ -b /dev/vdb ]; then
+  mount /dev/vdb /work; mkdir -p /work/.tmp; chmod 1777 /work/.tmp; mount --bind /work/.tmp /tmp
+else
+  mount -t tmpfs tmpfs /work; mount -t tmpfs tmpfs /tmp
+fi
+hostname fc-guest
+echo FC_USERSPACE_READY
+arg() { sed -n "s/.* $1=\([^ ]*\).*/\1/p" /proc/cmdline; }
+cmd=$(arg fc_cmd)
+ip link set lo up   # localhost sockets must work even without a NIC
+if [ -n "$(arg fc_ip)" ]; then
+  ip link set eth0 up
+  ip addr add "$(arg fc_ip)/30" dev eth0
+fi
+export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/root
+cd /work
+echo FC_CMD_BEGIN
+case "$cmd" in
+  true) true ;;
+  python_print) python3 -c "print('hi')" ;;
+  sysbench) /opt/bench/bin/sysbench ;;
+  fileops) python3 /opt/bench/workloads/fileops.py 5000 ;;
+  pip) sh /opt/bench/workloads/pip_install.sh ;;
+  fio) f() { name=$1; shift; fio --name="$name" --filename=/work/fio.dat --ioengine=psync --output-format=json --output=/tmp/fio.json "$@"
+             python3 -c "import json; j=json.load(open('/tmp/fio.json'))['jobs'][0]; s=j['write'] if '$name'=='seq_write' else j['read']; print(json.dumps({'job':'$name','bw_MiBps':s['bw_bytes']/2**20,'iops':s['iops']}))"; }
+       f seq_write --rw=write --bs=1M --size=512M --end_fsync=1
+       sync; echo 3 > /proc/sys/vm/drop_caches
+       f seq_read --rw=read --bs=1M --size=512M
+       f rand_read_4k --rw=randread --bs=4k --size=512M --time_based --runtime=10 ;;
+  net) iperf3 -c "$(arg fc_host)" -t 5 -J | python3 -c "import json,sys; print(json.dumps({'iperf3_send_Gbps': json.load(sys.stdin)['end']['sum_sent']['bits_per_second']/1e9}))"
+       python3 /opt/bench/workloads/http_latency.py "http://$(arg fc_host):8088/small.json" 300 ;;
+  agent_sys) for t in $(python3 -c "import json; [print(json.loads(l)['id']) for l in open('/opt/bench/tasks/tasks.jsonl')]"); do
+           python3 /opt/bench/workloads/run_task.py "$t" >/dev/null; done; /opt/bench/bin/sysbench 0.2 >/dev/null ;;
+  agent) for t in $(python3 -c "import json; [print(json.loads(l)['id']) for l in open('/opt/bench/tasks/tasks.jsonl')]"); do
+           python3 /opt/bench/workloads/run_task.py "$t"; done ;;
+  probe) sh /opt/bench/workloads/probe.sh ;;
+  scan) /opt/bench/bin/syscall_scan ;;
+  idle) echo FC_CMD_END; while :; do sleep 3600; done ;;
+esac
+echo FC_CMD_END
+sync
+echo 1 > /proc/sys/kernel/sysrq
+echo b > /proc/sysrq-trigger

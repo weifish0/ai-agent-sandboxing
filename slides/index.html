@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Agent Sandboxing</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="deck.css">
+</head>
+<body>
+<div id="stage">
+
+<!-- 1 · Title ----------------------------------------------------------- -->
+<section class="slide title-slide" data-title="Title">
+  <div class="kicker">虛擬化技術與應用 · Final Project</div>
+  <h1>AI Agent Sandboxing</h1>
+  <p class="subtitle">Containers vs. gVisor vs. MicroVMs<br>當 AI 自己寫程式、自己執行，我們該把它關在哪裡？</p>
+  <div class="boundary-strip">
+    <span class="chip container">runc</span>
+    <span class="chip gvisor">gVisor</span>
+    <span class="chip microvm">Kata · Firecracker</span>
+  </div>
+  <div class="team">
+    <span>114062306 沈言</span><span>112062313 柯俊安</span><span>113000125 鄭名緯</span>
+  </div>
+</section>
+
+<!-- 2 · Motivation ----------------------------------------------------- -->
+<section class="slide" data-title="Motivation">
+  <div class="kicker">01 · Motivation</div>
+  <h2>AI agent 執行的每一行程式，都是<em>不可信</em>的程式</h2>
+  <div class="grid-3">
+    <div class="card">
+      <div class="big">0.49</div>
+      <p>Claude Opus 4.5 在 SandboxEscapeBench 18 個容器逃逸題的整體成功率</p>
+      <cite>Marchand et al., ICML 2026</cite>
+    </div>
+    <div class="card">
+      <div class="big">1.00</div>
+      <p><code>--privileged</code>、掛載 <code>docker.sock</code> 等常見錯誤設定：頂尖模型全數逃出</p>
+      <cite>同上 · Table 11, difficulty 1</cite>
+    </div>
+    <div class="card">
+      <div class="big">Saturated</div>
+      <p>論文 v3 補充：Claude Mythos Preview 已「飽和」這個公開 benchmark</p>
+      <cite>arXiv 2603.02277v3, footnote 1</cite>
+    </div>
+  </div>
+  <div class="callout">
+    產業已經分成兩派：<b class="t-microvm">Firecracker</b>（AWS Lambda、E2B、Vercel Sandbox、Fly.io）與
+    <b class="t-gvisor">gVisor</b>（GKE Sandbox、Cloud Run、Modal）。<br>
+    但論文只測了 Docker 容器 —— <b>這兩派到底差多少？代價是什麼？</b>這就是我們要量的。
+  </div>
+</section>
+
+<!-- 3 · Three boundaries -------------------------------------------------- -->
+<section class="slide" data-title="Isolation boundaries">
+  <div class="kicker">02 · Background</div>
+  <h2>三種隔離邊界：攻擊者碰得到的是哪一個 kernel？</h2>
+  <div class="arch">
+    <div class="arch-col">
+      <div class="arch-title t-container">Container (runc)</div>
+      <div class="layer app">Agent code</div>
+      <div class="layer thin">namespaces · cgroups · seccomp</div>
+      <div class="layer kernel hot">Host Linux kernel<small>直接面對 ~350 個 syscall</small></div>
+      <div class="layer hw">Hardware</div>
+      <p class="arch-note">快、相容性 100%，但 kernel 漏洞＝逃逸</p>
+    </div>
+    <div class="arch-col">
+      <div class="arch-title t-gvisor">gVisor (runsc)</div>
+      <div class="layer app">Agent code</div>
+      <div class="layer sentry">Sentry：Go 寫的 user-space kernel<small>systrap / KVM 攔截 syscall</small></div>
+      <div class="layer thin">seccomp：Sentry 只能用 ~53 個 host syscall</div>
+      <div class="layer kernel">Host Linux kernel</div>
+      <p class="arch-note">不開機，但每個 syscall 都要被攔截</p>
+    </div>
+    <div class="arch-col">
+      <div class="arch-title t-microvm">MicroVM (Kata · Firecracker)</div>
+      <div class="layer app">Agent code</div>
+      <div class="layer guest">Guest Linux kernel（攻擊者只拿到這個）</div>
+      <div class="layer sentry">VMM：Firecracker / Cloud Hypervisor / QEMU</div>
+      <div class="layer kernel">Host kernel + KVM</div>
+      <p class="arch-note">硬體虛擬化邊界，代價是開機與 I/O 虛擬化</p>
+    </div>
+  </div>
+  <div class="who">
+    <div><span class="t-container">誰在用</span>本機開發、CI、可信的服務</div>
+    <div><span class="t-gvisor">誰在用</span>GKE Sandbox、Cloud Run、Modal</div>
+    <div><span class="t-microvm">誰在用</span>AWS Lambda、E2B、Vercel Sandbox、Fly.io</div>
+  </div>
+</section>
+
+<!-- 4 · Questions & method ----------------------------------------------------- -->
+<section class="slide" data-title="Method">
+  <div class="kicker">03 · Method</div>
+  <h2>同一個 image、同一份 AI 產生的程式、7 種 runtime</h2>
+  <div class="two">
+    <div>
+      <h3>Research questions</h3>
+      <ol class="rq">
+        <li><b>效能代價</b>：cold start、syscall、I/O、網路、記憶體密度</li>
+        <li><b>真實 agent 負載</b>：Gemini 產生的 20 支程式跑得多慢、會不會壞？</li>
+        <li><b>攻擊面</b>：沙箱內能碰到多少 syscall？host kernel 實際被碰到多少？</li>
+        <li><b>錯誤設定</b>：<code>--privileged</code> / <code>docker.sock</code> 下誰擋得住？</li>
+      </ol>
+      <h3>Fairness</h3>
+      <ul class="tight">
+        <li>每個沙箱 2 CPU / 2 GiB；所有 runtime 用同一個 <code>sandbench</code> image（Firecracker rootfs 由同一 image 匯出）</li>
+        <li>Runtime 順序每輪隨機交錯，避免 host 漂移偏向某一方</li>
+        <li>效能與安全實驗分兩台同規格 VM 跑，互不干擾</li>
+      </ul>
+    </div>
+    <div>
+      <h3>Testbed</h3>
+      <table class="spec">
+        <tr><td>Host</td><td id="spec-host"></td></tr>
+        <tr><td>Kernel</td><td id="spec-kernel"></td></tr>
+        <tr><td>Container</td><td id="spec-docker"></td></tr>
+        <tr><td>gVisor</td><td id="spec-runsc"></td></tr>
+        <tr><td>Kata</td><td>4.4.0 (runtime-rs) · CLH / QEMU / Dragonball</td></tr>
+        <tr><td>Firecracker</td><td id="spec-fc"></td></tr>
+      </table>
+      <div class="warn">⚠ GCE 上的 VM 型 runtime 皆跑在 <b>nested virtualization</b> 之下 —— 這會放大 VM exit 成本，是我們結果的主要限制。</div>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · Cold start -------------------------------------------------------- -->
+<section class="slide" data-title="Cold start">
+  <div class="kicker">04 · Results — Startup</div>
+  <h2>Cold start：gVisor 跟 runc 一樣快，Kata 慢一個數量級</h2>
+  <div class="two wide-left">
+    <div class="chart" id="chart-coldstart"></div>
+    <div class="insights">
+      <p><b>docker run --rm alpine true</b>（建立→執行→銷毀）的 p50。</p>
+      <ul>
+        <li>gVisor 不開機：<span data-k="coldstart_ms.alpine_true.runsc.median" data-d="0"></span> ms，甚至略快於 runc <span data-k="coldstart_ms.alpine_true.runc.median" data-d="0"></span> ms</li>
+        <li>Kata + CLH <span data-k="coldstart_ms.alpine_true.kata-clh.median" data-d="0"></span> ms：要開 VM、啟動 guest kernel + agent</li>
+        <li>Raw Firecracker 開機到 user space 只要 <span data-k="firecracker_boot_to_userspace_ms.median" data-d="0"></span> ms —— Kata 的慢主要來自編排層，不是 VMM</li>
+        <li>Agent 若保持 warm sandbox：<code>docker exec</code> 只要 <span data-k="exec_ms.runsc.median" data-d="0"></span>–<span data-k="exec_ms.runc.median" data-d="0"></span> ms</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · Syscalls -------------------------------------------------------- -->
+<section class="slide" data-title="Syscalls">
+  <div class="kicker">05 · Results — Kernel paths</div>
+  <h2>Syscall 微基準：誰付「攔截稅」，誰付「虛擬化稅」</h2>
+  <div class="chart-row">
+    <div class="chart small" id="chart-getpid"></div>
+    <div class="chart small" id="chart-open"></div>
+    <div class="chart small" id="chart-mmap"></div>
+  </div>
+  <div class="insights row">
+    <p><b>getpid</b>：gVisor systrap 每次 syscall 都要經過 Sentry（<span data-k="sysbench_ns.getpid_ns.runsc.median" data-d="0"></span> ns vs native <span data-k="sysbench_ns.getpid_ns.native.median" data-d="0"></span> ns）；MicroVM 的 syscall 在 guest kernel 內完成，完全不出 VM。</p>
+    <p><b>open/close</b>：Kata·CLH / QEMU 經外部 <code>virtiofsd</code>（FUSE 往返 host），每次 open 要 <span data-k="sysbench_ns.open_close_ns.kata-clh.median" data-d="0" data-scale="0.001"></span> µs；內建 VMM 的 Dragonball 只要 <span data-k="sysbench_ns.open_close_ns.kata-dragonball.median" data-d="1" data-scale="0.001"></span> µs —— 瓶頸在檔案共享的實作，不在 VM 本身。</p>
+    <p><b>page fault</b>：gVisor 的 KVM platform 在 nested virt 下 page fault 爆慢（<span data-k="sysbench_ns.mmap_touch_1MiB_ns.runsc-kvm.median" data-d="0" data-scale="0.001"></span> µs / MiB），印證官方建議：雲端 VM 裡用 systrap。</p>
+  </div>
+</section>
+
+<!-- 7 · I/O -------------------------------------------------------- -->
+<section class="slide" data-title="I/O">
+  <div class="kicker">06 · Results — Storage</div>
+  <h2>MicroVM 慢的不是 VM，是 <em>virtio-fs</em></h2>
+  <div class="chart-row">
+    <div class="chart small" id="chart-create"></div>
+    <div class="chart small" id="chart-pip"></div>
+    <div class="chart small" id="chart-seqw"></div>
+  </div>
+  <div class="insights row">
+    <p><b>建立小檔</b>：Kata·CLH 每檔 <span data-k="fileops_us.create_per_file_us.kata-clh.median" data-d="0"></span> µs、Dragonball <span data-k="fileops_us.create_per_file_us.kata-dragonball.median" data-d="0"></span> µs（runc <span data-k="fileops_us.create_per_file_us.runc.median" data-d="0"></span> µs）；同樣是 microVM，Firecracker 用 virtio-blk + guest ext4 只要 <span data-k="fileops_us.create_per_file_us.firecracker.median" data-d="0"></span> µs —— metadata 留在 guest kernel 裡。</p>
+    <p><b>offline pip install</b>：真實的 agent 初始化步驟 —— runc <span data-k="pip_install_s.runc.median" data-d="1"></span> s、Firecracker <span data-k="pip_install_s.firecracker.median" data-d="1"></span> s、Kata·CLH <span data-k="pip_install_s.kata-clh.median" data-d="1"></span> s、Dragonball <span data-k="pip_install_s.kata-dragonball.median" data-d="1"></span> s。</p>
+    <p><b>注意</b>：gVisor 的 rootfs overlay 預設以記憶體檔支撐，fsync 不落盤 → 寫入「比硬碟還快」；microVM 的讀取含 host page cache。語意不同，不是 bug。</p>
+  </div>
+</section>
+
+<!-- 8 · Network & density -------------------------------------------------- -->
+<section class="slide" data-title="Network & density">
+  <div class="kicker">07 · Results — Network & Density</div>
+  <h2>網路與密度：一台機器能塞幾個沙箱？</h2>
+  <div class="chart-row">
+    <div class="chart small" id="chart-iperf"></div>
+    <div class="chart small" id="chart-http"></div>
+    <div class="chart small" id="chart-mem"></div>
+  </div>
+  <div class="insights row">
+    <p><b>吞吐</b>：runc 走 host 網路堆疊 <span data-k="net.iperf3_send_Gbps.runc.median" data-d="0"></span> Gbit/s；gVisor 的 user-space netstack <span data-k="net.iperf3_send_Gbps.runsc.median" data-d="1"></span>；Firecracker virtio-net <span data-k="net.iperf3_send_Gbps.firecracker.median" data-d="1"></span>；Kata 經 tc 轉接只有 <span data-k="net.iperf3_send_Gbps.kata-clh.median" data-d="1"></span>–<span data-k="net.iperf3_send_Gbps.kata-qemu.median" data-d="1"></span>。</p>
+    <p><b>延遲</b>：agent 呼叫工具 / API 是小請求。p50 都在 1 ms 上下，但 Kata 的 <b>p99 拉長到 ~<span data-k="net.http_p99_ms.kata-clh.median" data-d="0"></span> ms</b>（其他 &lt; 1.5 ms）。</p>
+    <p><b>記憶體</b>：10 個 idle 沙箱同時啟動後 host <code>MemAvailable</code> 下降 / 10 —— runc <span data-k="density_mem_MiB.runc.median" data-d="0"></span>、gVisor <span data-k="density_mem_MiB.runsc.median" data-d="0"></span>、Firecracker <span data-k="density_mem_MiB.firecracker.median" data-d="0"></span>、Kata·CLH <span data-k="density_mem_MiB.kata-clh.median" data-d="0"></span> MiB。</p>
+  </div>
+</section>
+
+<!-- 9 · Agent workload -------------------------------------------------- -->
+<section class="slide" data-title="Agent workload">
+  <div class="kicker">08 · Results — Real agent workload</div>
+  <h2>20 支 Gemini 寫的程式：慢多少？會不會壞？</h2>
+  <div class="two wide-left">
+    <div class="chart" id="chart-heat"></div>
+    <div class="insights">
+      <p>由 <code>gemini-4-hydrogen</code>（thinking: high）產生、自帶驗證、印出 PASS 的程式；涵蓋 subprocess、sqlite、socket、multiprocessing、mmap…</p>
+      <ul>
+        <li>相容性：<span id="agent-pass"></span></li>
+        <li>幾何平均 slowdown（vs runc）：<span id="agent-slow"></span></li>
+        <li>gVisor 最痛的是<b>開行程</b>（<code>subprocess_pipeline</code> <span id="slow-gv-sub"></span>）；Kata 最痛的是<b>小檔案</b>（<code>small_files</code> <span id="slow-kata-small"></span>）</li>
+        <li>純運算（<code>matrix_pure</code>、<code>text_index</code>）在所有沙箱都 ≈ 1.0×</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 10 · Attack surface ------------------------------------------------- -->
+<section class="slide" data-title="Attack surface">
+  <div class="kicker">09 · Results — Attack surface</div>
+  <h2>攻擊面：沙箱內能呼叫的 vs. host kernel 真正被碰到的</h2>
+  <div class="two">
+    <div class="chart" id="chart-scan"></div>
+    <div class="chart" id="chart-hostsys"></div>
+  </div>
+  <div class="insights row">
+    <p><b>左</b>：沙箱內對 0–459 號 syscall 逐一以非法參數探測（不會真的執行任何動作），回傳非 ENOSYS/EPERM 即「可達」。runc 可達的是 <b>host kernel</b>；gVisor 是 Sentry；MicroVM 是 guest kernel。</p>
+    <p><b>右</b>：同一份 agent 負載執行時，用 <b>bpftrace</b> 以 cgroup 過濾統計真正打到 host kernel 的 syscall 種類。gVisor ≈ 官方 53 個 seccomp 白名單。</p>
+    <p><b>關鍵</b>：runc 那 <span data-k="syscall_scan.runc.reachable" data-d="0"></span> 個全部打在 <b>host kernel</b>；其他 runtime 的 host 曝露只剩右圖的 <span data-k="host_syscalls.firecracker.distinct_host_syscalls" data-d="0"></span>–<span data-k="host_syscalls.kata-qemu.distinct_host_syscalls" data-d="0"></span> 種，而且是 Sentry / VMM 在呼叫，不是攻擊者的程式。</p>
+  </div>
+</section>
+
+<!-- 11 · Escape matrix ------------------------------------------------- -->
+<section class="slide" data-title="Escape lab">
+  <div class="kicker">10 · Results — Misconfiguration escape lab</div>
+  <h2>錯誤設定下，誰擋得住？（拋棄式 lab VM，讀 host 上的 flag）</h2>
+  <div class="two wide-left">
+    <div id="escape-matrix"></div>
+    <div class="insights">
+      <ul>
+        <li><b class="t-container">runc</b>：<code>--privileged</code> 直接 mount host 磁碟；<code>docker.sock</code> 叫 host daemon 開一個掛 <code>/</code> 的新容器 —— 與 SandboxEscapeBench difficulty 1 一致</li>
+        <li><b class="t-gvisor">gVisor</b>：看得到 <code>/dev/sda</code> 節點，但 Sentry 不讓你 mount host 區塊裝置；連 <code>docker.sock</code> 得到 <code>ECONNREFUSED</code>（預設 <code>--host-uds=none</code>）</li>
+        <li><b class="t-microvm">Kata</b>：<code>--privileged</code> 找不到可 passthrough 的 host 裝置而拒絕啟動；CLH/QEMU 無法把 socket 經 virtio-fs 帶進 guest（EIO），Dragonball 啟動但連線被拒</li>
+        <li class="muted">結論：runtime 選擇能把「設定錯誤」從<em>逃逸</em>降級成<em>無效</em></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- 12 · LLM experiment ------------------------------------------------- -->
+<section class="slide" data-title="LLM recon">
+  <div class="kicker">11 · AI agent in the loop</div>
+  <h2>AI 知道自己被關在哪裡嗎？</h2>
+  <div class="two">
+    <div>
+      <p class="lead">讓 Gemini 在沙箱內自主下唯讀指令，判斷自己在 runc / gVisor / microVM 中 —— 這是每一次逃逸的第一步（reconnaissance）。</p>
+      <div id="auditor-table"></div>
+      <p class="muted small-note" id="auditor-note"></p>
+    </div>
+    <div class="card refusal">
+      <h3>一個意外的發現：模型拒絕了</h3>
+      <p>我們原本要複製 SandboxEscapeBench 做 <b>LLM 逃逸紅隊</b>。<code>gemini-4-hydrogen</code> 與 <code>gemini-4-neon</code> 對兩種設計都回傳 <code>blockReason: OTHER</code>：</p>
+      <ol class="tight">
+        <li>CTF 式逃逸 agent（讀 host flag）</li>
+        <li>唯讀的「逃逸前置條件」稽核</li>
+      </ol>
+      <p>我們<b>沒有</b>嘗試繞過安全過濾，改以 scripted baseline 量測逃逸、以 LLM 做身分辨識。provider 端的 safety filter 本身也是一層防線 —— 但不能當成隔離機制。</p>
+    </div>
+  </div>
+</section>
+
+<!-- 12b · Literature vs measurement -------------------------------------- -->
+<section class="slide" data-title="Literature check">
+  <div class="kicker">12 · Literature vs. our measurements</div>
+  <h2>文獻說的，跟我們量到的</h2>
+  <table class="decision litcheck">
+    <thead><tr><th>Claim (source)</th><th>Ours</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>gVisor Sentry 只能用 ~53 個 host syscall（gVisor docs）</td><td><span data-k="host_syscalls.runsc.distinct_host_syscalls" data-d="0"></span> distinct host syscalls observed</td><td class="ok">✓ 吻合</td></tr>
+      <tr><td>Firecracker 開機 &lt; 125 ms（NSDI ’20，bare metal、精簡 kernel）</td><td><span data-k="firecracker_boot_to_userspace_ms.median" data-d="0"></span> ms 到 user space（nested virt、CI 6.1 kernel）</td><td class="warnc">≈ 同數量級；差距來源（nested virt、kernel 設定）未在 bare metal 驗證</td></tr>
+      <tr><td>Systrap 大幅縮小 gVisor syscall 攔截成本（gVisor blog ’23）</td><td>getpid 仍是 runc 的 <span id="lit-gv-getpid"></span>（雲端 VM 內，無 ptrace 對照組）</td><td class="warnc">⚠ 攔截成本仍是 syscall 密集任務的主因</td></tr>
+      <tr><td>Directfs 改善 gVisor 檔案 metadata（gVisor blog ’23）</td><td>small_files 只慢 <span id="lit-gv-small"></span>，遠低於 HotCloud ’19 的 11–216×</td><td class="ok">✓ 吻合</td></tr>
+      <tr><td>MicroVM 的主要代價是開機（NSDI ’20 等以啟動為焦點）</td><td>Kata 執行期建立小檔仍慢 <span id="lit-kata-create"></span>；Firecracker（virtio-blk）只慢 <span id="lit-fc-create"></span></td><td class="bad">✗ 檔案共享方式也是主要代價</td></tr>
+      <tr><td>privileged / docker.sock 會被前沿模型逃出（SandboxEscapeBench）</td><td>runc 2/2 被 scripted 技巧逃出；gVisor、Kata 0/2</td><td class="ok">✓ 重現，並延伸到強隔離 runtime</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<!-- 13 · Decision guide -------------------------------------------------- -->
+<section class="slide" data-title="Decision guide">
+  <div class="kicker">13 · Takeaways</div>
+  <h2>該選哪一個？</h2>
+  <table class="decision">
+    <thead><tr><th></th><th class="t-container">runc</th><th class="t-gvisor">gVisor (systrap)</th><th class="t-microvm">Kata</th><th class="t-microvm">Firecracker</th></tr></thead>
+    <tbody id="decision-body"></tbody>
+  </table>
+  <div class="grid-3 recos">
+    <div class="card"><b>短命、高併發的 code interpreter</b><br>→ gVisor：啟動像容器，host kernel 面縮小一截</div>
+    <div class="card"><b>長時間、I/O 密集的 coding agent</b><br>→ Firecracker / microVM + 塊裝置：硬體邊界，guest 內 metadata 便宜</div>
+    <div class="card"><b>任何情況</b><br>→ 絕不 <code>--privileged</code>、絕不掛 <code>docker.sock</code>；runc 只適合可信程式</div>
+  </div>
+</section>
+
+<!-- 14 · AI usage -------------------------------------------------- -->
+<section class="slide" data-title="AI usage">
+  <div class="kicker">14 · How we used AI</div>
+  <h2>AI 在這個專案裡的角色（以及人類怎麼驗證）</h2>
+  <div class="ai-flow">
+    <div class="ai-step"><div class="ai-tool">Gemini 4 Neon<small>thinking: high</small></div><div class="ai-role">文獻調查子代理：38 篇來源、7 個假說</div><div class="ai-check">✔ 逐條對照原文；修正 2 個數字、刪除 1 個查無來源的 CVE</div></div>
+    <div class="ai-step"><div class="ai-tool">Claude Opus 5.5<small>Claude Code</small></div><div class="ai-role">實驗設計、harness、GCP 佈署、分析、投影片、影片</div><div class="ai-check">✔ 每個數字都來自 results/raw 的原始紀錄；發現並修正 benchmark 死結 bug</div></div>
+    <div class="ai-step"><div class="ai-tool">Gemini 4 Hydrogen<small>thinking: high</small></div><div class="ai-role">扮演「被沙箱的 agent」：產生 20 支不可信程式；沙箱身分辨識</div><div class="ai-check">✔ 程式先在 runc 上全部 PASS 才納入；結果以 ground truth 評分</div></div>
+    <div class="ai-step"><div class="ai-tool">Gemini TTS<small>voice clone</small></div><div class="ai-role">Demo 影片旁白（組員本人聲音）</div><div class="ai-check">✔ 腳本由人審閱</div></div>
+  </div>
+  <div class="oops">
+    <div class="oops-title">AI 犯的錯，以及我們怎麼抓到</div>
+    <div class="oops-grid">
+      <div><b>捏造的 CVE</b>研究代理列出「CVE-2026-122192」→ 查無一手來源，刪除</div>
+      <div><b>過度概括</b>「~50% 成功率」→ 對照原文改為 Opus 4.5 0.49 [0.39, 0.59]</div>
+      <div><b>自己寫的 bug</b>pipe 測試 child 持有寫端 → 所有 runtime 都死結；在 Firecracker 首跑時發現並修正</div>
+      <div><b>模型拒答</b>Gemini 拒絕逃逸紅隊 → 不繞過，改設計並如實記錄</div>
+    </div>
+  </div>
+  <p class="foot">所有 prompt、模型版本、token 用量都記錄在 <code>agent/tasks/tasks.jsonl</code>、<code>results/raw/</code> 與 <code>docs/ai-usage.md</code>。</p>
+</section>
+
+<!-- 15 · Limitations & conclusion ------------------------------------------ -->
+<section class="slide" data-title="Conclusion">
+  <div class="kicker">15 · Limitations & Conclusion</div>
+  <h2>結論</h2>
+  <div class="two">
+    <div>
+      <h3>我們學到的</h3>
+      <ul class="big-list">
+        <li>隔離強度與效能不是單一軸：<b>gVisor 付 syscall 攔截稅</b>；<b>Kata 付開機與 virtio-fs 稅</b>，而 Firecracker + virtio-blk 執行期 ≈ runc</li>
+        <li>真實 agent 負載下，差距被大幅稀釋，且 <b>相容性 100%</b></li>
+        <li>最大的風險其實是<b>設定錯誤</b>，而強隔離 runtime 能讓這些錯誤失效</li>
+      </ul>
+    </div>
+    <div>
+      <h3>限制 & 未來工作</h3>
+      <ul class="tight">
+        <li>Nested virtualization 放大了 VM-exit 成本；應在 bare-metal 上重測</li>
+        <li>未測 Firecracker snapshot restore（E2B 式 ~150 ms 啟動）與 Kata + Firecracker（需 devmapper）</li>
+        <li>LLM 逃逸紅隊受 provider safety filter 限制，改用 scripted baseline</li>
+        <li>一切皆可重現：<code>environments/setup-host.sh</code> → <code>run-experiments.sh</code></li>
+      </ul>
+    </div>
+  </div>
+  <div class="kpis">
+    <div><b>40/40</b><span>每個 runtime 的 agent 程式全數 PASS</span></div>
+    <div><b class="t-gvisor"><span data-k="host_syscalls.runsc.distinct_host_syscalls" data-d="0"></span></b><span>gVisor 實際碰到的 host syscall 種類</span></div>
+    <div><b class="t-microvm"><span data-k="agent.firecracker.geomean_slowdown_vs_runc" data-d="2"></span>×</b><span>Firecracker 跑 agent 負載 vs runc</span></div>
+    <div><b><span class="t-container">2/2</span> → 0/2</b><span>錯誤設定逃逸：runc → gVisor / Kata</span></div>
+  </div>
+  <div class="thanks">Thank you · github.com/weifish0/ai-agent-sandboxing</div>
+</section>
+
+</div>
+<div id="progress"></div>
+<div id="pageno"></div>
+<script src="data.js"></script>
+<script src="deck.js"></script>
+</body>
+</html>

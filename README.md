@@ -40,7 +40,7 @@ Measured on GCE `n2-standard-8` with nested virtualization (full tables: [`resul
 ## Deliverables
 
 - **Slides** — [`slides/index.html`](slides/index.html) (open in a browser; ←/→ to navigate). Every number is read from `results/summary.json`.
-- **Demo video** — Remotion project in [`video/`](video/) with narration in a team member's own (cloned) voice; render with `video/scripts/render.sh`.
+- **Demo video** — ▶️ [Watch on YouTube](https://www.youtube.com/watch?v=ltatskBXeNo). Remotion source in [`video/`](video/) with narration in a team member's own (cloned) voice; render with `video/scripts/render.sh`.
 - **Docs** — [methodology & reproduction](docs/methodology.md) · [literature review](docs/research/literature-review.md) · [AI usage log](docs/ai-usage.md)
 
 ## Repository layout

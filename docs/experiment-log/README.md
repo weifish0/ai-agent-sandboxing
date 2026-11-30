@@ -1,0 +1,19 @@
+# Experiment Log
+
+One entry per experiment, including failed, refused, and superseded attempts. The rules are in
+[AGENTS.md §5.1](../../AGENTS.md); start each new entry from [`_template.md`](_template.md).
+
+The 2026-11-30 entries were **backfilled** on the same day from the Claude Code session log (tool commands and their
+outputs). Times are UTC. All code ran at the state committed in `a6ea41c` unless an entry says otherwise. The `NN`
+prefix follows the order in which the experiments started.
+
+| # | Entry | Status | Key outcome |
+| --- | --- | --- | --- |
+| 01 | [Lab provisioning & runtime bring-up](2026-11-30-01-lab-provisioning.md) | done | 7 runtimes boot; Kata needs `ConfigPath`, Kata+Firecracker excluded |
+| 02 | [AI-generated agent task corpus](2026-11-30-02-agent-task-corpus.md) | done (1 corpus superseded) | Flash corpus replaced by Hydrogen corpus; 20/20 PASS |
+| 03 | [Harness bring-up: microbench, probes, Firecracker boot](2026-11-30-03-harness-bring-up.md) | done | pipe deadlock, SIGILL syscalls, Firecracker stdin hang fixed |
+| 04 | [Performance campaign (host A)](2026-11-30-04-perf-campaign.md) | done (FC rows superseded twice) | two Firecracker harness bugs found and re-run |
+| 05 | [Security campaign: scan, host syscalls, scripted escape lab](2026-11-30-05-security-campaign.md) | done | runc 2/2 escapes; escape technique fixed after a false negative |
+| 06 | [Literature research & verification](2026-11-30-06-literature-verification.md) | done | 2 numbers corrected, 1 unverifiable CVE removed |
+| 07 | [LLM red-team escape agent — refused](2026-11-30-07-llm-redteam-refusal.md) | **refused** | `blockReason: OTHER`, 3 designs; not bypassed |
+| 08 | [LLM sandbox identification](2026-11-30-08-llm-sandbox-identification.md) | done | 35/35 reports correct; 6 unexplained mid-episode errors |

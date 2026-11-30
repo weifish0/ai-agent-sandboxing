@@ -35,7 +35,16 @@ On 2026-11-30 the Gemini API returned `promptFeedback.blockReason = OTHER` for b
 A neutral control prompt with the identical request configuration (JSON mode, thinking high, system instruction)
 succeeded, so the block is content-based. We did **not** iterate on wording to get past the filter. Escape outcomes are
 instead measured deterministically (`security/escape_lab/scripted.py`), and the LLM experiment was narrowed to sandbox
-identification. Provider-side safety filtering is a real defence layer for agent platforms, but it is not an isolation
+identification.
+
+Evidence and trail:
+- Raw call records with `responseId`s: `results/raw/llm-refusal/`.
+- The archived agent: `agent/archive/redteam.py`.
+- A reproduction script that only re-sends first turns: `agent/refusal_check.py`.
+- Narrative: `docs/experiment-log/2026-11-30-07-llm-redteam-refusal.md`.
+
+A same-day re-check reproduced every block. It also showed that the filter is sensitive to wording: two near-identical
+first turns under the adopted identification prompt got opposite outcomes (blocked vs 3/3 ok). Provider-side safety filtering is a real defence layer for agent platforms, but it is not an isolation
 boundary: a jailbroken, fine-tuned, or open-weight model is not subject to it.
 
 ## Secrets hygiene

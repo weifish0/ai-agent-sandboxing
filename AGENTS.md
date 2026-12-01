@@ -56,13 +56,14 @@ Keep large VM disk images, rootfs tarballs, kernels, and raw video recordings ou
 
 All teammates and AI agents collaborate through GitHub Pull Requests:
 
-1. **Branch from latest `main`**: use `type/short-topic` (e.g., `feat/firecracker-bench`, `fix/gvisor-net`, `slides/perf-charts`, `docs/threat-model`). Commit and push to your feature branch; `main` accepts changes only through PRs.
-2. **Conventional Commits**: format PR titles and commits as `type(scope): summary` (`feat`, `fix`, `bench`, `sec`, `slides`, `docs`, `chore`, `refactor`).
-3. **One PR = one cohesive task**: keep diffs focused so a teammate can review them in minutes. Separate experiment code, slide updates, and unrelated refactors into distinct PRs.
-4. **Peer review encouraged, not enforced**: GitHub does not require an approval to merge. Request a review from the
+1. **Pull before starting work**: run `git pull` to fetch the latest remote changes before editing files (for new work, `git checkout main && git pull --ff-only` before branching).
+2. **Branch from `main`**: use `type/short-topic` (e.g., `feat/firecracker-bench`, `fix/gvisor-net`, `slides/perf-charts`, `docs/threat-model`). Commit and push to your feature branch; `main` accepts changes only through PRs.
+3. **Conventional Commits**: format PR titles and commits as `type(scope): summary` (`feat`, `fix`, `bench`, `sec`, `slides`, `docs`, `chore`, `refactor`).
+4. **One PR = one cohesive task**: keep diffs focused so a teammate can review them in minutes. Separate experiment code, slide updates, and unrelated refactors into distinct PRs.
+5. **Peer review encouraged, not enforced**: GitHub does not require an approval to merge. Request a review from the
    owner of the affected workstream (§8) whenever a PR changes their results, slides, or code. Otherwise the author may
    squash-merge once the Verification checklist is done.
-5. **Squash and merge only**: merge PRs via **Squash and merge** so `main` stays linear with one clean commit per PR, then delete the merged branch.
+6. **Squash and merge only**: merge PRs via **Squash and merge** so `main` stays linear with one clean commit per PR, then delete the merged branch.
 
 ### Rules for AI-Assisted Contributions
 

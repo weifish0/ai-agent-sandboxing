@@ -59,7 +59,7 @@ All teammates and AI agents collaborate through GitHub Pull Requests:
 1. **Pull before starting work**: run `git pull` to fetch the latest remote changes before editing files (for new work, `git checkout main && git pull --ff-only` before branching).
 2. **Branch from `main`**: use `type/short-topic` (e.g., `feat/firecracker-bench`, `fix/gvisor-net`, `slides/perf-charts`, `docs/threat-model`). Commit and push to your feature branch; `main` accepts changes only through PRs.
 3. **Conventional Commits**: format PR titles and commits as `type(scope): summary` (`feat`, `fix`, `bench`, `sec`, `slides`, `docs`, `chore`, `refactor`).
-4. **One PR = one cohesive task**: keep diffs focused so a teammate can review them in minutes. Separate experiment code, slide updates, and unrelated refactors into distinct PRs.
+4. **One PR = one cohesive task**: keep diffs focused so a teammate can review them in minutes. Separate unrelated refactors into distinct PRs; when a change alters reported results, architecture, or demo behavior, keep the affected deliverables synced in the same task.
 5. **Peer review encouraged, not enforced**: GitHub does not require an approval to merge. Request a review from the
    owner of the affected workstream (§8) whenever a PR changes their results, slides, or code. Otherwise the author may
    squash-merge once the Verification checklist is done.
@@ -71,6 +71,7 @@ All teammates and AI agents collaborate through GitHub Pull Requests:
 - **Review your own AI diff before opening a PR**: the human author owns every line of code, benchmark result, and slide copy submitted under their PR.
 - **Confine security testing**: keep all escape/isolation tests strictly defensive, educational, and isolated to disposable local/lab sandboxes; document assumptions and mitigations.
 - **HTML slides**: design for 16:9 presentation screens, keep HTML/CSS/JS clean and easy to diff, and verify layout in a browser before requesting review.
+- **Keep slides, demo video, and presentation transcript in sync**: after completing any new experiment or code change, evaluate whether it affects reported numbers, claims, architecture, or demo behavior across all three deliverables — **slides** (`slides/index.html`, `slides/deck.js`, and `slides/data.js` via `slides/build_data.py`), **demo video** (`video/src/`, `video/capture/`, `video/scripts/sync-data.sh`), and **presentation transcript / voiceover script** (`video/voiceover/build_script.py`, `video/voiceover/script.json`, and any talk transcript or speaker notes under `docs/` or `slides/`). Whenever any of them becomes stale, update them directly in the same task (and regenerate derived data/audio/video artifacts as needed); note in the PR what was synced or why no deliverable update was needed.
 - **Log AI usage in every PR**: fill in the `AI Usage` section honestly so our team has concrete, auditable records for the course's AI-usage grading criterion.
 - **Log every experiment you run**: see §5.1. A result that has no log entry does not count as a result.
 

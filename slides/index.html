@@ -221,8 +221,8 @@
   </div>
   <div class="insights row">
     <p><b>左</b>：沙箱內對 0–459 號 syscall 逐一以非法參數探測（不會真的執行任何動作），回傳非 ENOSYS/EPERM 即「可達」。runc 可達的是 <b>host kernel</b>；gVisor 是 Sentry；MicroVM 是 guest kernel。</p>
-    <p><b>右</b>：同一份 agent 負載執行時，用 <b>bpftrace</b> 以 cgroup 過濾統計真正打到 host kernel 的 syscall 種類。gVisor ≈ 官方 53 個 seccomp 白名單。</p>
-    <p><b>關鍵</b>：runc 那 <span data-k="syscall_scan.runc.reachable" data-d="0"></span> 個全部打在 <b>host kernel</b>；其他 runtime 的 host 曝露只剩右圖的 <span data-k="host_syscalls.firecracker.distinct_host_syscalls" data-d="0"></span>–<span data-k="host_syscalls.kata-qemu.distinct_host_syscalls" data-d="0"></span> 種，而且是 Sentry / VMM 在呼叫，不是攻擊者的程式。</p>
+    <p><b>右</b>：同一份 agent 負載執行時，用 <b>bpftrace</b> 以 cgroup 過濾統計打到 host kernel 的 syscall 種類。修正 <code>runc</code> exec helper 洩漏（<code>setns</code>/<code>unshare</code>）後，steady-state 為 <code>runc</code> <b>85</b>、gVisor <b>53/46</b>、Kata <b>43–54</b>（vCPU 留在預先進入的 <code>ioctl(KVM_RUN)</code>）、Firecracker <b>40</b>。</p>
+    <p><b>關鍵</b>：runc 那 <span data-k="syscall_scan.runc.reachable" data-d="0"></span> 個全打在 <b>host kernel</b>；其他 runtime 執行期曝露僅 40–54 種且由 Sentry / VMM 呼叫（若改量含啟動的 <i>full-lifecycle</i>，gVisor 108–113、Kata 80–126 含 pre-seccomp 初始化，僅 Firecracker 維持 40）。</p>
   </div>
 </section>
 

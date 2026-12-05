@@ -49,7 +49,7 @@ segments = [
     ("syscall", f"系統呼叫：gVisor 每次都要經過 Sentry，getpid 從 {V['getpid_native']} 奈秒變成 {V['getpid_runsc']} 奈秒；microVM 的 syscall 留在 guest 裡幾乎免費，但 Kata 經 virtio-fs 開一個檔案要 {V['open_kata_us']} 微秒。"),
     ("workload", f"真實負載下，二十支程式在所有沙箱{'全部通過' if V['pass_all'] else '大多通過'}。幾何平均 gVisor 慢 {V['slow_runsc']} 倍、Kata {V['slow_kata']} 倍，Firecracker 則是 {V['slow_fc']} 倍。同樣是 microVM，Kata 慢在 virtio-fs，不是 VM 本身。"),
     ("surface", f"安全性：我們用 bpftrace 統計真正打到 host kernel 的系統呼叫種類。runc {V['hs_runc']} 種，而且是攻擊者程式直接呼叫；gVisor {V['hs_runsc']} 種，吻合官方白名單；Kata {V['hs_kata']} 種、Firecracker {V['hs_fc']} 種，全部來自 VMM。"),
-    ("escape", "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged，mount host 磁碟就拿到 flag，掛 docker socket 也一樣。換成 gVisor，mount 失敗、socket 連不上；Kata 直接拒絕啟動。設定錯誤從逃逸變成無效。"),
+    ("escape", "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。"),
     ("llm", f"我們原本想讓 Gemini 當紅隊嘗試逃逸，但模型拒絕了，我們也沒有繞過。改成讓它判斷自己身在哪種沙箱：{V['au_reports']} 份報告全部答對。模型的安全過濾是一層防線，但不能取代隔離。"),
     ("outro", "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。"),
 ]

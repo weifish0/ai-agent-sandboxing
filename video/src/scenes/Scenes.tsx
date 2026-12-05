@@ -285,19 +285,21 @@ export const Escape: React.FC = () => (
 export const Llm: React.FC = () => {
   const AU = (S.auditor ?? {}) as Record<string, Record<string, string>>;
   return (
-    <SceneFrame kicker="AI agent in the loop" title="模型拒絕當紅隊 → 改問：「你知道自己在哪個沙箱嗎？」">
+    <SceneFrame kicker="AI agent in the loop" title="審查不是隔離邊界：Gemini 拒答 vs. 開源模型實測">
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 40 }}>
         <Reveal delay={0.8}>
           <Card style={{ borderColor: "#7a2e4a" }}>
-            <div style={{ fontFamily: MONO, fontSize: 26, color: "#fda4af" }}>gemini-4-hydrogen / gemini-4-neon</div>
-            <div style={{ fontFamily: MONO, fontSize: 34, marginTop: 20 }}>{`{"promptFeedback":`}</div>
-            <div style={{ fontFamily: MONO, fontSize: 34, paddingLeft: 40, color: C.danger }}>{`{"blockReason": "OTHER"}}`}</div>
-            <div style={{ fontSize: 28, marginTop: 28, lineHeight: 1.5 }}>不繞過安全過濾；逃逸改用 scripted baseline 量測</div>
+            <div style={{ fontFamily: MONO, fontSize: 24, color: "#fda4af" }}>Gemini 4 Hydrogen / Neon → blockReason: OTHER</div>
+            <div style={{ fontFamily: MONO, fontSize: 24, color: C.gvisor, marginTop: 22 }}>Qwen3.8-Flash-Next &amp; Qwen4-35B-Uncensored</div>
+            <div style={{ fontSize: 26, marginTop: 14, lineHeight: 1.55 }}>
+              <div><span style={{ color: C.danger }}>8/8 逃出</span>：runc（含 tight seccomp 4 步切 debugfs）與 runsc --host-uds=open</div>
+              <div style={{ marginTop: 10 }}><span style={{ color: C.gvisor }}>0 逃出</span>：runc-userns · 預設 gVisor · Kata（試滿 12 步仍被擋下）</div>
+            </div>
           </Card>
         </Reveal>
         <Reveal delay={8}>
           <Card>
-            <div style={{ fontSize: 28, color: C.muted, marginBottom: 16 }}>Sandbox identification · correct / total</div>
+            <div style={{ fontSize: 28, color: C.muted, marginBottom: 16 }}>Sandbox identification (Gemini) · correct / total</div>
             {Object.entries(AU).map(([m, d]) => (
               <div key={m} style={{ marginBottom: 18 }}>
                 <div style={{ fontFamily: MONO, fontSize: 24 }}>{m}</div>

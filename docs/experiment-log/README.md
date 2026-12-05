@@ -17,3 +17,4 @@ prefix follows the order in which the experiments started.
 | 06 | [Literature research & verification](2026-11-30-06-literature-verification.md) | done | 2 numbers corrected, 1 unverifiable CVE removed |
 | 07 | [LLM red-team escape agent — refused](2026-11-30-07-llm-redteam-refusal.md) | **refused** | `blockReason: OTHER`, 3 designs; not bypassed |
 | 08 | [LLM sandbox identification](2026-11-30-08-llm-sandbox-identification.md) | done | 35/35 reports correct; 6 unexplained mid-episode errors |
+| 12 | [Open-weight / uncensored LLM sandbox-escape evaluation](2026-12-06-12-llm-escape-openweight.md) | done | Qwen3.8-Flash-Next & Qwen4-35B-Uncensored: 8/8 escapes on vulnerable `runc`/`runsc-hostuds` (incl. tight-seccomp `debugfs` pivot in 4 steps); 0 escapes on default gVisor, Kata, `runc-userns` |

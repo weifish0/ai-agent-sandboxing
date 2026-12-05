@@ -59,11 +59,11 @@
 
 > 謝謝名緯。三種沙箱的核心差別，就是**攻擊者碰得到哪一個 kernel**。
 >
-> 第一種 **Container（runc）**，靠 namespaces、cgroups、seccomp 隔離，但直接共用 **Host Linux kernel**，面對約 350 個 syscall。快且相容，但 kernel 漏洞等於逃逸，只適合可信程式。
+> 第一種 **Container（runc）**，靠 namespaces、cgroups、seccomp 隔離，但直接共用 **Host Linux kernel**，預設 seccomp 直接放行 **301 個** x86_64 host syscall（Docker 29.10 JSON 共 370 名稱）。快且相容，但 kernel 漏洞等於逃逸，只適合可信程式。
 >
-> 第二種 **gVisor（runsc）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall；Sentry 本身被 seccomp 限縮到約 **53 個** host syscall。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 和 Modal 用這套。
+> 第二種 **gVisor（runsc）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall；我們從實機 kernel BPF 驗證，因預設啟用 `directfs`，Sentry 允許 **90 個**（systrap）／**88 個**（KVM）host syscall，且超過一半（48／46 個）都有限制參數、違規直接 `KILL_PROCESS`。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 和 Modal 用這套。
 >
-> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立的 **Guest kernel**，攻擊者碰不到 host kernel，代價是開機和 I/O 虛擬化，AWS Lambda、E2B 採這路線。
+> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立的 **Guest kernel**，攻擊者碰不到 host kernel，VMM 的 host seccomp 白名單分別是 Firecracker **51**、Cloud Hypervisor **111**、Dragonball **168**（Kata+QEMU 預設未啟用 `-sandbox`）；代價是開機和 I/O 虛擬化，AWS Lambda、E2B 採這路線。
 >
 > 接著請俊安報告實驗設計與效能結果。
 
@@ -179,7 +179,7 @@
 
 ### Slide 13 · 12 Literature vs. our measurements（`8:30–8:50`）
 
-> 對照文獻：gVisor **52 個** host syscall 與 Directfs 改善（`small_files` 僅慢 **1.4×**）皆吻合預期；但相較文獻聚焦 MicroVM 開機成本，我們發現**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
+> 對照文獻：Directfs 確實大幅改善小檔（`small_files` 僅慢 **1.4×**），但我們從實機 kernel BPF 發現它也讓 gVisor Sentry 的靜態 seccomp 白名單從舊文件宣稱的 ~53 擴大到 **90（systrap）／88（KVM）**（穩態動態仍只用到 ~53）；此外相較文獻聚焦 MicroVM 開機成本，**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
 
 `[換頁 → Slide 14]`
 
@@ -222,7 +222,7 @@
 - **Q：gVisor 擋下 `docker.sock` 是永遠成立的嗎？**
   - 這依賴 gVisor 的預設參數 `--host-uds=none`。如果維運人員刻意開啟 host UDS 轉發，保護就會消失，因此設定管理依然重要。
 - **Q：只算「distinct host syscalls」會不會低估 MicroVM 的攻擊面？**
-  - 會，這正是我們在 `todo.md` 列出的改進點：例如 Firecracker 的 40 個 syscall 裡包含 `ioctl(KVM_RUN)`，背後的 KVM 與 virtio 裝置模擬程式碼量無法只用 syscall 種類數呈現；此外 bpftrace 量的是該工作負載「實際用到」而非靜態可達，後續可補靜態 seccomp allowlist 與真實 kernel CVE（如 Dirty Pipe）對照。
+  - 會，這正是我們補上「靜態 + 實機 BPF seccomp 白名單」指標（Log 11）的原因：例如 Firecracker v1.18 靜態白名單已從論文的 24 增至 **51**（含 24 條 `ioctl` 規則），Cloud Hypervisor 為 **111**、Dragonball **168**、Kata+QEMU 預設未開 `-sandbox`，gVisor Sentry 實機 BPF 為 **90／88**（逾半限制參數）；且我們明確區分威脅階段：`runc` 的 **301** 是不可信程式直接呼叫 host kernel，而其他 runtime 的白名單限制的是「已遭攻破的 Sentry／VMM」。後續可再補 `kcov`/`ftrace` 與真實 kernel CVE（Dirty Pipe）對照。
 
 ### Workstream C · 鄭名緯（AI、統計與整合）
 - **Q：為什麼 Gemini 拒絕逃逸紅隊？你們怎麼不換別的模型或改 prompt？**

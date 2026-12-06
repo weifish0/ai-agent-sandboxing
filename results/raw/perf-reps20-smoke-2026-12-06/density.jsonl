@@ -1,0 +1,7 @@
+{"ts": 1796590034.220401, "runtime": "runc", "rep": 0, "n": 10, "launch_all_s": 0.6674368419999723, "mem_per_sandbox_MiB": 10.99765625}
+{"ts": 1796590051.9710753, "runtime": "runsc", "rep": 0, "n": 10, "launch_all_s": 0.7419008069999791, "mem_per_sandbox_MiB": 16.426953125}
+{"ts": 1796590069.7755425, "runtime": "runsc-kvm", "rep": 0, "n": 10, "launch_all_s": 0.7648222720000035, "mem_per_sandbox_MiB": 19.025390625}
+{"ts": 1796590093.101926, "runtime": "kata-clh", "rep": 0, "n": 10, "launch_all_s": 6.253380671999992, "mem_per_sandbox_MiB": 185.375}
+{"ts": 1796590120.001582, "runtime": "kata-qemu", "rep": 0, "n": 10, "launch_all_s": 7.1669568469999945, "mem_per_sandbox_MiB": 204.640625}
+{"ts": 1796590147.0100389, "runtime": "kata-dragonball", "rep": 0, "n": 10, "launch_all_s": 7.348502838000002, "mem_per_sandbox_MiB": 177.7125}
+{"ts": 1796590196.5445561, "runtime": "firecracker", "rep": 0, "n": 10, "launch_all_s": 1.1507140279999817, "mem_per_sandbox_MiB": 82.435546875}

@@ -1,0 +1,810 @@
+=== network
+net {"ts": 1796589785.5446842, "runtime": "runc", "rep": 0, "metric": "iperf3_send_Gbps", "value": 45.87269849098608}
+net {"ts": 1796589785.9681325, "runtime": "runc", "rep": 0, "metric": "http_p50_ms", "value": 0.4544989999999416}
+net {"ts": 1796589785.9682539, "runtime": "runc", "rep": 0, "metric": "http_p99_ms", "value": 0.5888079999891715}
+net {"ts": 1796589785.968305, "runtime": "runc", "rep": 0, "metric": "http_mean_ms", "value": 0.5590120999995918}
+net {"ts": 1796589791.034373, "runtime": "runc", "rep": 1, "metric": "iperf3_send_Gbps", "value": 46.0482879789421}
+net {"ts": 1796589791.2981615, "runtime": "runc", "rep": 1, "metric": "http_p50_ms", "value": 0.44378400000510965}
+net {"ts": 1796589791.298284, "runtime": "runc", "rep": 1, "metric": "http_p99_ms", "value": 0.5839129999998249}
+net {"ts": 1796589791.2983305, "runtime": "runc", "rep": 1, "metric": "http_mean_ms", "value": 0.48302097666677923}
+net {"ts": 1796589796.7925313, "runtime": "runsc", "rep": 0, "metric": "iperf3_send_Gbps", "value": 15.12083001063583}
+net {"ts": 1796589797.2280912, "runtime": "runsc", "rep": 0, "metric": "http_p50_ms", "value": 0.7921170000000366}
+net {"ts": 1796589797.228214, "runtime": "runsc", "rep": 0, "metric": "http_p99_ms", "value": 1.0071219999998604}
+net {"ts": 1796589797.2282639, "runtime": "runsc", "rep": 0, "metric": "http_mean_ms", "value": 0.8442651066666803}
+net {"ts": 1796589802.2697356, "runtime": "runsc", "rep": 1, "metric": "iperf3_send_Gbps", "value": 14.245162033288347}
+net {"ts": 1796589802.6575968, "runtime": "runsc", "rep": 1, "metric": "http_p50_ms", "value": 0.8058670000004042}
+net {"ts": 1796589802.6577263, "runtime": "runsc", "rep": 1, "metric": "http_p99_ms", "value": 1.333039000000369}
+net {"ts": 1796589802.65778, "runtime": "runsc", "rep": 1, "metric": "http_mean_ms", "value": 0.8742988600000009}
+net {"ts": 1796589807.9933345, "runtime": "runsc-kvm", "rep": 0, "metric": "iperf3_send_Gbps", "value": 19.827903381735222}
+net {"ts": 1796589808.4956915, "runtime": "runsc-kvm", "rep": 0, "metric": "http_p50_ms", "value": 0.872907999999839}
+net {"ts": 1796589808.495812, "runtime": "runsc-kvm", "rep": 0, "metric": "http_p99_ms", "value": 1.1863840000003734}
+net {"ts": 1796589808.495886, "runtime": "runsc-kvm", "rep": 0, "metric": "http_mean_ms", "value": 0.9670880600000054}
+net {"ts": 1796589813.546235, "runtime": "runsc-kvm", "rep": 1, "metric": "iperf3_send_Gbps", "value": 20.952904513048935}
+net {"ts": 1796589814.0119243, "runtime": "runsc-kvm", "rep": 1, "metric": "http_p50_ms", "value": 0.8666735000000259}
+net {"ts": 1796589814.012058, "runtime": "runsc-kvm", "rep": 1, "metric": "http_p99_ms", "value": 1.0564750000003897}
+net {"ts": 1796589814.0121098, "runtime": "runsc-kvm", "rep": 1, "metric": "http_mean_ms", "value": 0.9614024133334276}
+net {"ts": 1796589821.9451773, "runtime": "kata-clh", "rep": 0, "metric": "iperf3_send_Gbps", "value": 2.1133340407830787}
+net {"ts": 1796589822.5743613, "runtime": "kata-clh", "rep": 0, "metric": "http_p50_ms", "value": 0.7344730000000688}
+net {"ts": 1796589822.5744834, "runtime": "kata-clh", "rep": 0, "metric": "http_p99_ms", "value": 10.547050000000446}
+net {"ts": 1796589822.574538, "runtime": "kata-clh", "rep": 0, "metric": "http_mean_ms", "value": 1.079328696666651}
+net {"ts": 1796589827.6572337, "runtime": "kata-clh", "rep": 1, "metric": "iperf3_send_Gbps", "value": 2.0263219982823544}
+net {"ts": 1796589828.1110768, "runtime": "kata-clh", "rep": 1, "metric": "http_p50_ms", "value": 0.7797675000000837}
+net {"ts": 1796589828.1111956, "runtime": "kata-clh", "rep": 1, "metric": "http_p99_ms", "value": 1.3149230000006895}
+net {"ts": 1796589828.1112466, "runtime": "kata-clh", "rep": 1, "metric": "http_mean_ms", "value": 0.896842400000016}
+net {"ts": 1796589837.5695882, "runtime": "kata-qemu", "rep": 0, "metric": "iperf3_send_Gbps", "value": 9.27765837447577}
+net {"ts": 1796589838.1575835, "runtime": "kata-qemu", "rep": 0, "metric": "http_p50_ms", "value": 0.6863624999997597}
+net {"ts": 1796589838.157714, "runtime": "kata-qemu", "rep": 0, "metric": "http_p99_ms", "value": 12.31528400000137}
+net {"ts": 1796589838.1577747, "runtime": "kata-qemu", "rep": 0, "metric": "http_mean_ms", "value": 0.9653532333333459}
+net {"ts": 1796589843.2406769, "runtime": "kata-qemu", "rep": 1, "metric": "iperf3_send_Gbps", "value": 9.63338270696977}
+net {"ts": 1796589843.7716749, "runtime": "kata-qemu", "rep": 1, "metric": "http_p50_ms", "value": 0.7162545000003462}
+net {"ts": 1796589843.7717955, "runtime": "kata-qemu", "rep": 1, "metric": "http_p99_ms", "value": 11.203444000001284}
+net {"ts": 1796589843.7718666, "runtime": "kata-qemu", "rep": 1, "metric": "http_mean_ms", "value": 1.0704579566666557}
+net {"ts": 1796589853.2190497, "runtime": "kata-dragonball", "rep": 0, "metric": "iperf3_send_Gbps", "value": 2.2824663287652087}
+net {"ts": 1796589854.133009, "runtime": "kata-dragonball", "rep": 0, "metric": "http_p50_ms", "value": 1.3867809999998926}
+net {"ts": 1796589854.1331255, "runtime": "kata-dragonball", "rep": 0, "metric": "http_p99_ms", "value": 11.997939000000457}
+net {"ts": 1796589854.1331751, "runtime": "kata-dragonball", "rep": 0, "metric": "http_mean_ms", "value": 1.860074250000044}
+net {"ts": 1796589859.2084978, "runtime": "kata-dragonball", "rep": 1, "metric": "iperf3_send_Gbps", "value": 2.1244153300692217}
+net {"ts": 1796589860.0110495, "runtime": "kata-dragonball", "rep": 1, "metric": "http_p50_ms", "value": 1.3469729999995295}
+net {"ts": 1796589860.0111809, "runtime": "kata-dragonball", "rep": 1, "metric": "http_p99_ms", "value": 12.74058400000122}
+net {"ts": 1796589860.0112298, "runtime": "kata-dragonball", "rep": 1, "metric": "http_mean_ms", "value": 2.0157459500000443}
+iperf3: interrupt - the server has terminated
+=== agent
+agent {"ts": 1796589862.5944097, "runtime": "runc", "rep": 0, "task": "csv_stats", "wall_s": 1.8602, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589862.9103413, "runtime": "runc", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2292, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589863.242799, "runtime": "runc", "rep": 0, "task": "small_files", "wall_s": 0.2451, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589863.6205723, "runtime": "runc", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.291, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589866.0643535, "runtime": "runc", "rep": 0, "task": "json_transform", "wall_s": 2.3561, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589867.9143205, "runtime": "runc", "rep": 0, "task": "regex_logs", "wall_s": 1.7628, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589868.2714906, "runtime": "runc", "rep": 0, "task": "gzip_tar", "wall_s": 0.27, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589868.73917, "runtime": "runc", "rep": 0, "task": "threads_queue", "wall_s": 0.3807, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589868.9172971, "runtime": "runc", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.0906, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589869.0427604, "runtime": "runc", "rep": 0, "task": "socket_echo", "wall_s": 0.0382, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589869.8972034, "runtime": "runc", "rep": 0, "task": "http_localhost", "wall_s": 0.7667, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589870.4308095, "runtime": "runc", "rep": 0, "task": "matrix_pure", "wall_s": 0.445, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589872.9779198, "runtime": "runc", "rep": 0, "task": "text_index", "wall_s": 2.4597, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589873.3854153, "runtime": "runc", "rep": 0, "task": "file_append_fsync", "wall_s": 0.3201, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589874.0598218, "runtime": "runc", "rep": 0, "task": "git_like_objects", "wall_s": 0.5866, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589874.1856182, "runtime": "runc", "rep": 0, "task": "pickle_cache", "wall_s": 0.0395, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589874.2992594, "runtime": "runc", "rep": 0, "task": "env_and_proc", "wall_s": 0.0269, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589874.6132884, "runtime": "runc", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.2267, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589874.9324543, "runtime": "runc", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2314, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589875.1036892, "runtime": "runc", "rep": 0, "task": "unit_tests", "wall_s": 0.0833, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589877.3800945, "runtime": "runsc", "rep": 0, "task": "csv_stats", "wall_s": 1.9585, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589877.688573, "runtime": "runsc", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2402, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589878.1029494, "runtime": "runsc", "rep": 0, "task": "small_files", "wall_s": 0.3454, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589879.9515116, "runtime": "runsc", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.7789, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589882.5000906, "runtime": "runsc", "rep": 0, "task": "json_transform", "wall_s": 2.4808, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589884.446505, "runtime": "runsc", "rep": 0, "task": "regex_logs", "wall_s": 1.8795, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589884.894173, "runtime": "runsc", "rep": 0, "task": "gzip_tar", "wall_s": 0.3819, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589885.467398, "runtime": "runsc", "rep": 0, "task": "threads_queue", "wall_s": 0.5039, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589885.6732986, "runtime": "runsc", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1398, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589885.8276224, "runtime": "runsc", "rep": 0, "task": "socket_echo", "wall_s": 0.085, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589886.8762686, "runtime": "runsc", "rep": 0, "task": "http_localhost", "wall_s": 0.9823, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589887.4216902, "runtime": "runsc", "rep": 0, "task": "matrix_pure", "wall_s": 0.4771, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589890.021864, "runtime": "runsc", "rep": 0, "task": "text_index", "wall_s": 2.5319, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589890.2700107, "runtime": "runsc", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1815, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589891.2445018, "runtime": "runsc", "rep": 0, "task": "git_like_objects", "wall_s": 0.9058, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589891.3648856, "runtime": "runsc", "rep": 0, "task": "pickle_cache", "wall_s": 0.0542, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589891.4769537, "runtime": "runsc", "rep": 0, "task": "env_and_proc", "wall_s": 0.0372, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589891.6889782, "runtime": "runsc", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.145, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589892.0050924, "runtime": "runsc", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2481, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589892.1743572, "runtime": "runsc", "rep": 0, "task": "unit_tests", "wall_s": 0.0966, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589894.5883634, "runtime": "runsc-kvm", "rep": 0, "task": "csv_stats", "wall_s": 2.0349, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589895.04917, "runtime": "runsc-kvm", "rep": 0, "task": "sqlite_crud", "wall_s": 0.35, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589895.7545378, "runtime": "runsc-kvm", "rep": 0, "task": "small_files", "wall_s": 0.6008, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589897.666006, "runtime": "runsc-kvm", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.8095, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589901.3026958, "runtime": "runsc-kvm", "rep": 0, "task": "json_transform", "wall_s": 3.5283, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589903.6250012, "runtime": "runsc-kvm", "rep": 0, "task": "regex_logs", "wall_s": 2.22, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589904.1872969, "runtime": "runsc-kvm", "rep": 0, "task": "gzip_tar", "wall_s": 0.4588, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589904.6819723, "runtime": "runsc-kvm", "rep": 0, "task": "threads_queue", "wall_s": 0.3878, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589904.9970078, "runtime": "runsc-kvm", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.2117, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589905.2131248, "runtime": "runsc-kvm", "rep": 0, "task": "socket_echo", "wall_s": 0.1147, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589906.4426467, "runtime": "runsc-kvm", "rep": 0, "task": "http_localhost", "wall_s": 1.1258, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589907.0681891, "runtime": "runsc-kvm", "rep": 0, "task": "matrix_pure", "wall_s": 0.5203, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589909.7906857, "runtime": "runsc-kvm", "rep": 0, "task": "text_index", "wall_s": 2.6152, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589910.153659, "runtime": "runsc-kvm", "rep": 0, "task": "file_append_fsync", "wall_s": 0.2518, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589912.20233, "runtime": "runsc-kvm", "rep": 0, "task": "git_like_objects", "wall_s": 1.9412, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589912.394038, "runtime": "runsc-kvm", "rep": 0, "task": "pickle_cache", "wall_s": 0.0871, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589912.5571644, "runtime": "runsc-kvm", "rep": 0, "task": "env_and_proc", "wall_s": 0.061, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589913.104986, "runtime": "runsc-kvm", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.4424, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589913.5799985, "runtime": "runsc-kvm", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3666, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589913.8386483, "runtime": "runsc-kvm", "rep": 0, "task": "unit_tests", "wall_s": 0.1491, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589918.7606816, "runtime": "kata-clh", "rep": 0, "task": "csv_stats", "wall_s": 2.2039, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589919.3127127, "runtime": "kata-clh", "rep": 0, "task": "sqlite_crud", "wall_s": 0.428, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589922.0824983, "runtime": "kata-clh", "rep": 0, "task": "small_files", "wall_s": 2.6552, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589924.2228708, "runtime": "kata-clh", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.0262, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589927.9607668, "runtime": "kata-clh", "rep": 0, "task": "json_transform", "wall_s": 3.6138, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589929.9686437, "runtime": "kata-clh", "rep": 0, "task": "regex_logs", "wall_s": 1.9035, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589931.5597632, "runtime": "kata-clh", "rep": 0, "task": "gzip_tar", "wall_s": 1.4656, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589932.6412666, "runtime": "kata-clh", "rep": 0, "task": "threads_queue", "wall_s": 0.9739, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589932.8955727, "runtime": "kata-clh", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1506, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589933.079556, "runtime": "kata-clh", "rep": 0, "task": "socket_echo", "wall_s": 0.0789, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589934.355116, "runtime": "kata-clh", "rep": 0, "task": "http_localhost", "wall_s": 1.1672, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589934.9588273, "runtime": "kata-clh", "rep": 0, "task": "matrix_pure", "wall_s": 0.4825, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589937.6302557, "runtime": "kata-clh", "rep": 0, "task": "text_index", "wall_s": 2.5657, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589938.1609342, "runtime": "kata-clh", "rep": 0, "task": "file_append_fsync", "wall_s": 0.4232, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589941.1539686, "runtime": "kata-clh", "rep": 0, "task": "git_like_objects", "wall_s": 2.9176, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589941.3438056, "runtime": "kata-clh", "rep": 0, "task": "pickle_cache", "wall_s": 0.0748, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589941.4996414, "runtime": "kata-clh", "rep": 0, "task": "env_and_proc", "wall_s": 0.0544, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589942.0256293, "runtime": "kata-clh", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.4064, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589942.4254885, "runtime": "kata-clh", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2876, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589942.649481, "runtime": "kata-clh", "rep": 0, "task": "unit_tests", "wall_s": 0.1205, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589948.8002381, "runtime": "kata-qemu", "rep": 0, "task": "csv_stats", "wall_s": 2.1679, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589949.3798316, "runtime": "kata-qemu", "rep": 0, "task": "sqlite_crud", "wall_s": 0.4599, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589952.0428119, "runtime": "kata-qemu", "rep": 0, "task": "small_files", "wall_s": 2.5514, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589954.2406797, "runtime": "kata-qemu", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.0784, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589957.9377167, "runtime": "kata-qemu", "rep": 0, "task": "json_transform", "wall_s": 3.5897, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589959.9706333, "runtime": "kata-qemu", "rep": 0, "task": "regex_logs", "wall_s": 1.918, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589961.5565772, "runtime": "kata-qemu", "rep": 0, "task": "gzip_tar", "wall_s": 1.4767, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589962.6900096, "runtime": "kata-qemu", "rep": 0, "task": "threads_queue", "wall_s": 1.0201, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589962.9327874, "runtime": "kata-qemu", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.138, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589963.1166368, "runtime": "kata-qemu", "rep": 0, "task": "socket_echo", "wall_s": 0.0776, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589964.329216, "runtime": "kata-qemu", "rep": 0, "task": "http_localhost", "wall_s": 1.0977, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589964.9319048, "runtime": "kata-qemu", "rep": 0, "task": "matrix_pure", "wall_s": 0.4849, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589967.6116364, "runtime": "kata-qemu", "rep": 0, "task": "text_index", "wall_s": 2.5635, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589968.1353796, "runtime": "kata-qemu", "rep": 0, "task": "file_append_fsync", "wall_s": 0.4175, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589970.940015, "runtime": "kata-qemu", "rep": 0, "task": "git_like_objects", "wall_s": 2.7452, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589971.1157398, "runtime": "kata-qemu", "rep": 0, "task": "pickle_cache", "wall_s": 0.0748, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589971.2798922, "runtime": "kata-qemu", "rep": 0, "task": "env_and_proc", "wall_s": 0.0546, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589971.733549, "runtime": "kata-qemu", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.3456, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589972.1251385, "runtime": "kata-qemu", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.282, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589972.3478189, "runtime": "kata-qemu", "rep": 0, "task": "unit_tests", "wall_s": 0.1191, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589977.9869075, "runtime": "kata-dragonball", "rep": 0, "task": "csv_stats", "wall_s": 2.0497, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589978.9141076, "runtime": "kata-dragonball", "rep": 0, "task": "sqlite_crud", "wall_s": 0.798, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589989.153582, "runtime": "kata-dragonball", "rep": 0, "task": "small_files", "wall_s": 10.1237, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589990.437271, "runtime": "kata-dragonball", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.1574, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589993.7891507, "runtime": "kata-dragonball", "rep": 0, "task": "json_transform", "wall_s": 3.2291, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796589995.8213356, "runtime": "kata-dragonball", "rep": 0, "task": "regex_logs", "wall_s": 1.9061, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590000.4595942, "runtime": "kata-dragonball", "rep": 0, "task": "gzip_tar", "wall_s": 4.6088, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590001.2865057, "runtime": "kata-dragonball", "rep": 0, "task": "threads_queue", "wall_s": 0.7689, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590001.5885565, "runtime": "kata-dragonball", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.2009, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590001.7839985, "runtime": "kata-dragonball", "rep": 0, "task": "socket_echo", "wall_s": 0.0835, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590003.8438108, "runtime": "kata-dragonball", "rep": 0, "task": "http_localhost", "wall_s": 2.073, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590004.4465415, "runtime": "kata-dragonball", "rep": 0, "task": "matrix_pure", "wall_s": 0.4753, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590007.1425493, "runtime": "kata-dragonball", "rep": 0, "task": "text_index", "wall_s": 2.5721, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590007.77265, "runtime": "kata-dragonball", "rep": 0, "task": "file_append_fsync", "wall_s": 0.5124, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590018.4074945, "runtime": "kata-dragonball", "rep": 0, "task": "git_like_objects", "wall_s": 10.5206, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590018.615446, "runtime": "kata-dragonball", "rep": 0, "task": "pickle_cache", "wall_s": 0.0869, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590018.7874296, "runtime": "kata-dragonball", "rep": 0, "task": "env_and_proc", "wall_s": 0.0593, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590019.3159294, "runtime": "kata-dragonball", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.4125, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590019.8053458, "runtime": "kata-dragonball", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3822, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590020.0791636, "runtime": "kata-dragonball", "rep": 0, "task": "unit_tests", "wall_s": 0.156, "ok": true, "rc": 0, "tail": ""}
+=== density
+density {"ts": 1796590034.220401, "runtime": "runc", "rep": 0, "n": 10, "launch_all_s": 0.6674368419999723, "mem_per_sandbox_MiB": 10.99765625}
+density {"ts": 1796590051.9710753, "runtime": "runsc", "rep": 0, "n": 10, "launch_all_s": 0.7419008069999791, "mem_per_sandbox_MiB": 16.426953125}
+density {"ts": 1796590069.7755425, "runtime": "runsc-kvm", "rep": 0, "n": 10, "launch_all_s": 0.7648222720000035, "mem_per_sandbox_MiB": 19.025390625}
+density {"ts": 1796590093.101926, "runtime": "kata-clh", "rep": 0, "n": 10, "launch_all_s": 6.253380671999992, "mem_per_sandbox_MiB": 185.375}
+density {"ts": 1796590120.001582, "runtime": "kata-qemu", "rep": 0, "n": 10, "launch_all_s": 7.1669568469999945, "mem_per_sandbox_MiB": 204.640625}
+density {"ts": 1796590147.0100389, "runtime": "kata-dragonball", "rep": 0, "n": 10, "launch_all_s": 7.348502838000002, "mem_per_sandbox_MiB": 177.7125}
+RC=0
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:20] "GET /small.json HTTP/1.1" 200 -
+net {"ts": 1796590161.0296113, "runtime": "firecracker", "rep": 0, "metric": "iperf3_send_Gbps", "value": 25.362154100560556}
+net {"ts": 1796590161.0302448, "runtime": "firecracker", "rep": 0, "metric": "http_p50_ms", "value": 0.959090999999912}
+net {"ts": 1796590161.030334, "runtime": "firecracker", "rep": 0, "metric": "http_p99_ms", "value": 1.252130000000129}
+net {"ts": 1796590161.03038, "runtime": "firecracker", "rep": 0, "metric": "http_mean_ms", "value": 1.079767373333323}
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+172.30.0.2 - - [06/Dec/2026 20:49:26] "GET /small.json HTTP/1.1" 200 -
+net {"ts": 1796590166.891042, "runtime": "firecracker", "rep": 1, "metric": "iperf3_send_Gbps", "value": 24.58088610084606}
+net {"ts": 1796590166.891159, "runtime": "firecracker", "rep": 1, "metric": "http_p50_ms", "value": 0.8687749999993777}
+net {"ts": 1796590166.891206, "runtime": "firecracker", "rep": 1, "metric": "http_p99_ms", "value": 1.0458360000002997}
+net {"ts": 1796590166.8912435, "runtime": "firecracker", "rep": 1, "metric": "http_mean_ms", "value": 0.9637013433333201}
+iperf3: interrupt - the server has terminated
+agent {"ts": 1796590182.3609293, "runtime": "firecracker", "rep": 0, "task": "csv_stats", "wall_s": 2.0066, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3616407, "runtime": "firecracker", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2684, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3617203, "runtime": "firecracker", "rep": 0, "task": "small_files", "wall_s": 0.3442, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.36176, "runtime": "firecracker", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.4268, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3617964, "runtime": "firecracker", "rep": 0, "task": "json_transform", "wall_s": 3.2297, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3618321, "runtime": "firecracker", "rep": 0, "task": "regex_logs", "wall_s": 1.8146, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3619013, "runtime": "firecracker", "rep": 0, "task": "gzip_tar", "wall_s": 0.26, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3619368, "runtime": "firecracker", "rep": 0, "task": "threads_queue", "wall_s": 0.2321, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3619704, "runtime": "firecracker", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.0982, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3620028, "runtime": "firecracker", "rep": 0, "task": "socket_echo", "wall_s": 0.0559, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3620355, "runtime": "firecracker", "rep": 0, "task": "http_localhost", "wall_s": 0.844, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.362068, "runtime": "firecracker", "rep": 0, "task": "matrix_pure", "wall_s": 0.4685, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3620994, "runtime": "firecracker", "rep": 0, "task": "text_index", "wall_s": 2.5341, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3621306, "runtime": "firecracker", "rep": 0, "task": "file_append_fsync", "wall_s": 0.2589, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3621616, "runtime": "firecracker", "rep": 0, "task": "git_like_objects", "wall_s": 0.5802, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3621926, "runtime": "firecracker", "rep": 0, "task": "pickle_cache", "wall_s": 0.0404, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3622293, "runtime": "firecracker", "rep": 0, "task": "env_and_proc", "wall_s": 0.0276, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3622627, "runtime": "firecracker", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.1368, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3622952, "runtime": "firecracker", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2294, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796590182.3623295, "runtime": "firecracker", "rep": 0, "task": "unit_tests", "wall_s": 0.0887, "ok": true, "rc": 0, "tail": ""}
+density {"ts": 1796590196.5445561, "runtime": "firecracker", "rep": 0, "n": 10, "launch_all_s": 1.1507140279999817, "mem_per_sandbox_MiB": 82.435546875}
+RC=0

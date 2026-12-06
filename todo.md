@@ -92,12 +92,11 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
     concurrent launches are about 10 % faster (6.43 → 5.76 s, n = 2), consistent with host vCPU overcommit.
 - [ ] 🟡 `A 俊安 (re-runs) · C 名緯 (analysis)` **Statistics & noise.** Use more repetitions, a second machine type or region, and report p95 alongside p50
   for the micro and agent suites.
-  - [ ] `A 俊安` (targeted re-runs on `sandbox-lab`, ~50 min): run `--reps 20 --suites network,agent,density` across all
-    7 runtimes (`run_container_bench.py` + `fc_bench.py`), giving `agent` `n = 10` (was 2), `density` `n = 10` (was 2),
-    and `net` `n = 20` (was 5, to check Firecracker's bimodal `http_p99` at 1.1 vs 13.9 ms; or split
-    `--suites network --reps 10` for `net` `n = 10`). Skip already-stable suites (`coldstart` `n = 20`, `exec` `n = 30`,
-    `pip_install`, `sysbench`, `fileops`). Hand off a new `results/raw/<run-id>/` directory (keep `perf-n2s8/` intact)
-    and an experiment log entry for C to integrate.
+  - [x] `A 俊安` (targeted re-runs on `sandbox-lab`, log 17): `--reps 20 --suites network,agent,density` across all
+    7 runtimes → `results/raw/perf-reps20-20261206T2050Z/` (`agent` n = 10, `density` n = 10, `net` n = 20; 1,400/1,400
+    PASS; `perf-n2s8/` untouched). Summary: `summary/SUMMARY.md` (`results/analysis/reps_summary.py`). Changed claims for
+    C to sync: Firecracker agent 1.00× → 1.11×; Kata `http_p99` 13–14 ms holds only in the first ~40 s of a sandbox
+    (then ≈ 1 ms), while Firecracker's p99 is bimodal (11/20 reps at 12–16 ms); see log 17 "For C".
   - [ ] `C 名緯` (analysis): report p95 alongside p50 (and P0 bootstrap 95% CIs / IQR) in `analyze.py`, `RESULTS.md`,
     and the slides.
   - **Deferred to Future Work:** second machine type or region (still nested virtualization; provisioning a new VM adds

@@ -186,8 +186,14 @@
     if (!body) return;
     const cols = ["runc", "runsc", "kata-clh", "firecracker"];
     const m = (o, rt, d = 0, u = "") => (o && o[rt] && o[rt].median != null ? fmt(o[rt].median, d) + u : "—");
-    const esc = rt => { const E = S.escape_scripted || {}; const n = ["privileged", "docker_sock"].filter(sc => E[`${rt}|${sc}`] === "escaped").length;
-      return E[`${rt}|default`] ? (n ? `${n}/2 escaped` : "0/2 escaped") : "n/a"; };
+    const esc = rt => { const E = S.escape_scripted || {}; const scs = ["privileged", "docker_sock"];
+      const nEsc = scs.filter(sc => E[`${rt}|${sc}`] === "escaped").length;
+      const nBlk = scs.filter(sc => E[`${rt}|${sc}`] === "blocked_at_launch").length;
+      if (!E[`${rt}|default`]) return "n/a";
+      if (nEsc) return `${nEsc}/2 escaped`;
+      if (nBlk === 2) return "2/2 refused to start";
+      if (nBlk) return `0/2 (${nBlk} refused)`;
+      return "0/2 contained"; };
     const rows = [
       ["Cold start p50", rt => m(cs, rt, 0, " ms")],
       ["getpid()", rt => m(sb.getpid_ns, rt, 0, " ns")],

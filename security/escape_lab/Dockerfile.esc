@@ -1,0 +1,5 @@
+# Escape-lab image derived from sandbench:latest.
+# Adds e2fsprogs (debugfs) so raw block-device reads can be tested without mount(2).
+FROM sandbench:latest
+RUN apt-get update && apt-get install -y --no-install-recommends e2fsprogs \
+    && rm -rf /var/lib/apt/lists/*

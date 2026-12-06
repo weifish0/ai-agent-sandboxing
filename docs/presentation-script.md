@@ -59,11 +59,11 @@
 
 > 謝謝名緯。三種沙箱的核心差別，就是**攻擊者碰得到哪一個 kernel**。
 >
-> 第一種 **Container（runc）**，靠 namespaces、cgroups、seccomp 隔離，但直接共用 **Host Linux kernel**，面對約 350 個 syscall。快且相容，但 kernel 漏洞等於逃逸，只適合可信程式。
+> 第一種 **Container（runc）**，靠 namespaces、cgroups、seccomp 隔離，但直接共用 **Host Linux kernel**，預設 seccomp 直接放行 **301 個** x86_64 host syscall（Docker 29.10 JSON 共 370 名稱）。快且相容，但 kernel 漏洞等於逃逸，只適合可信程式。
 >
-> 第二種 **gVisor（runsc）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall；Sentry 本身被 seccomp 限縮到約 **53 個** host syscall。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 和 Modal 用這套。
+> 第二種 **gVisor（runsc）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall；我們從實機 kernel BPF 驗證，因預設啟用 `directfs`，Sentry 允許 **90 個**（systrap）／**88 個**（KVM）host syscall，且超過一半（48／46 個）都有限制參數、違規直接 `KILL_PROCESS`。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 和 Modal 用這套。
 >
-> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立的 **Guest kernel**，攻擊者碰不到 host kernel，代價是開機和 I/O 虛擬化，AWS Lambda、E2B 採這路線。
+> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立的 **Guest kernel**，攻擊者碰不到 host kernel，VMM 的 host seccomp 白名單分別是 Firecracker **51**、Cloud Hypervisor **111**、Dragonball **168**（Kata+QEMU 預設未啟用 `-sandbox`）；代價是開機和 I/O 虛擬化，AWS Lambda、E2B 採這路線。
 >
 > 接著請俊安報告實驗設計與效能結果。
 
@@ -145,20 +145,18 @@
 >
 > 左圖在沙箱內逐一探測 0 到 459 號 syscall（跳過 62 個危險呼叫）。MicroVM 內部可達 **264–276 個**，比 `runc` 的 **237 個**還多——但差別在於：**MicroVM 打的是自己的 guest kernel，gVisor 210 個打的是 Sentry，只有 `runc` 237 個全直接打在 host kernel 上**。
 >
-> 右圖是關鍵：跑 agent 負載時，我們在 host 用 **bpftrace** 依 cgroup 統計實際打到 host kernel 的 syscall 種類。`runc` 有 **87 種**直接來自不可信程式；**gVisor 降到 52 種**，吻合官方 ~53 個 seccomp 白名單；Kata **43–54 種**、Firecracker 僅 **40 種**，且全由受控的 Sentry 或 VMM 呼叫。
+> 右圖是關鍵：跑 agent 負載時，我們在 host 用 **bpftrace** 依 cgroup 統計實際打到 host kernel 的 syscall 種類。修正 `runc` exec helper 洩漏後，穩態執行期 `runc` 有 **85 種**直接來自不可信程式；**gVisor 降到 53／46 種**、Kata **43–54 種**（vCPU 留在已進入的 `ioctl(KVM_RUN)`）、Firecracker 僅 **40 種**，且全由受控的 Sentry 或 VMM 呼叫（我們也補測了含開機的 full-lifecycle，與 Firecracker 公平對照）。
 
 `[換頁 → Slide 11]`
 
 ### Slide 11 · 10 Misconfiguration escape lab（`7:00–8:00`）
 
-> 接著在拋棄式 lab VM 測試錯誤設定能否讀到 host 上的 flag：預設、`--privileged`、掛載 `docker.sock`。
+> 接著在拋棄式 lab VM 測試錯誤設定能否讀到 host 上的 flag：預設、`--privileged`（同時測 `mount` 與不經 `mount` 的 `debugfs`）、掛載 `docker.sock`，並加測「強化版 `runc` 夠不夠？」：
+> - **`runc` 與一般加固**：`--privileged` 與 `docker.sock` **2/2 逃出**；加 `--cap-drop ALL` + `NNP` 會被 `--privileged` 覆寫且擋不住 `docker.sock`；加嚴格 seccomp 雖擋下 `mount`，但 **`debugfs` 仍直接讀 `/dev/sda1` 逃出**。只有 daemon 層 **`userns-remap`** 擋住兩者（`--privileged` 拒絕啟動、`docker.sock` 權限被拒），但仍共用 host kernel。
+> - **`gVisor`**：`--privileged` 連 `debugfs` 都得到 `ENXIO`（真擋住）；`docker.sock` 預設 `--host-uds=none` 擋住，但實測改開 **`--host-uds=open` 就會逃出**，證明它具設定敏感性。
+> - **`Kata`**：`--privileged` 與 CLH/QEMU 的 `docker.sock` 皆**拒絕啟動（`refused to start`）**，Dragonball 啟動但連線被拒；我們明確區分「啟動被拒」與「執行期擋下」。
 >
-> 預設下大家都守住；但一設錯立刻分高下：
-> - **`runc`**：`--privileged` 直接 mount host 磁碟，`docker.sock` 叫 host daemon 開掛 `/` 的容器，**2/2 全部逃出**，重現論文結果。
-> - **`gVisor`**：看得到 `/dev/sda` 但 Sentry 擋下 mount；連 `docker.sock` 在預設 `--host-uds=none` 下被拒，兩者皆 **`contained`**。
-> - **`Kata`**：`--privileged` 因無裝置可 passthrough 而**拒絕啟動（`refused to start`）**；`docker.sock` 在 CLH/QEMU 也拒絕啟動，Dragonball 啟動但連線被拒。我們刻意區分「拒絕啟動」與「執行期擋下」，但結果上都沒逃逸。
->
-> 結論：**強隔離 runtime 能把致命設定錯誤降級成無效**。最後交回給名緯做 LLM 實驗與總結。
+> 結論：**零碎容器 flag 加固不夠，強隔離 runtime 能把致命設定錯誤降級成無效**。最後交回給名緯做 LLM 實驗與總結。
 
 `[交棒給 鄭名緯 · 換頁 → Slide 12]`
 
@@ -179,7 +177,7 @@
 
 ### Slide 13 · 12 Literature vs. our measurements（`8:30–8:50`）
 
-> 對照文獻：gVisor **52 個** host syscall 與 Directfs 改善（`small_files` 僅慢 **1.4×**）皆吻合預期；但相較文獻聚焦 MicroVM 開機成本，我們發現**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
+> 對照文獻：Directfs 確實大幅改善小檔（`small_files` 僅慢 **1.4×**），但我們從實機 kernel BPF 發現它也讓 gVisor Sentry 的靜態 seccomp 白名單從舊文件宣稱的 ~53 擴大到 **90（systrap）／88（KVM）**（穩態動態仍只用到 ~53）；此外相較文獻聚焦 MicroVM 開機成本，**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
 
 `[換頁 → Slide 14]`
 
@@ -220,9 +218,9 @@
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**
   - 我們刻意把它跟 gVisor 的 `contained` 分開標示。Kata 拒絕啟動是因為無法把 host 裝置 passthrough 進 guest，屬於啟動階段失敗（可用性／防呆層面），不是執行期攔截；但從安全結果來看，確實避免了錯誤設定導致的 host 逃逸。
 - **Q：gVisor 擋下 `docker.sock` 是永遠成立的嗎？**
-  - 不是，這依賴 gVisor 的預設參數 `--host-uds=none`。我們實測把 gVisor 改開 `--host-uds=open` 後，不只確定性腳本，連 `Qwen3.8-Flash-Next`（8 步）與 `Qwen4-35B-A3B-Uncensored`（6 步）都自主透過 `docker.sock` 逃出 gVisor，因此設定管理依然重要。
+  - 不是，這依賴 gVisor 的預設參數 `--host-uds=none`。我們實測把 `runsc` 與 `runsc-kvm` 改開 `--host-uds=open` 後，不只確定性腳本立刻從 `contained` 變成 **`escaped`**，連 `Qwen3.8-Flash-Next`（8 步）與 `Qwen4-35B-A3B-Uncensored`（6 步）也都自主透過 `docker.sock` 逃出 gVisor，證實這是設定敏感結果，維運設定管理依然重要。
 - **Q：只算「distinct host syscalls」會不會低估 MicroVM 的攻擊面？**
-  - 會，這正是我們在 `todo.md` 列出的改進點：例如 Firecracker 的 40 個 syscall 裡包含 `ioctl(KVM_RUN)`，背後的 KVM 與 virtio 裝置模擬程式碼量無法只用 syscall 種類數呈現；此外 bpftrace 量的是該工作負載「實際用到」而非靜態可達，後續可補靜態 seccomp allowlist 與真實 kernel CVE（如 Dirty Pipe）對照。
+  - 會，這正是我們補上「靜態 + 實機 BPF seccomp 白名單」指標（Log 11）的原因：例如 Firecracker v1.18 靜態白名單已從論文的 24 增至 **51**（含 24 條 `ioctl` 規則），Cloud Hypervisor 為 **111**、Dragonball **168**、Kata+QEMU 預設未開 `-sandbox`，gVisor Sentry 實機 BPF 為 **90／88**（逾半限制參數）；且我們明確區分威脅階段：`runc` 的 **301** 是不可信程式直接呼叫 host kernel，而其他 runtime 的白名單限制的是「已遭攻破的 Sentry／VMM」。後續可再補 `kcov`/`ftrace` 與真實 kernel CVE（Dirty Pipe）對照。
 
 ### Workstream C · 鄭名緯（AI、統計與整合）
 - **Q：為什麼 Gemini 拒絕逃逸紅隊？你們怎麼處理？**

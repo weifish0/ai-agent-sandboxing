@@ -245,11 +245,11 @@ export const Surface: React.FC = () => {
         <Reveal delay={9} style={{ flex: 1 }}>
           <Card>
             <div style={{ fontSize: 30, lineHeight: 1.6 }}>
-              <b style={{ color: C.container }}>runc</b>：workload 自己直接呼叫 host kernel
+              <b style={{ color: C.container }}>runc</b>：workload 直接面對 host kernel（靜態 BPF 301 種）
               <br />
-              <b style={{ color: C.gvisor }}>gVisor</b>：只有 Sentry/Gofer 在呼叫，≈ 官方 seccomp 白名單
+              <b style={{ color: C.gvisor }}>gVisor</b>：僅 Sentry/Gofer 呼叫（靜態 BPF 90/88，逾半限參數）
               <br />
-              <b style={{ color: C.microvm }}>microVM</b>：只有 VMM 在呼叫，攻擊者的 syscall 留在 guest
+              <b style={{ color: C.microvm }}>microVM</b>：僅 VMM 呼叫（FC 51 · CLH 111 · Dragonball 168 · QEMU off）
             </div>
           </Card>
         </Reveal>
@@ -267,14 +267,16 @@ export const Escape: React.FC = () => (
       <Terminal title="Kata (Cloud Hypervisor) --privileged" cmds={T.escape_kata} start={9.5} height={300} fontSize={19} />
       <Reveal delay={13.5}>
         <Card style={{ height: 300 }}>
-          <div style={{ fontSize: 30, lineHeight: 1.6 }}>
-            runc：<b style={{ color: C.danger }}>2 / 2 escaped</b>
+          <div style={{ fontSize: 26, lineHeight: 1.55 }}>
+            runc（含 cap-drop / tight seccomp）：<b style={{ color: C.danger }}>2 / 2 escaped</b>
             <br />
-            gVisor：<b style={{ color: C.ok }}>0 / 2</b>
+            runc-userns：<b style={{ color: C.ok }}>0 / 2</b>（privileged 啟動被拒 · sock EACCES）
             <br />
-            Kata（CLH · QEMU · Dragonball）：<b style={{ color: C.ok }}>0 / 2</b>
+            gVisor（預設 `--host-uds=none`）：<b style={{ color: C.ok }}>0 / 2 contained</b>（開 open 則逃出）
+            <br />
+            Kata（CLH · QEMU · Dragonball）：<b style={{ color: C.ok }}>0 / 2</b>（多數啟動被拒）
           </div>
-          <div style={{ fontSize: 22, color: C.muted, marginTop: 16 }}>scenarios: --privileged, docker.sock mounted</div>
+          <div style={{ fontSize: 20, color: C.muted, marginTop: 12 }}>scenarios: --privileged (mount + debugfs), docker.sock</div>
         </Card>
       </Reveal>
     </div>

@@ -24,12 +24,21 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
 
 ## P1: Experiments that strengthen the main claims
 
-- [ ] 🟡 `A 俊安` **Isolate the "file-sharing tax" variable.** Kata (virtio-fs) vs Firecracker (virtio-blk) changes the VMM,
+- [x] 🟡 `A 俊安` **Isolate the "file-sharing tax" variable.** Kata (virtio-fs) vs Firecracker (virtio-blk) changes the VMM,
   the storage path, and the containerd + kata-agent stack all at once, so "virtio-fs is the cost" is currently an
   inference. Fix: change one variable at a time.
-  - Run Kata with a block-device rootfs (devmapper snapshotter, which also enables Kata + Firecracker).
-  - Run Kata with virtio-fs DAX and cache settings changed.
-  - Re-measure `fileops` and the agent workload.
+  - **Answered for the work directories only (log 13):** under one Kata + CLH stack, moving `/work` and `/tmp` to a
+    direct-assigned virtio-blk volume gives create 360 → 21 µs and `small_files` 9.9× → 0.88×. `/` stays on virtio-fs.
+  - Block-device rootfs (devmapper snapshotter) and with it Kata + Firecracker: **not done → Future Work** (devmapper
+    plugin not configured).
+  - virtio-fs DAX: **not supported** by Kata 4.4 runtime-rs (guest reports `No cache capability`).
+  - virtio-fs cache: only `always` was measured (no help for metadata); `never` was not tested.
+  - Re-measure `fileops` and the agent workload: done (log 13).
+- [ ] 🟡 `A 俊安` **Attribute the residual Kata agent gap.** After the storage fix, Kata is still 1.63× `runc-hostvol`
+  (blkvol) and 1.57× `runc-tmpfs` (tmpfs); `subprocess_pipeline` is about 7×, and many short tasks sit around 2×.
+  Separate the rootfs virtio-fs share (interpreter and library loads) from nested-virtualization cost (EPT, VM exits),
+  e.g. with a block-device rootfs or a bare-metal re-run. Also note that blkvol made `file_append_fsync` slower
+  (0.44 → 0.74 s).
 - [ ] 🟡 `B 沈言` **Test a real kernel CVE, not just misconfigurations.** The core claim ("a separate kernel protects you")
   is never tested directly. In a disposable lab VM, boot a known-vulnerable kernel (e.g. Dirty Pipe,
   CVE-2022-0847, 5.8 ≤ kernel < 5.16.11) and run the public PoC that overwrites a read-only host file:
@@ -58,11 +67,12 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   are conservative for microVMs" is reasoned, not measured. Re-run cold start, fileops, and density on a GCE
   bare-metal instance (C3 metal; check pricing first).
 - [ ] 🟡 `A 俊安 (gVisor overlay, Kata vCPU) · B 沈言 (docker.sock)` **Configuration sensitivity.**
-  - gVisor's root overlay is memory-backed, so its fio numbers are not disk numbers. Re-run with other
-    `--overlay2` settings.
+  - [x] gVisor overlay (A, log 13): the default is `root:self`, not memory-backed. `--overlay2=none` gives runc-level
+    seq write; the agent workload does not change. The fair agent baseline is `runc-tmpfs` (gVisor 1.51×).
   - The gVisor `docker.sock` result depends on the default `--host-uds=none`. Document it as config-dependent
     and test the opposite setting.
-  - Kata's guest sees 3 vCPUs vs 2 for the others. Re-run with matched sizing.
+  - [x] Kata vCPU (A, log 13, `kata-clh` only): `overhead_vcpus = 0` gives 2 vCPUs; no single-sandbox change, but 10
+    concurrent launches are about 10 % faster (6.43 → 5.76 s, n = 2), consistent with host vCPU overcommit.
 - [ ] 🟡 `A 俊安 (re-runs) · C 名緯 (analysis)` **Statistics & noise.** Use more repetitions, a second machine type or region, and report p95 alongside p50
   for the micro and agent suites.
 - [ ] 🟢 `C 名緯` **Wording: "blocked at launch" ≠ "contained".** Kata refusing to start under `--privileged` is a usability

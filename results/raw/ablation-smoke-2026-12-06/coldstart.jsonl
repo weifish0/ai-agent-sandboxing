@@ -1,0 +1,16 @@
+{"ts": 1796550704.4992769, "runtime": "kata-clh", "probe": "alpine_true", "rep": 0, "ms": 2794.3034960001114, "rc": 0}
+{"ts": 1796550707.33683, "runtime": "kata-clh", "probe": "python_print", "rep": 0, "ms": 2837.3371999998653, "rc": 0}
+{"ts": 1796550710.1070747, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 0, "ms": 2770.088350999913, "rc": 0}
+{"ts": 1796550712.9265304, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 0, "ms": 2819.2997680000644, "rc": 0}
+{"ts": 1796550715.7112877, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 1, "ms": 2784.5964949999598, "rc": 0}
+{"ts": 1796550718.5378022, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 1, "ms": 2826.310944999932, "rc": 0}
+{"ts": 1796550721.2626286, "runtime": "kata-clh", "probe": "alpine_true", "rep": 1, "ms": 2724.6778660000928, "rc": 0}
+{"ts": 1796550724.113528, "runtime": "kata-clh", "probe": "python_print", "rep": 1, "ms": 2850.7489819999137, "rc": 0}
+{"ts": 1796550726.865696, "runtime": "kata-clh", "probe": "alpine_true", "rep": 2, "ms": 2752.006045000144, "rc": 0}
+{"ts": 1796550729.6936471, "runtime": "kata-clh", "probe": "python_print", "rep": 2, "ms": 2827.809994999825, "rc": 0}
+{"ts": 1796550732.3856251, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 2, "ms": 2691.828557000008, "rc": 0}
+{"ts": 1796550735.2144935, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 2, "ms": 2828.7195539999175, "rc": 0}
+{"ts": 1796550737.983099, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 3, "ms": 2768.447766999998, "rc": 0}
+{"ts": 1796550740.8248363, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 3, "ms": 2841.5750760000265, "rc": 0}
+{"ts": 1796550743.5703852, "runtime": "kata-clh", "probe": "alpine_true", "rep": 3, "ms": 2745.3917519999322, "rc": 0}
+{"ts": 1796550746.4305637, "runtime": "kata-clh", "probe": "python_print", "rep": 3, "ms": 2860.0043319997894, "rc": 0}

@@ -1,0 +1,309 @@
+=== micro
+sysbench {"ts": 1796550116.6145937, "runtime": "native", "rep": 0, "getpid_ns": 107.9, "open_close_ns": 623.0, "stat_ns": 308.6, "read_4k_ns": 237.0, "pipe_pingpong_ns": 9025.1, "fork_wait_ns": 77589.8, "mmap_
+sysbench {"ts": 1796550118.1336129, "runtime": "runc", "rep": 0, "getpid_ns": 131.1, "open_close_ns": 1294.5, "stat_ns": 988.8, "read_4k_ns": 249.3, "pipe_pingpong_ns": 8913.2, "fork_wait_ns": 77143.4, "mmap_t
+fileops {"ts": 1796550118.6338727, "runtime": "runc", "rep": 0, "create_per_file_us": 35.02757379999366, "stat_per_file_us": 4.266650399995342, "read_per_file_us": 15.945611799998005, "delete_per_file_us": 13
+fio {"ts": 1796550121.308649, "runtime": "runc", "rep": 0, "job": "seq_write", "bw_MiBps": 270.7562131881714, "iops": 270.756214}
+fio {"ts": 1796550123.5963955, "runtime": "runc", "rep": 0, "job": "seq_read", "bw_MiBps": 296.8115940093994, "iops": 296.811594}
+fio {"ts": 1796550134.063533, "runtime": "runc", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 14.479020118713379, "iops": 3706.629337}
+pip {"ts": 1796550138.5332963, "runtime": "runc", "rep": 0, "pip_install_s": 4.253}
+sysbench {"ts": 1796550140.2606206, "runtime": "runc-tmpfs", "rep": 0, "getpid_ns": 133.0, "open_close_ns": 1298.8, "stat_ns": 985.9, "read_4k_ns": 249.5, "pipe_pingpong_ns": 8856.6, "fork_wait_ns": 77063.9, "
+fileops {"ts": 1796550140.5442066, "runtime": "runc-tmpfs", "rep": 0, "create_per_file_us": 17.23041679999824, "stat_per_file_us": 3.9302828000018057, "read_per_file_us": 13.440846999992573, "delete_per_file_
+fio {"ts": 1796550141.2619739, "runtime": "runc-tmpfs", "rep": 0, "job": "seq_write", "bw_MiBps": 5885.057470321655, "iops": 5885.057471}
+fio {"ts": 1796550141.809234, "runtime": "runc-tmpfs", "rep": 0, "job": "seq_read", "bw_MiBps": 7013.6986293792725, "iops": 7013.69863}
+fio {"ts": 1796550152.2767375, "runtime": "runc-tmpfs", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 3322.0482635498047, "iops": 850444.355564}
+pip {"ts": 1796550156.4304209, "runtime": "runc-tmpfs", "rep": 0, "pip_install_s": 3.918}
+sysbench {"ts": 1796550158.0443504, "runtime": "runc-hostvol", "rep": 0, "getpid_ns": 131.2, "open_close_ns": 1289.8, "stat_ns": 981.8, "read_4k_ns": 249.5, "pipe_pingpong_ns": 8699.3, "fork_wait_ns": 76588.0,
+fileops {"ts": 1796550158.4123054, "runtime": "runc-hostvol", "rep": 0, "create_per_file_us": 26.80575179999778, "stat_per_file_us": 4.026009599988356, "read_per_file_us": 14.65700740000102, "delete_per_file_
+fio {"ts": 1796550160.6296964, "runtime": "runc-hostvol", "rep": 0, "job": "seq_write", "bw_MiBps": 277.2062797546387, "iops": 277.20628}
+fio {"ts": 1796550162.9184926, "runtime": "runc-hostvol", "rep": 0, "job": "seq_read", "bw_MiBps": 297.5014524459839, "iops": 297.501453}
+fio {"ts": 1796550173.3865113, "runtime": "runc-hostvol", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 14.036486625671387, "iops": 3593.340666}
+pip {"ts": 1796550177.5993052, "runtime": "runc-hostvol", "rep": 0, "pip_install_s": 4.001}
+sysbench {"ts": 1796550194.2630754, "runtime": "kata-clh", "rep": 0, "getpid_ns": 69.8, "open_close_ns": 125324.1, "stat_ns": 367.0, "read_4k_ns": 187.5, "pipe_pingpong_ns": 31330.1, "fork_wait_ns": 141088.4, 
+fileops {"ts": 1796550198.3821576, "runtime": "kata-clh", "rep": 0, "create_per_file_us": 370.6719528000001, "stat_per_file_us": 50.83091280000005, "read_per_file_us": 238.57243120000007, "delete_per_file_us"
+fio {"ts": 1796550203.6908457, "runtime": "kata-clh", "rep": 0, "job": "seq_write", "bw_MiBps": 108.98254489898682, "iops": 108.982546}
+fio {"ts": 1796550205.0412183, "runtime": "kata-clh", "rep": 0, "job": "seq_read", "bw_MiBps": 775.7575750350952, "iops": 775.757576}
+fio {"ts": 1796550215.6041486, "runtime": "kata-clh", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 84.44389915466309, "iops": 21617.638236}
+pip {"ts": 1796550222.9747405, "runtime": "kata-clh", "rep": 0, "pip_install_s": 7.108}
+sysbench {"ts": 1796550239.8574076, "runtime": "kata-clh-tmpfs", "rep": 0, "getpid_ns": 70.7, "open_close_ns": 123776.4, "stat_ns": 368.9, "read_4k_ns": 182.4, "pipe_pingpong_ns": 31667.3, "fork_wait_ns": 1364
+fileops {"ts": 1796550240.3654408, "runtime": "kata-clh-tmpfs", "rep": 0, "create_per_file_us": 48.71696320000041, "stat_per_file_us": 3.15626739999999, "read_per_file_us": 11.32338439999998, "delete_per_file
+fio {"ts": 1796550243.4384348, "runtime": "kata-clh-tmpfs", "rep": 0, "job": "seq_write", "bw_MiBps": 205.2927017211914, "iops": 205.292702}
+fio {"ts": 1796550244.0940409, "runtime": "kata-clh-tmpfs", "rep": 0, "job": "seq_read", "bw_MiBps": 5446.80850982666, "iops": 5446.808511}
+fio {"ts": 1796550254.5768375, "runtime": "kata-clh-tmpfs", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 3236.7481994628906, "iops": 828607.539246}
+pip {"ts": 1796550259.3672345, "runtime": "kata-clh-tmpfs", "rep": 0, "pip_install_s": 4.553}
+sysbench {"ts": 1796550276.8118892, "runtime": "kata-clh-fs-always", "rep": 0, "getpid_ns": 69.6, "open_close_ns": 131184.8, "stat_ns": 368.6, "read_4k_ns": 189.4, "pipe_pingpong_ns": 31593.5, "fork_wait_ns": 
+fileops {"ts": 1796550281.0122976, "runtime": "kata-clh-fs-always", "rep": 0, "create_per_file_us": 399.63895639999976, "stat_per_file_us": 55.057990599999584, "read_per_file_us": 220.4570394000001, "delete_p
+fio {"ts": 1796550286.2875905, "runtime": "kata-clh-fs-always", "rep": 0, "job": "seq_write", "bw_MiBps": 110.53540515899658, "iops": 110.535406}
+fio {"ts": 1796550287.0858505, "runtime": "kata-clh-fs-always", "rep": 0, "job": "seq_read", "bw_MiBps": 1961.6858234405518, "iops": 1961.685824}
+fio {"ts": 1796550297.583836, "runtime": "kata-clh-fs-always", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 80.85871028900146, "iops": 20699.830017}
+pip {"ts": 1796550304.555399, "runtime": "kata-clh-fs-always", "rep": 0, "pip_install_s": 6.745}
+sysbench {"ts": 1796550322.692804, "runtime": "kata-clh-blkvol", "rep": 0, "getpid_ns": 70.1, "open_close_ns": 134980.3, "stat_ns": 367.3, "read_4k_ns": 183.8, "pipe_pingpong_ns": 32091.4, "fork_wait_ns": 1503
+fileops {"ts": 1796550323.2807927, "runtime": "kata-clh-blkvol", "rep": 0, "create_per_file_us": 61.68805399999969, "stat_per_file_us": 3.1654398000000583, "read_per_file_us": 11.867676199999977, "delete_per_
+fio {"ts": 1796550328.6253972, "runtime": "kata-clh-blkvol", "rep": 0, "job": "seq_write", "bw_MiBps": 107.81217098236084, "iops": 107.812171}
+fio {"ts": 1796550329.5458946, "runtime": "kata-clh-blkvol", "rep": 0, "job": "seq_read", "bw_MiBps": 2265.4867248535156, "iops": 2265.486726}
+fio {"ts": 1796550340.043327, "runtime": "kata-clh-blkvol", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 74.18594074249268, "iops": 18991.60084}
+pip {"ts": 1796550345.0748096, "runtime": "kata-clh-blkvol", "rep": 0, "pip_install_s": 4.805}
+sysbench {"ts": 1796550362.2505336, "runtime": "kata-clh-2vcpu", "rep": 0, "getpid_ns": 70.4, "open_close_ns": 126260.5, "stat_ns": 370.1, "read_4k_ns": 182.0, "pipe_pingpong_ns": 31249.0, "fork_wait_ns": 1256
+fileops {"ts": 1796550366.618112, "runtime": "kata-clh-2vcpu", "rep": 0, "create_per_file_us": 390.8165934000003, "stat_per_file_us": 54.44912339999988, "read_per_file_us": 261.85784480000007, "delete_per_fil
+fio {"ts": 1796550371.916216, "runtime": "kata-clh-2vcpu", "rep": 0, "job": "seq_write", "bw_MiBps": 110.17860984802246, "iops": 110.17861}
+fio {"ts": 1796550372.7720425, "runtime": "kata-clh-2vcpu", "rep": 0, "job": "seq_read", "bw_MiBps": 1961.6858234405518, "iops": 1961.685824}
+fio {"ts": 1796550383.2938993, "runtime": "kata-clh-2vcpu", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 79.41002750396729, "iops": 20328.967103}
+pip {"ts": 1796550391.0182698, "runtime": "kata-clh-2vcpu", "rep": 0, "pip_install_s": 7.478}
+sysbench {"ts": 1796550399.707049, "runtime": "runsc", "rep": 0, "getpid_ns": 3526.6, "open_close_ns": 5740.8, "stat_ns": 3159.7, "read_4k_ns": 3802.6, "pipe_pingpong_ns": 27116.4, "fork_wait_ns": 564206.1, "m
+fileops {"ts": 1796550400.3689241, "runtime": "runsc", "rep": 0, "create_per_file_us": 46.7795186, "stat_per_file_us": 9.98731599999978, "read_per_file_us": 45.3419138000001, "delete_per_file_us": 16.06916480
+fio {"ts": 1796550401.0901136, "runtime": "runsc", "rep": 0, "job": "seq_write", "bw_MiBps": 3555.555555343628, "iops": 3555.555556}
+fio {"ts": 1796550401.5938108, "runtime": "runsc", "rep": 0, "job": "seq_read", "bw_MiBps": 6826.666666030884, "iops": 6826.666667}
+fio {"ts": 1796550412.0552616, "runtime": "runsc", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 762.8131713867188, "iops": 195280.171983}
+pip {"ts": 1796550416.9203706, "runtime": "runsc", "rep": 0, "pip_install_s": 4.735}
+sysbench {"ts": 1796550425.180082, "runtime": "runsc-overlay-memory", "rep": 0, "getpid_ns": 3560.8, "open_close_ns": 5704.7, "stat_ns": 3103.5, "read_4k_ns": 3730.3, "pipe_pingpong_ns": 27227.5, "fork_wait_ns
+fileops {"ts": 1796550425.8288245, "runtime": "runsc-overlay-memory", "rep": 0, "create_per_file_us": 42.80514519999983, "stat_per_file_us": 8.803066999999842, "read_per_file_us": 44.80819539999992, "delete_p
+fio {"ts": 1796550426.5461683, "runtime": "runsc-overlay-memory", "rep": 0, "job": "seq_write", "bw_MiBps": 5953.48837184906, "iops": 5953.488372}
+fio {"ts": 1796550427.0524118, "runtime": "runsc-overlay-memory", "rep": 0, "job": "seq_read", "bw_MiBps": 7757.575757026672, "iops": 7757.575758}
+fio {"ts": 1796550437.5186048, "runtime": "runsc-overlay-memory", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 764.2227964401245, "iops": 195641.035896}
+pip {"ts": 1796550442.4586082, "runtime": "runsc-overlay-memory", "rep": 0, "pip_install_s": 4.8}
+sysbench {"ts": 1796550450.6680074, "runtime": "runsc-overlay-none", "rep": 0, "getpid_ns": 3443.5, "open_close_ns": 5798.9, "stat_ns": 3129.6, "read_4k_ns": 3688.8, "pipe_pingpong_ns": 30280.6, "fork_wait_ns"
+fileops {"ts": 1796550451.585855, "runtime": "runsc-overlay-none", "rep": 0, "create_per_file_us": 88.37141700000011, "stat_per_file_us": 11.516742800000301, "read_per_file_us": 50.7813144, "delete_per_file_u
+fio {"ts": 1796550453.8016844, "runtime": "runsc-overlay-none", "rep": 0, "job": "seq_write", "bw_MiBps": 274.0899353027344, "iops": 274.089936}
+fio {"ts": 1796550454.3002884, "runtime": "runsc-overlay-none", "rep": 0, "job": "seq_read", "bw_MiBps": 6320.9876537323, "iops": 6320.987654}
+fio {"ts": 1796550464.634139, "runtime": "runsc-overlay-none", "rep": 0, "job": "rand_read_4k", "bw_MiBps": 653.5061330795288, "iops": 167297.570243}
+pip {"ts": 1796550469.6758823, "runtime": "runsc-overlay-none", "rep": 0, "pip_install_s": 4.892}
+=== agent
+agent {"ts": 1796550472.026415, "runtime": "runc", "rep": 0, "task": "csv_stats", "wall_s": 1.8514, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550472.356071, "runtime": "runc", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2399, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550472.7078023, "runtime": "runc", "rep": 0, "task": "small_files", "wall_s": 0.2621, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550473.0963268, "runtime": "runc", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.2986, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550475.5762265, "runtime": "runc", "rep": 0, "task": "json_transform", "wall_s": 2.3908, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550477.4196606, "runtime": "runc", "rep": 0, "task": "regex_logs", "wall_s": 1.7547, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550477.780696, "runtime": "runc", "rep": 0, "task": "gzip_tar", "wall_s": 0.2722, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550478.0136018, "runtime": "runc", "rep": 0, "task": "threads_queue", "wall_s": 0.143, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550478.1883209, "runtime": "runc", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.0851, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550478.3187404, "runtime": "runc", "rep": 0, "task": "socket_echo", "wall_s": 0.04, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550479.1773825, "runtime": "runc", "rep": 0, "task": "http_localhost", "wall_s": 0.7696, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550479.715082, "runtime": "runc", "rep": 0, "task": "matrix_pure", "wall_s": 0.4475, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550482.2609873, "runtime": "runc", "rep": 0, "task": "text_index", "wall_s": 2.4567, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550482.6879952, "runtime": "runc", "rep": 0, "task": "file_append_fsync", "wall_s": 0.3379, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550483.3883054, "runtime": "runc", "rep": 0, "task": "git_like_objects", "wall_s": 0.61, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550483.51994, "runtime": "runc", "rep": 0, "task": "pickle_cache", "wall_s": 0.0418, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550483.6359358, "runtime": "runc", "rep": 0, "task": "env_and_proc", "wall_s": 0.0269, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550483.9530065, "runtime": "runc", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.2277, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550484.2728772, "runtime": "runc", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2289, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550484.448402, "runtime": "runc", "rep": 0, "task": "unit_tests", "wall_s": 0.0845, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550486.671721, "runtime": "runc-tmpfs", "rep": 0, "task": "csv_stats", "wall_s": 1.871, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550486.9697638, "runtime": "runc-tmpfs", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2085, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550487.2227712, "runtime": "runc-tmpfs", "rep": 0, "task": "small_files", "wall_s": 0.1647, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550487.6051078, "runtime": "runc-tmpfs", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.2941, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550490.086118, "runtime": "runc-tmpfs", "rep": 0, "task": "json_transform", "wall_s": 2.3902, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550491.9314709, "runtime": "runc-tmpfs", "rep": 0, "task": "regex_logs", "wall_s": 1.7553, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550492.2494025, "runtime": "runc-tmpfs", "rep": 0, "task": "gzip_tar", "wall_s": 0.2288, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550492.8335767, "runtime": "runc-tmpfs", "rep": 0, "task": "threads_queue", "wall_s": 0.4944, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550493.0019808, "runtime": "runc-tmpfs", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.08, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550493.13151, "runtime": "runc-tmpfs", "rep": 0, "task": "socket_echo", "wall_s": 0.0391, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550493.973784, "runtime": "runc-tmpfs", "rep": 0, "task": "http_localhost", "wall_s": 0.7526, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550494.5167007, "runtime": "runc-tmpfs", "rep": 0, "task": "matrix_pure", "wall_s": 0.4519, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550497.0761113, "runtime": "runc-tmpfs", "rep": 0, "task": "text_index", "wall_s": 2.4691, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550497.320314, "runtime": "runc-tmpfs", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1544, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550497.903351, "runtime": "runc-tmpfs", "rep": 0, "task": "git_like_objects", "wall_s": 0.4932, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550498.033736, "runtime": "runc-tmpfs", "rep": 0, "task": "pickle_cache", "wall_s": 0.0408, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550498.1495168, "runtime": "runc-tmpfs", "rep": 0, "task": "env_and_proc", "wall_s": 0.0268, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550498.3250704, "runtime": "runc-tmpfs", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.0861, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550498.6245167, "runtime": "runc-tmpfs", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2105, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550498.7923741, "runtime": "runc-tmpfs", "rep": 0, "task": "unit_tests", "wall_s": 0.0778, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550500.996816, "runtime": "runc-hostvol", "rep": 0, "task": "csv_stats", "wall_s": 1.8494, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550501.3105226, "runtime": "runc-hostvol", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2246, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550501.6212573, "runtime": "runc-hostvol", "rep": 0, "task": "small_files", "wall_s": 0.2202, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550502.005449, "runtime": "runc-hostvol", "rep": 0, "task": "subprocess_pipeline", "wall_s": 0.2941, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550504.4817653, "runtime": "runc-hostvol", "rep": 0, "task": "json_transform", "wall_s": 2.3862, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550506.3183603, "runtime": "runc-hostvol", "rep": 0, "task": "regex_logs", "wall_s": 1.7476, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550506.6599915, "runtime": "runc-hostvol", "rep": 0, "task": "gzip_tar", "wall_s": 0.2533, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550507.0973122, "runtime": "runc-hostvol", "rep": 0, "task": "threads_queue", "wall_s": 0.3478, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550507.2694917, "runtime": "runc-hostvol", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.0804, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550507.3990123, "runtime": "runc-hostvol", "rep": 0, "task": "socket_echo", "wall_s": 0.0396, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550508.2497756, "runtime": "runc-hostvol", "rep": 0, "task": "http_localhost", "wall_s": 0.7612, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550508.7867079, "runtime": "runc-hostvol", "rep": 0, "task": "matrix_pure", "wall_s": 0.4473, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550511.3431654, "runtime": "runc-hostvol", "rep": 0, "task": "text_index", "wall_s": 2.4659, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550511.7645261, "runtime": "runc-hostvol", "rep": 0, "task": "file_append_fsync", "wall_s": 0.3319, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550512.4244502, "runtime": "runc-hostvol", "rep": 0, "task": "git_like_objects", "wall_s": 0.5705, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550512.5561726, "runtime": "runc-hostvol", "rep": 0, "task": "pickle_cache", "wall_s": 0.0414, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550512.6739986, "runtime": "runc-hostvol", "rep": 0, "task": "env_and_proc", "wall_s": 0.027, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550512.9913914, "runtime": "runc-hostvol", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.2252, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550513.292232, "runtime": "runc-hostvol", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2116, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550513.4624617, "runtime": "runc-hostvol", "rep": 0, "task": "unit_tests", "wall_s": 0.079, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550518.418455, "runtime": "kata-clh", "rep": 0, "task": "csv_stats", "wall_s": 2.2448, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550519.0698683, "runtime": "kata-clh", "rep": 0, "task": "sqlite_crud", "wall_s": 0.5201, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550522.0858362, "runtime": "kata-clh", "rep": 0, "task": "small_files", "wall_s": 2.8936, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550524.500205, "runtime": "kata-clh", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.2985, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550528.2513041, "runtime": "kata-clh", "rep": 0, "task": "json_transform", "wall_s": 3.6437, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550530.2799778, "runtime": "kata-clh", "rep": 0, "task": "regex_logs", "wall_s": 1.9185, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550531.8726754, "runtime": "kata-clh", "rep": 0, "task": "gzip_tar", "wall_s": 1.477, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550533.059517, "runtime": "kata-clh", "rep": 0, "task": "threads_queue", "wall_s": 1.0699, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550533.3088725, "runtime": "kata-clh", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1412, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550533.5232956, "runtime": "kata-clh", "rep": 0, "task": "socket_echo", "wall_s": 0.0942, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550534.7630641, "runtime": "kata-clh", "rep": 0, "task": "http_localhost", "wall_s": 1.1189, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550535.356245, "runtime": "kata-clh", "rep": 0, "task": "matrix_pure", "wall_s": 0.486, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550538.059195, "runtime": "kata-clh", "rep": 0, "task": "text_index", "wall_s": 2.5912, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550538.6126504, "runtime": "kata-clh", "rep": 0, "task": "file_append_fsync", "wall_s": 0.4332, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550541.5214725, "runtime": "kata-clh", "rep": 0, "task": "git_like_objects", "wall_s": 2.8446, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550541.7192295, "runtime": "kata-clh", "rep": 0, "task": "pickle_cache", "wall_s": 0.0769, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550541.8823159, "runtime": "kata-clh", "rep": 0, "task": "env_and_proc", "wall_s": 0.0571, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550542.416849, "runtime": "kata-clh", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.4124, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550542.8542905, "runtime": "kata-clh", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3293, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550543.0969303, "runtime": "kata-clh", "rep": 0, "task": "unit_tests", "wall_s": 0.1269, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550548.359488, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "csv_stats", "wall_s": 2.2196, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550548.85662, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "sqlite_crud", "wall_s": 0.3858, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550549.2455826, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "small_files", "wall_s": 0.2696, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550551.6216185, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.2455, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550555.1722043, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "json_transform", "wall_s": 3.4318, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550557.3663702, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "regex_logs", "wall_s": 2.0744, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550558.017972, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "gzip_tar", "wall_s": 0.5261, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550559.1295402, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "threads_queue", "wall_s": 0.9873, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550559.3766487, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1425, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550559.57157, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "socket_echo", "wall_s": 0.0828, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550560.5940692, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "http_localhost", "wall_s": 0.9032, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550561.20637, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "matrix_pure", "wall_s": 0.4982, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550563.9099405, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "text_index", "wall_s": 2.5932, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550564.2283185, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1949, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550564.883664, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "git_like_objects", "wall_s": 0.5435, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550565.0899346, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "pickle_cache", "wall_s": 0.0911, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550565.2673671, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "env_and_proc", "wall_s": 0.0581, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550565.52589, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.1307, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550565.9357524, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2997, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550566.1898532, "runtime": "kata-clh-tmpfs", "rep": 0, "task": "unit_tests", "wall_s": 0.1339, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550571.4630075, "runtime": "kata-clh-fs-always", "rep": 0, "task": "csv_stats", "wall_s": 2.2184, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550571.9903343, "runtime": "kata-clh-fs-always", "rep": 0, "task": "sqlite_crud", "wall_s": 0.4318, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550575.0022774, "runtime": "kata-clh-fs-always", "rep": 0, "task": "small_files", "wall_s": 2.9187, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550576.1803675, "runtime": "kata-clh-fs-always", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.0864, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550579.823534, "runtime": "kata-clh-fs-always", "rep": 0, "task": "json_transform", "wall_s": 3.545, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550581.8381937, "runtime": "kata-clh-fs-always", "rep": 0, "task": "regex_logs", "wall_s": 1.9223, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550583.310355, "runtime": "kata-clh-fs-always", "rep": 0, "task": "gzip_tar", "wall_s": 1.3774, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550584.1697392, "runtime": "kata-clh-fs-always", "rep": 0, "task": "threads_queue", "wall_s": 0.7647, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550584.3873858, "runtime": "kata-clh-fs-always", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1222, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550584.5455358, "runtime": "kata-clh-fs-always", "rep": 0, "task": "socket_echo", "wall_s": 0.0707, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550585.7455206, "runtime": "kata-clh-fs-always", "rep": 0, "task": "http_localhost", "wall_s": 1.1089, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550586.2982335, "runtime": "kata-clh-fs-always", "rep": 0, "task": "matrix_pure", "wall_s": 0.4685, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550588.9662642, "runtime": "kata-clh-fs-always", "rep": 0, "task": "text_index", "wall_s": 2.5681, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550589.483934, "runtime": "kata-clh-fs-always", "rep": 0, "task": "file_append_fsync", "wall_s": 0.4198, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550592.6359472, "runtime": "kata-clh-fs-always", "rep": 0, "task": "git_like_objects", "wall_s": 3.0597, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550592.7970846, "runtime": "kata-clh-fs-always", "rep": 0, "task": "pickle_cache", "wall_s": 0.0709, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550592.923033, "runtime": "kata-clh-fs-always", "rep": 0, "task": "env_and_proc", "wall_s": 0.043, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550593.3289797, "runtime": "kata-clh-fs-always", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.3337, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550593.722201, "runtime": "kata-clh-fs-always", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3048, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550593.9395244, "runtime": "kata-clh-fs-always", "rep": 0, "task": "unit_tests", "wall_s": 0.1201, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550599.2057283, "runtime": "kata-clh-blkvol", "rep": 0, "task": "csv_stats", "wall_s": 2.2354, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550599.7338302, "runtime": "kata-clh-blkvol", "rep": 0, "task": "sqlite_crud", "wall_s": 0.4052, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550600.3247435, "runtime": "kata-clh-blkvol", "rep": 0, "task": "small_files", "wall_s": 0.4565, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550602.6776602, "runtime": "kata-clh-blkvol", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.2332, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550606.081229, "runtime": "kata-clh-blkvol", "rep": 0, "task": "json_transform", "wall_s": 3.2907, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550608.1241446, "runtime": "kata-clh-blkvol", "rep": 0, "task": "regex_logs", "wall_s": 1.9259, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550608.769764, "runtime": "kata-clh-blkvol", "rep": 0, "task": "gzip_tar", "wall_s": 0.516, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550609.8122747, "runtime": "kata-clh-blkvol", "rep": 0, "task": "threads_queue", "wall_s": 0.9163, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550610.0609796, "runtime": "kata-clh-blkvol", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1389, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550610.2606943, "runtime": "kata-clh-blkvol", "rep": 0, "task": "socket_echo", "wall_s": 0.0948, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550611.3098907, "runtime": "kata-clh-blkvol", "rep": 0, "task": "http_localhost", "wall_s": 0.9301, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550611.9462657, "runtime": "kata-clh-blkvol", "rep": 0, "task": "matrix_pure", "wall_s": 0.5205, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550614.6447878, "runtime": "kata-clh-blkvol", "rep": 0, "task": "text_index", "wall_s": 2.5899, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550615.4939344, "runtime": "kata-clh-blkvol", "rep": 0, "task": "file_append_fsync", "wall_s": 0.7457, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550616.187193, "runtime": "kata-clh-blkvol", "rep": 0, "task": "git_like_objects", "wall_s": 0.5902, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550616.387298, "runtime": "kata-clh-blkvol", "rep": 0, "task": "pickle_cache", "wall_s": 0.088, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550616.5521421, "runtime": "kata-clh-blkvol", "rep": 0, "task": "env_and_proc", "wall_s": 0.056, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550617.031099, "runtime": "kata-clh-blkvol", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.3649, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550617.4360557, "runtime": "kata-clh-blkvol", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3004, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550617.6917949, "runtime": "kata-clh-blkvol", "rep": 0, "task": "unit_tests", "wall_s": 0.1421, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550622.984321, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "csv_stats", "wall_s": 2.2622, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550623.5967326, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "sqlite_crud", "wall_s": 0.48, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550626.7063355, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "small_files", "wall_s": 3.0053, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550629.1453006, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "subprocess_pipeline", "wall_s": 2.3298, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550633.0139923, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "json_transform", "wall_s": 3.7469, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550635.0455763, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "regex_logs", "wall_s": 1.924, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550637.2160964, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "gzip_tar", "wall_s": 2.0583, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550637.884423, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "threads_queue", "wall_s": 0.5424, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550638.1363683, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.146, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550638.347259, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "socket_echo", "wall_s": 0.0965, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550639.6658816, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "http_localhost", "wall_s": 1.1902, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550640.2748964, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "matrix_pure", "wall_s": 0.5045, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550642.998296, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "text_index", "wall_s": 2.6113, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550643.5403113, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "file_append_fsync", "wall_s": 0.4348, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550646.7710865, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "git_like_objects", "wall_s": 3.1666, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550646.9896955, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "pickle_cache", "wall_s": 0.0915, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550647.1787968, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "env_and_proc", "wall_s": 0.0706, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550648.071864, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.7784, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550648.487021, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.3087, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550648.73706, "runtime": "kata-clh-2vcpu", "rep": 0, "task": "unit_tests", "wall_s": 0.1464, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550651.3153222, "runtime": "runsc", "rep": 0, "task": "csv_stats", "wall_s": 1.9524, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550651.6421728, "runtime": "runsc", "rep": 0, "task": "sqlite_crud", "wall_s": 0.252, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550652.1041982, "runtime": "runsc", "rep": 0, "task": "small_files", "wall_s": 0.3871, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550654.074289, "runtime": "runsc", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.8946, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550656.6894033, "runtime": "runsc", "rep": 0, "task": "json_transform", "wall_s": 2.5443, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550658.6451511, "runtime": "runsc", "rep": 0, "task": "regex_logs", "wall_s": 1.8801, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550659.103228, "runtime": "runsc", "rep": 0, "task": "gzip_tar", "wall_s": 0.3859, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550659.7267675, "runtime": "runsc", "rep": 0, "task": "threads_queue", "wall_s": 0.5532, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550659.9400673, "runtime": "runsc", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1419, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550660.111857, "runtime": "runsc", "rep": 0, "task": "socket_echo", "wall_s": 0.0986, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550661.1514657, "runtime": "runsc", "rep": 0, "task": "http_localhost", "wall_s": 0.9692, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550661.6890967, "runtime": "runsc", "rep": 0, "task": "matrix_pure", "wall_s": 0.465, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550664.2767398, "runtime": "runsc", "rep": 0, "task": "text_index", "wall_s": 2.5174, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550664.541228, "runtime": "runsc", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1884, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550665.64883, "runtime": "runsc", "rep": 0, "task": "git_like_objects", "wall_s": 1.0337, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550665.7824242, "runtime": "runsc", "rep": 0, "task": "pickle_cache", "wall_s": 0.0624, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550665.8947697, "runtime": "runsc", "rep": 0, "task": "env_and_proc", "wall_s": 0.0389, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550666.108472, "runtime": "runsc", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.1436, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550666.4451652, "runtime": "runsc", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2653, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550666.622162, "runtime": "runsc", "rep": 0, "task": "unit_tests", "wall_s": 0.1054, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550668.929078, "runtime": "runsc-overlay-memory", "rep": 0, "task": "csv_stats", "wall_s": 1.9671, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550669.2669368, "runtime": "runsc-overlay-memory", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2607, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550669.6940186, "runtime": "runsc-overlay-memory", "rep": 0, "task": "small_files", "wall_s": 0.3566, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550671.6751006, "runtime": "runsc-overlay-memory", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.9068, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550674.287947, "runtime": "runsc-overlay-memory", "rep": 0, "task": "json_transform", "wall_s": 2.5416, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550676.234925, "runtime": "runsc-overlay-memory", "rep": 0, "task": "regex_logs", "wall_s": 1.8707, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550676.6613111, "runtime": "runsc-overlay-memory", "rep": 0, "task": "gzip_tar", "wall_s": 0.3455, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550677.1080725, "runtime": "runsc-overlay-memory", "rep": 0, "task": "threads_queue", "wall_s": 0.3743, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550677.3248339, "runtime": "runsc-overlay-memory", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1443, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550677.492601, "runtime": "runsc-overlay-memory", "rep": 0, "task": "socket_echo", "wall_s": 0.0917, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550678.5507607, "runtime": "runsc-overlay-memory", "rep": 0, "task": "http_localhost", "wall_s": 0.9873, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550679.0880618, "runtime": "runsc-overlay-memory", "rep": 0, "task": "matrix_pure", "wall_s": 0.465, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550681.6713681, "runtime": "runsc-overlay-memory", "rep": 0, "task": "text_index", "wall_s": 2.5121, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550681.9296107, "runtime": "runsc-overlay-memory", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1847, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550682.9484901, "runtime": "runsc-overlay-memory", "rep": 0, "task": "git_like_objects", "wall_s": 0.9473, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550683.080471, "runtime": "runsc-overlay-memory", "rep": 0, "task": "pickle_cache", "wall_s": 0.0598, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550683.2005842, "runtime": "runsc-overlay-memory", "rep": 0, "task": "env_and_proc", "wall_s": 0.0433, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550683.4207554, "runtime": "runsc-overlay-memory", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.1445, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550683.7561903, "runtime": "runsc-overlay-memory", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2646, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550683.938262, "runtime": "runsc-overlay-memory", "rep": 0, "task": "unit_tests", "wall_s": 0.1095, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550686.2461746, "runtime": "runsc-overlay-none", "rep": 0, "task": "csv_stats", "wall_s": 1.9661, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550686.569777, "runtime": "runsc-overlay-none", "rep": 0, "task": "sqlite_crud", "wall_s": 0.2502, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550687.00346, "runtime": "runsc-overlay-none", "rep": 0, "task": "small_files", "wall_s": 0.3599, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550688.9364517, "runtime": "runsc-overlay-none", "rep": 0, "task": "subprocess_pipeline", "wall_s": 1.8613, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550691.541017, "runtime": "runsc-overlay-none", "rep": 0, "task": "json_transform", "wall_s": 2.5324, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550693.5057974, "runtime": "runsc-overlay-none", "rep": 0, "task": "regex_logs", "wall_s": 1.8948, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550693.9127495, "runtime": "runsc-overlay-none", "rep": 0, "task": "gzip_tar", "wall_s": 0.3369, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550694.5561664, "runtime": "runsc-overlay-none", "rep": 0, "task": "threads_queue", "wall_s": 0.5749, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550694.7791982, "runtime": "runsc-overlay-none", "rep": 0, "task": "multiprocessing_primes", "wall_s": 0.1499, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550694.939818, "runtime": "runsc-overlay-none", "rep": 0, "task": "socket_echo", "wall_s": 0.09, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550695.9836466, "runtime": "runsc-overlay-none", "rep": 0, "task": "http_localhost", "wall_s": 0.9715, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550696.5296876, "runtime": "runsc-overlay-none", "rep": 0, "task": "matrix_pure", "wall_s": 0.4744, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550699.1183627, "runtime": "runsc-overlay-none", "rep": 0, "task": "text_index", "wall_s": 2.5185, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550699.377211, "runtime": "runsc-overlay-none", "rep": 0, "task": "file_append_fsync", "wall_s": 0.1884, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550700.4135795, "runtime": "runsc-overlay-none", "rep": 0, "task": "git_like_objects", "wall_s": 0.9624, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550700.546361, "runtime": "runsc-overlay-none", "rep": 0, "task": "pickle_cache", "wall_s": 0.0626, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550700.659022, "runtime": "runsc-overlay-none", "rep": 0, "task": "env_and_proc", "wall_s": 0.0425, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550700.8925338, "runtime": "runsc-overlay-none", "rep": 0, "task": "tempfile_mmap", "wall_s": 0.1629, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550701.2254496, "runtime": "runsc-overlay-none", "rep": 0, "task": "asyncio_tasks", "wall_s": 0.2641, "ok": true, "rc": 0, "tail": ""}
+agent {"ts": 1796550701.3979783, "runtime": "runsc-overlay-none", "rep": 0, "task": "unit_tests", "wall_s": 0.1026, "ok": true, "rc": 0, "tail": ""}
+RUN1_RC=0
+=== coldstart
+coldstart {"ts": 1796550704.4992769, "runtime": "kata-clh", "probe": "alpine_true", "rep": 0, "ms": 2794.3034960001114, "rc": 0}
+coldstart {"ts": 1796550707.33683, "runtime": "kata-clh", "probe": "python_print", "rep": 0, "ms": 2837.3371999998653, "rc": 0}
+coldstart {"ts": 1796550710.1070747, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 0, "ms": 2770.088350999913, "rc": 0}
+coldstart {"ts": 1796550712.9265304, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 0, "ms": 2819.2997680000644, "rc": 0}
+coldstart {"ts": 1796550715.7112877, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 1, "ms": 2784.5964949999598, "rc": 0}
+coldstart {"ts": 1796550718.5378022, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 1, "ms": 2826.310944999932, "rc": 0}
+coldstart {"ts": 1796550721.2626286, "runtime": "kata-clh", "probe": "alpine_true", "rep": 1, "ms": 2724.6778660000928, "rc": 0}
+coldstart {"ts": 1796550724.113528, "runtime": "kata-clh", "probe": "python_print", "rep": 1, "ms": 2850.7489819999137, "rc": 0}
+coldstart {"ts": 1796550726.865696, "runtime": "kata-clh", "probe": "alpine_true", "rep": 2, "ms": 2752.006045000144, "rc": 0}
+coldstart {"ts": 1796550729.6936471, "runtime": "kata-clh", "probe": "python_print", "rep": 2, "ms": 2827.809994999825, "rc": 0}
+coldstart {"ts": 1796550732.3856251, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 2, "ms": 2691.828557000008, "rc": 0}
+coldstart {"ts": 1796550735.2144935, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 2, "ms": 2828.7195539999175, "rc": 0}
+coldstart {"ts": 1796550737.983099, "runtime": "kata-clh-2vcpu", "probe": "alpine_true", "rep": 3, "ms": 2768.447766999998, "rc": 0}
+coldstart {"ts": 1796550740.8248363, "runtime": "kata-clh-2vcpu", "probe": "python_print", "rep": 3, "ms": 2841.5750760000265, "rc": 0}
+coldstart {"ts": 1796550743.5703852, "runtime": "kata-clh", "probe": "alpine_true", "rep": 3, "ms": 2745.3917519999322, "rc": 0}
+coldstart {"ts": 1796550746.4305637, "runtime": "kata-clh", "probe": "python_print", "rep": 3, "ms": 2860.0043319997894, "rc": 0}
+RUN2_RC=0
+Sun Dec  6 09:52:26 UTC 2026

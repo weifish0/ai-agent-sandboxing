@@ -1,0 +1,1696 @@
+{
+ "runs": [
+  "results/raw/perf-ablation-20261206T1006Z"
+ ],
+ "hosts": [
+  {
+   "cpu": "Intel(R) Xeon(R) CPU @ 2.60GHz CPU @ 2.0GHz",
+   "nproc": 8,
+   "mem_total": "32858320 kB",
+   "os": "Ubuntu 24.04.5 LTS",
+   "kernel": "7.0.0-1018-gcp",
+   "docker": "29.10.1",
+   "runsc": "runsc version release-20261123.2",
+   "kata": "Kata Containers containerd shim (Rust): id: io.containerd.kata.v2, version: 4.4.0, commit: 3fa2b14eec026be731b345ca955eed4cdc74db26",
+   "cloud_hypervisor": "cloud-hypervisor v54.1",
+   "qemu": "QEMU emulator version 11.1.3 (kata-static)",
+   "firecracker": "Firecracker v1.18.0",
+   "gce_machine_type": "n2-standard-8",
+   "nested_virtualization": true,
+   "limits": [
+    "--cpus",
+    "2",
+    "--memory",
+    "2g"
+   ],
+   "runtimes": [
+    "runc",
+    "runc-tmpfs",
+    "runc-hostvol",
+    "kata-clh",
+    "kata-clh-tmpfs",
+    "kata-clh-fs-always",
+    "kata-clh-blkvol",
+    "kata-clh-2vcpu",
+    "runsc",
+    "runsc-overlay-memory",
+    "runsc-overlay-none"
+   ],
+   "variants": {
+    "runc-tmpfs": [
+     "runc",
+     [
+      "--tmpfs",
+      "/work:rw,exec,size=1g",
+      "--tmpfs",
+      "/tmp:rw,exec,size=1g"
+     ]
+    ],
+    "kata-clh-tmpfs": [
+     "kata-clh",
+     [
+      "--tmpfs",
+      "/work:rw,exec,size=1g",
+      "--tmpfs",
+      "/tmp:rw,exec,size=1g"
+     ]
+    ],
+    "runc-hostvol": [
+     "runc",
+     [
+      "-v",
+      "/var/lib/sandbench/dv/work:/work",
+      "-v",
+      "/var/lib/sandbench/dv/tmp:/tmp"
+     ]
+    ],
+    "kata-clh-blkvol": [
+     "kata-clh",
+     [
+      "-v",
+      "/var/lib/sandbench/dv/work:/work",
+      "-v",
+      "/var/lib/sandbench/dv/tmp:/tmp"
+     ]
+    ]
+   },
+   "docker_runtimes": "{\"io.containerd.runc.v2\":{\"path\":\"runc\"},\"kata-clh\":{},\"kata-clh-2vcpu\":{},\"kata-clh-fs-always\":{},\"kata-dragonball\":{},\"kata-fc\":{},\"kata-qemu\":{},\"runc\":{\"path\":\"runc\"},\"runsc\":{\"path\":\"/usr/bin/runsc\"},\"runsc-kvm\":{\"path\":\"/usr/bin/runsc\",\"runtimeArgs\":[\"--platform=kvm\"]},\"runsc-overlay-memory\":{\"path\":\"/usr/bin/runsc\",\"runtimeArgs\":[\"--overlay2=root:memory\"]},\"runsc-overlay-none\":{\"path\":\"/usr/bin/runsc\",\"runtimeArgs\":[\"--overlay2=none\"]}}",
+   "git_commit": "5c3e4cf6b753723f4333ec1cfced31a98018c043"
+  }
+ ],
+ "sysbench_ns": {
+  "getpid_ns": {
+   "native": {
+    "median": 108.1,
+    "p25": 107.95,
+    "p75": 108.2,
+    "p95": 108.465,
+    "n": 10
+   },
+   "runc": {
+    "median": 131.45,
+    "p25": 131.325,
+    "p75": 131.775,
+    "p95": 132.43,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 131.35,
+    "p25": 131.0,
+    "p75": 131.575,
+    "p95": 131.975,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 131.35,
+    "p25": 131.2,
+    "p75": 131.5,
+    "p95": 133.56,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 69.95,
+    "p25": 69.65,
+    "p75": 70.075,
+    "p95": 70.52,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 69.65,
+    "p25": 69.4,
+    "p75": 69.975,
+    "p95": 70.975,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 69.8,
+    "p25": 69.325,
+    "p75": 69.9,
+    "p95": 70.72,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 69.5,
+    "p25": 69.4,
+    "p75": 69.725,
+    "p95": 69.9,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 69.4,
+    "p25": 69.3,
+    "p75": 70.05,
+    "p95": 70.465,
+    "n": 10
+   },
+   "runsc": {
+    "median": 3517.2,
+    "p25": 3477.6,
+    "p75": 3563.35,
+    "p95": 3618.895,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 3499.1,
+    "p25": 3468.3,
+    "p75": 3528.55,
+    "p95": 3584.45,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 3510.7,
+    "p25": 3449.475,
+    "p75": 3551.525,
+    "p95": 3598.54,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 97.5,
+    "p25": 97.075,
+    "p75": 97.5,
+    "p95": 97.555,
+    "n": 10
+   }
+  },
+  "open_close_ns": {
+   "native": {
+    "median": 626.2,
+    "p25": 625.525,
+    "p75": 626.525,
+    "p95": 627.255,
+    "n": 10
+   },
+   "runc": {
+    "median": 1290.75,
+    "p25": 1288.6,
+    "p75": 1293.15,
+    "p95": 1323.13,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 1290.45,
+    "p25": 1289.1,
+    "p75": 1291.225,
+    "p95": 1294.0,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 1293.55,
+    "p25": 1293.0,
+    "p75": 1296.525,
+    "p95": 1344.41,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 127598.95,
+    "p25": 124447.825,
+    "p75": 138687.15,
+    "p95": 158710.13,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 124863.9,
+    "p25": 124552.525,
+    "p75": 131329.475,
+    "p95": 145057.9,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 126597.8,
+    "p25": 121145.85,
+    "p75": 137483.9,
+    "p95": 160436.095,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 127832.05,
+    "p25": 124401.1,
+    "p75": 130992.825,
+    "p95": 133669.805,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 123124.05,
+    "p25": 123038.6,
+    "p75": 126168.85,
+    "p95": 150252.595,
+    "n": 10
+   },
+   "runsc": {
+    "median": 5565.65,
+    "p25": 5504.75,
+    "p75": 5577.225,
+    "p95": 5683.565,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 5489.5,
+    "p25": 5443.475,
+    "p75": 5536.15,
+    "p95": 5556.585,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 5590.35,
+    "p25": 5525.4,
+    "p75": 5625.125,
+    "p95": 5710.62,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 1303.8,
+    "p25": 1284.4,
+    "p75": 1327.825,
+    "p95": 1373.745,
+    "n": 10
+   }
+  },
+  "stat_ns": {
+   "native": {
+    "median": 307.75,
+    "p25": 307.2,
+    "p75": 310.5,
+    "p95": 311.56,
+    "n": 10
+   },
+   "runc": {
+    "median": 976.25,
+    "p25": 974.525,
+    "p75": 977.4,
+    "p95": 980.295,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 974.7,
+    "p25": 973.9,
+    "p75": 976.675,
+    "p95": 980.22,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 982.3,
+    "p25": 979.75,
+    "p75": 986.475,
+    "p95": 991.95,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 370.45,
+    "p25": 368.8,
+    "p75": 374.15,
+    "p95": 374.6,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 368.65,
+    "p25": 368.025,
+    "p75": 369.275,
+    "p95": 371.105,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 368.8,
+    "p25": 367.65,
+    "p75": 370.2,
+    "p95": 372.535,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 369.1,
+    "p25": 368.6,
+    "p75": 370.975,
+    "p95": 372.345,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 370.0,
+    "p25": 369.1,
+    "p75": 372.225,
+    "p95": 372.62,
+    "n": 10
+   },
+   "runsc": {
+    "median": 3044.6,
+    "p25": 3003.35,
+    "p75": 3100.85,
+    "p95": 3155.335,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 3066.5,
+    "p25": 3011.725,
+    "p75": 3098.325,
+    "p95": 3162.175,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 3018.6,
+    "p25": 3002.75,
+    "p75": 3052.625,
+    "p95": 3197.43,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 476.25,
+    "p25": 475.7,
+    "p75": 477.85,
+    "p95": 484.065,
+    "n": 10
+   }
+  },
+  "read_4k_ns": {
+   "native": {
+    "median": 237.6,
+    "p25": 237.4,
+    "p75": 237.85,
+    "p95": 258.32,
+    "n": 10
+   },
+   "runc": {
+    "median": 250.0,
+    "p25": 249.7,
+    "p75": 250.35,
+    "p95": 251.36,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 249.65,
+    "p25": 249.325,
+    "p75": 250.675,
+    "p95": 252.255,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 249.9,
+    "p25": 249.7,
+    "p75": 250.25,
+    "p95": 260.07,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 182.8,
+    "p25": 182.075,
+    "p75": 183.075,
+    "p95": 185.715,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 181.55,
+    "p25": 180.575,
+    "p75": 183.125,
+    "p95": 186.665,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 185.7,
+    "p25": 183.875,
+    "p75": 186.35,
+    "p95": 190.485,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 182.7,
+    "p25": 182.05,
+    "p75": 184.7,
+    "p95": 187.875,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 180.1,
+    "p25": 179.675,
+    "p75": 181.0,
+    "p95": 182.96,
+    "n": 10
+   },
+   "runsc": {
+    "median": 3784.1,
+    "p25": 3770.725,
+    "p75": 3893.175,
+    "p95": 4047.935,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 3776.35,
+    "p25": 3688.2,
+    "p75": 3854.35,
+    "p95": 3889.02,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 3728.45,
+    "p25": 3707.1,
+    "p75": 3811.475,
+    "p95": 4116.405,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 164.9,
+    "p25": 163.7,
+    "p75": 165.75,
+    "p95": 166.84,
+    "n": 10
+   }
+  },
+  "fork_wait_ns": {
+   "native": {
+    "median": 77676.55,
+    "p25": 76993.425,
+    "p75": 78142.8,
+    "p95": 83478.5,
+    "n": 10
+   },
+   "runc": {
+    "median": 77811.1,
+    "p25": 77373.65,
+    "p75": 78511.425,
+    "p95": 79407.125,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 77678.35,
+    "p25": 77395.55,
+    "p75": 78262.3,
+    "p95": 79281.025,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 78377.5,
+    "p25": 77778.35,
+    "p75": 78943.175,
+    "p95": 79316.97,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 95165.9,
+    "p25": 94070.8,
+    "p75": 96326.775,
+    "p95": 129082.54,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 94815.5,
+    "p25": 93643.675,
+    "p75": 97575.7,
+    "p95": 159563.365,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 91860.55,
+    "p25": 91264.975,
+    "p75": 92934.425,
+    "p95": 121319.145,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 91700.0,
+    "p25": 91285.175,
+    "p75": 93529.925,
+    "p95": 124528.825,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 92954.25,
+    "p25": 90918.15,
+    "p75": 93897.75,
+    "p95": 113953.57,
+    "n": 10
+   },
+   "runsc": {
+    "median": 562031.25,
+    "p25": 558085.65,
+    "p75": 565570.025,
+    "p95": 579842.015,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 558870.9,
+    "p25": 553697.075,
+    "p75": 563175.275,
+    "p95": 574046.445,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 550992.75,
+    "p25": 545885.225,
+    "p75": 554793.625,
+    "p95": 575413.255,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 131100.8,
+    "p25": 128008.625,
+    "p75": 136246.125,
+    "p95": 137942.42,
+    "n": 10
+   }
+  }
+ },
+ "fileops_us": {
+  "create_per_file_us": {
+   "runc": {
+    "median": 35.282,
+    "p25": 35.007,
+    "p75": 35.394,
+    "p95": 35.665,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 17.429,
+    "p25": 17.286,
+    "p75": 17.608,
+    "p95": 17.798,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 27.001,
+    "p25": 26.899,
+    "p75": 27.054,
+    "p95": 27.513,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 360.18,
+    "p25": 344.061,
+    "p75": 371.14,
+    "p95": 423.164,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 15.005,
+    "p25": 14.944,
+    "p75": 15.089,
+    "p95": 34.585,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 355.061,
+    "p25": 351.484,
+    "p75": 374.132,
+    "p95": 416.843,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 21.447,
+    "p25": 21.101,
+    "p75": 21.87,
+    "p95": 45.945,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 351.903,
+    "p25": 335.497,
+    "p75": 362.969,
+    "p95": 396.91,
+    "n": 10
+   },
+   "runsc": {
+    "median": 47.054,
+    "p25": 44.797,
+    "p75": 47.801,
+    "p95": 49.451,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 45.796,
+    "p25": 44.952,
+    "p75": 47.879,
+    "p95": 49.819,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 85.915,
+    "p25": 81.727,
+    "p75": 89.187,
+    "p95": 97.646,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 67.622,
+    "p25": 67.401,
+    "p75": 68.307,
+    "p95": 68.596,
+    "n": 10
+   }
+  },
+  "stat_per_file_us": {
+   "runc": {
+    "median": 4.351,
+    "p25": 4.333,
+    "p75": 4.383,
+    "p95": 4.402,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 3.972,
+    "p25": 3.963,
+    "p75": 3.987,
+    "p95": 4.029,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 4.038,
+    "p25": 3.989,
+    "p75": 4.056,
+    "p95": 4.065,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 53.552,
+    "p25": 52.02,
+    "p75": 54.043,
+    "p95": 62.393,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 3.213,
+    "p25": 3.195,
+    "p75": 3.233,
+    "p95": 3.302,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 51.437,
+    "p25": 51.169,
+    "p75": 54.318,
+    "p95": 55.545,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 3.203,
+    "p25": 3.19,
+    "p75": 3.23,
+    "p95": 3.277,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 51.162,
+    "p25": 50.814,
+    "p75": 53.756,
+    "p95": 62.35,
+    "n": 10
+   },
+   "runsc": {
+    "median": 9.801,
+    "p25": 9.546,
+    "p75": 10.203,
+    "p95": 10.812,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 9.908,
+    "p25": 9.816,
+    "p75": 10.141,
+    "p95": 10.26,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 12.068,
+    "p25": 11.556,
+    "p75": 12.471,
+    "p95": 13.185,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 3.532,
+    "p25": 3.516,
+    "p75": 3.554,
+    "p95": 3.598,
+    "n": 10
+   }
+  },
+  "read_per_file_us": {
+   "runc": {
+    "median": 16.361,
+    "p25": 16.235,
+    "p75": 16.436,
+    "p95": 16.469,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 13.499,
+    "p25": 13.474,
+    "p75": 13.554,
+    "p95": 13.588,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 14.721,
+    "p25": 14.7,
+    "p75": 14.794,
+    "p95": 14.947,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 265.07,
+    "p25": 252.378,
+    "p75": 268.359,
+    "p95": 294.224,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 11.398,
+    "p25": 11.31,
+    "p75": 11.539,
+    "p95": 11.662,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 239.189,
+    "p25": 225.229,
+    "p75": 240.994,
+    "p95": 284.481,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 12.282,
+    "p25": 12.133,
+    "p75": 12.319,
+    "p95": 12.371,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 244.185,
+    "p25": 241.573,
+    "p75": 260.545,
+    "p95": 272.584,
+    "n": 10
+   },
+   "runsc": {
+    "median": 45.023,
+    "p25": 44.311,
+    "p75": 47.618,
+    "p95": 50.39,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 46.473,
+    "p25": 44.122,
+    "p75": 47.921,
+    "p95": 48.844,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 54.794,
+    "p25": 53.061,
+    "p75": 57.47,
+    "p95": 60.183,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 14.114,
+    "p25": 13.743,
+    "p75": 14.328,
+    "p95": 14.425,
+    "n": 10
+   }
+  },
+  "delete_per_file_us": {
+   "runc": {
+    "median": 13.771,
+    "p25": 13.747,
+    "p75": 13.818,
+    "p95": 14.213,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 5.07,
+    "p25": 5.017,
+    "p75": 5.137,
+    "p95": 5.191,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 11.065,
+    "p25": 11.015,
+    "p75": 11.123,
+    "p95": 11.196,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 136.464,
+    "p25": 134.451,
+    "p75": 136.865,
+    "p95": 143.12,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 4.081,
+    "p25": 4.053,
+    "p75": 4.125,
+    "p95": 4.295,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 133.171,
+    "p25": 132.6,
+    "p75": 161.104,
+    "p95": 174.602,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 8.95,
+    "p25": 8.818,
+    "p75": 9.052,
+    "p95": 9.218,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 126.766,
+    "p25": 120.224,
+    "p75": 132.951,
+    "p95": 141.172,
+    "n": 10
+   },
+   "runsc": {
+    "median": 15.452,
+    "p25": 15.204,
+    "p75": 15.929,
+    "p95": 16.447,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 22.377,
+    "p25": 22.245,
+    "p75": 23.483,
+    "p95": 23.993,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 19.751,
+    "p25": 19.412,
+    "p75": 20.628,
+    "p95": 21.469,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 15.158,
+    "p25": 15.124,
+    "p75": 15.243,
+    "p95": 15.346,
+    "n": 10
+   }
+  }
+ },
+ "fio": {
+  "seq_write": {
+   "runc": {
+    "median": 276.533,
+    "p25": 275.306,
+    "p75": 277.507,
+    "p95": 277.657,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 5785.495,
+    "p25": 5626.374,
+    "p75": 5818.182,
+    "p95": 5922.694,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 277.356,
+    "p25": 277.056,
+    "p75": 277.921,
+    "p95": 278.193,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 245.681,
+    "p25": 244.392,
+    "p75": 246.629,
+    "p95": 247.768,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 5094.653,
+    "p25": 3715.693,
+    "p75": 5278.351,
+    "p95": 5364.211,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 247.104,
+    "p25": 246.155,
+    "p75": 248.182,
+    "p95": 248.985,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 214.855,
+    "p25": 211.842,
+    "p75": 218.772,
+    "p95": 226.343,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 247.403,
+    "p25": 246.154,
+    "p75": 248.122,
+    "p95": 249.47,
+    "n": 10
+   },
+   "runsc": {
+    "median": 3618.42,
+    "p25": 3568.075,
+    "p75": 3631.206,
+    "p95": 3686.294,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 6023.529,
+    "p25": 5970.999,
+    "p75": 6095.238,
+    "p95": 6210.05,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 272.63,
+    "p25": 270.613,
+    "p75": 274.31,
+    "p95": 274.678,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 202.052,
+    "p25": 201.694,
+    "p75": 202.432,
+    "p95": 202.921,
+    "n": 10
+   }
+  },
+  "seq_read": {
+   "runc": {
+    "median": 297.329,
+    "p25": 297.329,
+    "p75": 297.458,
+    "p95": 297.501,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 6826.667,
+    "p25": 6759.298,
+    "p75": 6826.667,
+    "p95": 7013.699,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 297.329,
+    "p25": 297.329,
+    "p75": 297.501,
+    "p95": 297.501,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 3005.026,
+    "p25": 1344.245,
+    "p75": 3112.548,
+    "p95": 3182.222,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 5565.217,
+    "p25": 5418.449,
+    "p75": 5611.085,
+    "p95": 5660.757,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 3066.858,
+    "p25": 2004.639,
+    "p75": 3141.104,
+    "p95": 3182.222,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 3121.951,
+    "p25": 3043.274,
+    "p75": 3185.276,
+    "p95": 3254.185,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 2165.89,
+    "p25": 1796.866,
+    "p75": 3103.03,
+    "p95": 3296.087,
+    "n": 10
+   },
+   "runsc": {
+    "median": 7211.268,
+    "p25": 7136.15,
+    "p75": 7393.789,
+    "p95": 7480.307,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 7876.923,
+    "p25": 7787.413,
+    "p75": 8095.238,
+    "p95": 8199.078,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 6206.289,
+    "p25": 6041.457,
+    "p75": 6301.716,
+    "p95": 6320.988,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 2877.858,
+    "p25": 2671.273,
+    "p75": 3374.15,
+    "p95": 3597.163,
+    "n": 10
+   }
+  },
+  "rand_read_4k": {
+   "runc": {
+    "median": 3731.627,
+    "p25": 3658.359,
+    "p75": 3756.774,
+    "p95": 3775.947,
+    "n": 10
+   },
+   "runc-tmpfs": {
+    "median": 836018.748,
+    "p25": 831565.568,
+    "p75": 839105.914,
+    "p95": 845239.231,
+    "n": 10
+   },
+   "runc-hostvol": {
+    "median": 3707.329,
+    "p25": 3652.785,
+    "p75": 3752.1,
+    "p95": 3910.824,
+    "n": 10
+   },
+   "kata-clh": {
+    "median": 20349.615,
+    "p25": 20218.028,
+    "p75": 20984.727,
+    "p95": 21330.107,
+    "n": 10
+   },
+   "kata-clh-tmpfs": {
+    "median": 816364.064,
+    "p25": 813892.036,
+    "p75": 817166.408,
+    "p95": 822210.544,
+    "n": 10
+   },
+   "kata-clh-fs-always": {
+    "median": 20570.793,
+    "p25": 20326.992,
+    "p75": 20940.681,
+    "p95": 21577.462,
+    "n": 10
+   },
+   "kata-clh-blkvol": {
+    "median": 19588.691,
+    "p25": 18787.426,
+    "p75": 21017.623,
+    "p95": 24056.824,
+    "n": 10
+   },
+   "kata-clh-2vcpu": {
+    "median": 20361.814,
+    "p25": 20078.992,
+    "p75": 21322.418,
+    "p95": 21368.283,
+    "n": 10
+   },
+   "runsc": {
+    "median": 195963.454,
+    "p25": 195621.063,
+    "p75": 196161.509,
+    "p95": 196865.505,
+    "n": 10
+   },
+   "runsc-overlay-memory": {
+    "median": 195168.256,
+    "p25": 193987.276,
+    "p75": 196259.849,
+    "p95": 196484.39,
+    "n": 10
+   },
+   "runsc-overlay-none": {
+    "median": 168987.092,
+    "p25": 168699.655,
+    "p75": 169729.677,
+    "p95": 170421.388,
+    "n": 10
+   },
+   "firecracker": {
+    "median": 9554.495,
+    "p25": 9271.923,
+    "p75": 9737.201,
+    "p95": 9874.568,
+    "n": 10
+   }
+  }
+ },
+ "pip_install_s": {
+  "runc": {
+   "median": 4.143,
+   "p25": 4.136,
+   "p75": 4.16,
+   "p95": 4.258,
+   "n": 10
+  },
+  "runc-tmpfs": {
+   "median": 3.966,
+   "p25": 3.954,
+   "p75": 3.98,
+   "p95": 3.982,
+   "n": 10
+  },
+  "runc-hostvol": {
+   "median": 4.082,
+   "p25": 4.073,
+   "p75": 4.096,
+   "p95": 4.108,
+   "n": 10
+  },
+  "kata-clh": {
+   "median": 7.161,
+   "p25": 7.092,
+   "p75": 7.251,
+   "p95": 7.577,
+   "n": 10
+  },
+  "kata-clh-tmpfs": {
+   "median": 4.685,
+   "p25": 4.651,
+   "p75": 4.761,
+   "p95": 4.86,
+   "n": 10
+  },
+  "kata-clh-fs-always": {
+   "median": 6.632,
+   "p25": 6.606,
+   "p75": 6.972,
+   "p95": 7.09,
+   "n": 10
+  },
+  "kata-clh-blkvol": {
+   "median": 4.75,
+   "p25": 4.733,
+   "p75": 4.788,
+   "p95": 4.836,
+   "n": 10
+  },
+  "kata-clh-2vcpu": {
+   "median": 6.953,
+   "p25": 6.897,
+   "p75": 7.205,
+   "p95": 7.404,
+   "n": 10
+  },
+  "runsc": {
+   "median": 4.791,
+   "p25": 4.747,
+   "p75": 4.82,
+   "p95": 4.838,
+   "n": 10
+  },
+  "runsc-overlay-memory": {
+   "median": 4.787,
+   "p25": 4.759,
+   "p75": 4.823,
+   "p95": 4.832,
+   "n": 10
+  },
+  "runsc-overlay-none": {
+   "median": 4.823,
+   "p25": 4.785,
+   "p75": 4.892,
+   "p95": 4.95,
+   "n": 10
+  },
+  "firecracker": {
+   "median": 4.861,
+   "p25": 4.821,
+   "p75": 4.897,
+   "p95": 4.994,
+   "n": 10
+  }
+ },
+ "coldstart_ms": {
+  "kata-clh": {
+   "median": 2737.523,
+   "p25": 2723.053,
+   "p75": 2759.647,
+   "p95": 2788.118,
+   "n": 20
+  },
+  "kata-clh-2vcpu": {
+   "median": 2748.025,
+   "p25": 2734.497,
+   "p75": 2757.054,
+   "p95": 2780.728,
+   "n": 20
+  },
+  "runc": {
+   "median": 230.712,
+   "p25": 226.47,
+   "p75": 233.983,
+   "p95": 237.12,
+   "n": 20
+  }
+ },
+ "coldstart_python_print_ms": {
+  "kata-clh": {
+   "median": 2829.601,
+   "p25": 2813.398,
+   "p75": 2839.564,
+   "p95": 2853.426,
+   "n": 20
+  },
+  "kata-clh-2vcpu": {
+   "median": 2820.28,
+   "p25": 2808.655,
+   "p75": 2840.473,
+   "p95": 2867.482,
+   "n": 20
+  },
+  "runc": {
+   "median": 235.117,
+   "p25": 231.861,
+   "p75": 237.302,
+   "p95": 241.6,
+   "n": 20
+  }
+ },
+ "density_mem_MiB": {
+  "runc": {
+   "median": 7.887,
+   "p25": 7.422,
+   "p75": 8.351,
+   "p95": 8.723,
+   "n": 2
+  },
+  "kata-clh": {
+   "median": 184.429,
+   "p25": 184.214,
+   "p75": 184.645,
+   "p95": 184.817,
+   "n": 2
+  },
+  "kata-clh-2vcpu": {
+   "median": 184.364,
+   "p25": 183.605,
+   "p75": 185.123,
+   "p95": 185.731,
+   "n": 2
+  }
+ },
+ "density_launch10_s": {
+  "runc": {
+   "median": 0.721,
+   "p25": 0.72,
+   "p75": 0.722,
+   "p95": 0.723,
+   "n": 2
+  },
+  "kata-clh": {
+   "median": 6.433,
+   "p25": 6.427,
+   "p75": 6.439,
+   "p95": 6.444,
+   "n": 2
+  },
+  "kata-clh-2vcpu": {
+   "median": 5.762,
+   "p25": 5.758,
+   "p75": 5.767,
+   "p95": 5.77,
+   "n": 2
+  }
+ },
+ "agent": {
+  "runc": {
+   "total_s": 12.699,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.0,
+   "small_files_vs_runc": 1.0,
+   "per_task_s": {
+    "asyncio_tasks": 0.1441,
+    "csv_stats": 1.8764,
+    "env_and_proc": 0.0266,
+    "file_append_fsync": 0.3339,
+    "git_like_objects": 0.6036,
+    "gzip_tar": 0.2708,
+    "http_localhost": 0.7639,
+    "json_transform": 2.4015,
+    "matrix_pure": 0.4481,
+    "multiprocessing_primes": 0.0512,
+    "pickle_cache": 0.0415,
+    "regex_logs": 1.7649,
+    "small_files": 0.2611,
+    "socket_echo": 0.039,
+    "sqlite_crud": 0.2189,
+    "subprocess_pipeline": 0.3042,
+    "tempfile_mmap": 0.2275,
+    "text_index": 2.4803,
+    "threads_queue": 0.3952,
+    "unit_tests": 0.0465
+   }
+  },
+  "runc-tmpfs": {
+   "total_s": 12.137,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 0.881,
+   "small_files_vs_runc": 0.63,
+   "per_task_s": {
+    "asyncio_tasks": 0.1429,
+    "csv_stats": 1.8558,
+    "env_and_proc": 0.0268,
+    "file_append_fsync": 0.1541,
+    "git_like_objects": 0.488,
+    "gzip_tar": 0.2309,
+    "http_localhost": 0.7421,
+    "json_transform": 2.3889,
+    "matrix_pure": 0.4478,
+    "multiprocessing_primes": 0.0511,
+    "pickle_cache": 0.0409,
+    "regex_logs": 1.7684,
+    "small_files": 0.1639,
+    "socket_echo": 0.0388,
+    "sqlite_crud": 0.2062,
+    "subprocess_pipeline": 0.2972,
+    "tempfile_mmap": 0.0855,
+    "text_index": 2.4723,
+    "threads_queue": 0.4898,
+    "unit_tests": 0.0461
+   }
+  },
+  "runc-hostvol": {
+   "total_s": 12.565,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 0.986,
+   "small_files_vs_runc": 0.84,
+   "per_task_s": {
+    "asyncio_tasks": 0.1436,
+    "csv_stats": 1.8594,
+    "env_and_proc": 0.0272,
+    "file_append_fsync": 0.3348,
+    "git_like_objects": 0.5501,
+    "gzip_tar": 0.2537,
+    "http_localhost": 0.7568,
+    "json_transform": 2.3803,
+    "matrix_pure": 0.4509,
+    "multiprocessing_primes": 0.052,
+    "pickle_cache": 0.0411,
+    "regex_logs": 1.7666,
+    "small_files": 0.2192,
+    "socket_echo": 0.0398,
+    "sqlite_crud": 0.2191,
+    "subprocess_pipeline": 0.2995,
+    "tempfile_mmap": 0.226,
+    "text_index": 2.4834,
+    "threads_queue": 0.4148,
+    "unit_tests": 0.0464
+   }
+  },
+  "kata-clh": {
+   "total_s": 22.99,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 2.117,
+   "small_files_vs_runc": 9.9,
+   "per_task_s": {
+    "asyncio_tasks": 0.235,
+    "csv_stats": 2.1255,
+    "env_and_proc": 0.0699,
+    "file_append_fsync": 0.4399,
+    "git_like_objects": 3.0754,
+    "gzip_tar": 1.4974,
+    "http_localhost": 1.1467,
+    "json_transform": 2.8412,
+    "matrix_pure": 0.4932,
+    "multiprocessing_primes": 0.1102,
+    "pickle_cache": 0.0804,
+    "regex_logs": 1.919,
+    "small_files": 2.5849,
+    "socket_echo": 0.0953,
+    "sqlite_crud": 0.3901,
+    "subprocess_pipeline": 2.0939,
+    "tempfile_mmap": 0.3848,
+    "text_index": 2.598,
+    "threads_queue": 0.7078,
+    "unit_tests": 0.1011
+   }
+  },
+  "kata-clh-tmpfs": {
+   "total_s": 15.827,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.383,
+   "small_files_vs_runc": 0.75,
+   "per_task_s": {
+    "asyncio_tasks": 0.212,
+    "csv_stats": 1.9673,
+    "env_and_proc": 0.0607,
+    "file_append_fsync": 0.195,
+    "git_like_objects": 0.5322,
+    "gzip_tar": 0.5158,
+    "http_localhost": 0.8988,
+    "json_transform": 2.5347,
+    "matrix_pure": 0.493,
+    "multiprocessing_primes": 0.1222,
+    "pickle_cache": 0.0772,
+    "regex_logs": 1.8979,
+    "small_files": 0.1954,
+    "socket_echo": 0.0801,
+    "sqlite_crud": 0.2505,
+    "subprocess_pipeline": 2.1373,
+    "tempfile_mmap": 0.1201,
+    "text_index": 2.5852,
+    "threads_queue": 0.8603,
+    "unit_tests": 0.091
+   }
+  },
+  "kata-clh-fs-always": {
+   "total_s": 21.527,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.853,
+   "small_files_vs_runc": 10.18,
+   "per_task_s": {
+    "asyncio_tasks": 0.183,
+    "csv_stats": 2.1006,
+    "env_and_proc": 0.0423,
+    "file_append_fsync": 0.4312,
+    "git_like_objects": 2.8002,
+    "gzip_tar": 1.46,
+    "http_localhost": 1.0867,
+    "json_transform": 2.8262,
+    "matrix_pure": 0.4727,
+    "multiprocessing_primes": 0.0826,
+    "pickle_cache": 0.0625,
+    "regex_logs": 1.8899,
+    "small_files": 2.6577,
+    "socket_echo": 0.073,
+    "sqlite_crud": 0.3817,
+    "subprocess_pipeline": 1.063,
+    "tempfile_mmap": 0.3404,
+    "text_index": 2.5792,
+    "threads_queue": 0.9188,
+    "unit_tests": 0.075
+   }
+  },
+  "kata-clh-blkvol": {
+   "total_s": 16.944,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.608,
+   "small_files_vs_runc": 0.88,
+   "per_task_s": {
+    "asyncio_tasks": 0.2131,
+    "csv_stats": 1.9735,
+    "env_and_proc": 0.0684,
+    "file_append_fsync": 0.7374,
+    "git_like_objects": 0.5807,
+    "gzip_tar": 0.5144,
+    "http_localhost": 0.907,
+    "json_transform": 2.5911,
+    "matrix_pure": 0.4884,
+    "multiprocessing_primes": 0.1059,
+    "pickle_cache": 0.0767,
+    "regex_logs": 1.876,
+    "small_files": 0.2292,
+    "socket_echo": 0.0814,
+    "sqlite_crud": 0.289,
+    "subprocess_pipeline": 2.2519,
+    "tempfile_mmap": 0.3565,
+    "text_index": 2.6089,
+    "threads_queue": 0.8937,
+    "unit_tests": 0.101
+   }
+  },
+  "kata-clh-2vcpu": {
+   "total_s": 22.793,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 2.08,
+   "small_files_vs_runc": 10.76,
+   "per_task_s": {
+    "asyncio_tasks": 0.2361,
+    "csv_stats": 2.1185,
+    "env_and_proc": 0.0644,
+    "file_append_fsync": 0.4488,
+    "git_like_objects": 2.8894,
+    "gzip_tar": 1.4921,
+    "http_localhost": 1.1202,
+    "json_transform": 2.836,
+    "matrix_pure": 0.4972,
+    "multiprocessing_primes": 0.1196,
+    "pickle_cache": 0.0788,
+    "regex_logs": 1.9166,
+    "small_files": 2.8099,
+    "socket_echo": 0.0939,
+    "sqlite_crud": 0.3954,
+    "subprocess_pipeline": 2.0626,
+    "tempfile_mmap": 0.3884,
+    "text_index": 2.5853,
+    "threads_queue": 0.5469,
+    "unit_tests": 0.0929
+   }
+  },
+  "runsc": {
+   "total_s": 15.649,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.334,
+   "small_files_vs_runc": 1.37,
+   "per_task_s": {
+    "asyncio_tasks": 0.1789,
+    "csv_stats": 1.9984,
+    "env_and_proc": 0.0415,
+    "file_append_fsync": 0.1874,
+    "git_like_objects": 0.9384,
+    "gzip_tar": 0.3642,
+    "http_localhost": 0.9472,
+    "json_transform": 2.5719,
+    "matrix_pure": 0.4646,
+    "multiprocessing_primes": 0.105,
+    "pickle_cache": 0.0588,
+    "regex_logs": 1.9091,
+    "small_files": 0.3589,
+    "socket_echo": 0.0905,
+    "sqlite_crud": 0.2529,
+    "subprocess_pipeline": 1.8755,
+    "tempfile_mmap": 0.1498,
+    "text_index": 2.5374,
+    "threads_queue": 0.5525,
+    "unit_tests": 0.0658
+   }
+  },
+  "runsc-overlay-memory": {
+   "total_s": 15.565,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.324,
+   "small_files_vs_runc": 1.38,
+   "per_task_s": {
+    "asyncio_tasks": 0.1771,
+    "csv_stats": 1.9881,
+    "env_and_proc": 0.0401,
+    "file_append_fsync": 0.1815,
+    "git_like_objects": 0.9144,
+    "gzip_tar": 0.3688,
+    "http_localhost": 0.9484,
+    "json_transform": 2.571,
+    "matrix_pure": 0.4715,
+    "multiprocessing_primes": 0.1063,
+    "pickle_cache": 0.0584,
+    "regex_logs": 1.8821,
+    "small_files": 0.3601,
+    "socket_echo": 0.0881,
+    "sqlite_crud": 0.2527,
+    "subprocess_pipeline": 1.8746,
+    "tempfile_mmap": 0.1501,
+    "text_index": 2.5189,
+    "threads_queue": 0.5485,
+    "unit_tests": 0.0644
+   }
+  },
+  "runsc-overlay-none": {
+   "total_s": 15.619,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.324,
+   "small_files_vs_runc": 1.43,
+   "per_task_s": {
+    "asyncio_tasks": 0.1771,
+    "csv_stats": 1.989,
+    "env_and_proc": 0.0388,
+    "file_append_fsync": 0.1833,
+    "git_like_objects": 0.9324,
+    "gzip_tar": 0.3446,
+    "http_localhost": 0.9365,
+    "json_transform": 2.5677,
+    "matrix_pure": 0.4642,
+    "multiprocessing_primes": 0.1024,
+    "pickle_cache": 0.0572,
+    "regex_logs": 1.8956,
+    "small_files": 0.374,
+    "socket_echo": 0.0854,
+    "sqlite_crud": 0.2513,
+    "subprocess_pipeline": 1.8157,
+    "tempfile_mmap": 0.1442,
+    "text_index": 2.5089,
+    "threads_queue": 0.6859,
+    "unit_tests": 0.0649
+   }
+  },
+  "firecracker": {
+   "total_s": 14.09,
+   "pass": 100,
+   "runs": 100,
+   "geomean_slowdown_vs_runc": 1.121,
+   "small_files_vs_runc": 1.36,
+   "per_task_s": {
+    "asyncio_tasks": 0.2235,
+    "csv_stats": 2.0147,
+    "env_and_proc": 0.0275,
+    "file_append_fsync": 0.266,
+    "git_like_objects": 0.5857,
+    "gzip_tar": 0.2614,
+    "http_localhost": 0.8523,
+    "json_transform": 3.26,
+    "matrix_pure": 0.4737,
+    "multiprocessing_primes": 0.0901,
+    "pickle_cache": 0.0419,
+    "regex_logs": 1.868,
+    "small_files": 0.3545,
+    "socket_echo": 0.0595,
+    "sqlite_crud": 0.2656,
+    "subprocess_pipeline": 0.4311,
+    "tempfile_mmap": 0.1397,
+    "text_index": 2.5413,
+    "threads_queue": 0.2495,
+    "unit_tests": 0.0841
+   }
+  }
+ },
+ "order": [
+  "runc",
+  "runc-tmpfs",
+  "runc-hostvol",
+  "kata-clh",
+  "kata-clh-tmpfs",
+  "kata-clh-fs-always",
+  "kata-clh-blkvol",
+  "kata-clh-2vcpu",
+  "runsc",
+  "runsc-overlay-memory",
+  "runsc-overlay-none",
+  "firecracker"
+ ]
+}

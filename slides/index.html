@@ -171,9 +171,9 @@
     <div class="chart small" id="chart-seqw"></div>
   </div>
   <div class="insights row">
-    <p><b>建立小檔</b>：Kata·CLH 每檔 <span data-k="fileops_us.create_per_file_us.kata-clh.median" data-d="0"></span> µs、Dragonball <span data-k="fileops_us.create_per_file_us.kata-dragonball.median" data-d="0"></span> µs（runc <span data-k="fileops_us.create_per_file_us.runc.median" data-d="0"></span> µs）；同樣是 microVM，Firecracker 用 virtio-blk + guest ext4 只要 <span data-k="fileops_us.create_per_file_us.firecracker.median" data-d="0"></span> µs —— metadata 留在 guest kernel 裡。</p>
+    <p><b>建立小檔</b>：Kata·CLH 每檔 <span data-k="fileops_us.create_per_file_us.kata-clh.median" data-d="0"></span> µs、Dragonball <span data-k="fileops_us.create_per_file_us.kata-dragonball.median" data-d="0"></span> µs（runc <span data-k="fileops_us.create_per_file_us.runc.median" data-d="0"></span> µs）；同樣是 microVM，Firecracker 用 virtio-blk + guest ext4 只要 <span data-k="fileops_us.create_per_file_us.firecracker.median" data-d="0"></span> µs —— metadata 留在 guest kernel 裡。單變因（Log 13）：Kata·CLH 只把工作目錄換成 virtio-blk，建小檔 360 → 21 µs；cache=always 沒幫助。</p>
     <p><b>offline pip install</b>：真實的 agent 初始化步驟 —— runc <span data-k="pip_install_s.runc.median" data-d="1"></span> s、Firecracker <span data-k="pip_install_s.firecracker.median" data-d="1"></span> s、Kata·CLH <span data-k="pip_install_s.kata-clh.median" data-d="1"></span> s、Dragonball <span data-k="pip_install_s.kata-dragonball.median" data-d="1"></span> s。</p>
-    <p><b>注意</b>：gVisor 的 rootfs overlay 預設以記憶體檔支撐，fsync 不落盤 → 寫入「比硬碟還快」；microVM 的讀取含 host page cache。語意不同，不是 bug。</p>
+    <p><b>注意</b>：gVisor 預設 overlay（<code>root:self</code>）的上層不走磁碟路徑 → 寫入「比硬碟還快」；改用 <code>--overlay2=none</code> 是 273 MiB/s，與 runc 相同。microVM 的讀取含 host page cache。語意不同，不是 bug。</p>
   </div>
 </section>
 

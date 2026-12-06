@@ -6,8 +6,8 @@
 | Run by | Workstream A owner with Claude Code (Claude Opus 5.5, auto mode), resumed by a scheduled one-shot task. The code was written by a Claude subagent and reviewed in the main session |
 | Status | done |
 | Host | `sandbox-lab` (GCE `n2-standard-8`, nested virt, kernel `7.0.0-1018-gcp`, Kata 4.4.0, cloud-hypervisor v54.1), `results/raw/relocate-20261206T1926Z/host.json` |
-| Code | branch `bench/kata-residual-attribution` at `d397704` + the as-run patch `results/raw/relocate-20261206T1926Z/code.patch` (sha256 `66a2c2513e457dab8c81a35feb9cf6aa3db482772d6d6caa682eafc1e246df55`; `host.json` records `d397704`). The patch is exactly this entry's commit for `benchmarks/` and `results/analysis/relocate.py` |
-| Raw data | timing run: `results/raw/relocate-20261206T1926Z/` (`relocate_agent.jsonl`, `relocate_check.jsonl`, `relocate_setup.jsonl`, `terminal.txt`) · tables: `results/raw/relocate-20261206T1926Z/summary/RELOCATE.md` and `summary/relocate.json` · smoke test: `results/raw/relocate-smoke-2026-12-07/` |
+| Code | branch `bench/kata-residual-attribution` at `d397704` + the as-run patch `results/raw/relocate-20261206T1926Z/code.patch` (sha256 `66a2c2513e457dab8c81a35feb9cf6aa3db482772d6d6caa682eafc1e246df55`; `host.json` records `d397704`). The committed code differs from the patch only after the run, in input validation (`--root` is normalised with `os.path.normpath`) and in the analysis (`relocate.py`, see Problems & changes) |
+| Raw data | timing run: `results/raw/relocate-20261206T1926Z/` (`relocate_agent.jsonl`, `relocate_check.jsonl`, `relocate_setup.jsonl`, `terminal.txt`) · tables: `results/raw/relocate-20261206T1926Z/summary/RELOCATE.md` and `summary/relocate.json` · smoke test: `results/raw/relocate-smoke-2026-12-06/` |
 
 ## Goal
 
@@ -62,9 +62,12 @@ launch path (fork + exec) is identical and only the root and the CPU mask differ
 **Analysis** (`results/analysis/relocate.py`, imports the helpers of `ablation.py`; `ablation.py` and Log 13/14
 outputs are unchanged): per (runtime, condition, task) median over reps of passing runs; per-condition geomean of
 Kata / `runc-tmpfs` over the 19 tasks and per group; log shares `rootfs = (ln gA − ln gB2) / ln gA`,
-`pin = (ln gB2 − ln gB2p) / ln gA`; paired DiD per task, the median over reps of
-`(Kata_A − Kata_B2) − (runc_A − runc_B2)` and `(Kata_B2 − Kata_B2p) − (runc_B2 − runc_B2p)`. Negative values are
-reported as measured.
+`pin = (ln gB2 − ln gB2p) / ln gA`, each share computed on the tasks that have a ratio in every condition it uses;
+DiD per task as in `ablation.py` (Log 14): `median_rep(Kata_A − Kata_B2) − median_rep(runc_A − runc_B2)` and
+`median_rep(Kata_B2 − Kata_B2p) − median_rep(runc_B2 − runc_B2p)`. Each difference is paired within one container
+(same rep); the two runtimes ran in different containers one after the other, so rep k of runc and rep k of Kata are
+not paired. A sensitivity view repeats the geomeans and shares without `subprocess_pipeline`
+(`--sensitivity-exclude`). Negative values are reported as measured.
 
 ### 2. VM preparation and smoke test (REPS=1)
 
@@ -74,7 +77,7 @@ reported as measured.
 - No variant registration was needed: both labels map to the base runtimes `runc` and `kata-clh` plus the tmpfs flags
   in `run_container_bench.py`. `sandbench:latest` unchanged (image `724d44977cd6`).
 - Smoke: `sudo python3 benchmarks/run_container_bench.py --out ~/smoke-log16 --reps 1 --suites relocate --runtimes runc-tmpfs,kata-clh-tmpfs`
-  (1 min 55 s, `RC=0`). Evidence in `results/raw/relocate-smoke-2026-12-07/`. Every pre-set criterion held:
+  (1 min 55 s, `RC=0`). Evidence in `results/raw/relocate-smoke-2026-12-06/`. Every pre-set criterion held:
   - A and B1: 20/20 PASS on both runtimes; B2 and B2p: 19/20, the one failure being `env_and_proc`
     (`No such file or directory: '/proc/cpuinfo'`), as expected.
   - `subprocess_pipeline` and `gzip_tar` PASS under B2.
@@ -91,7 +94,7 @@ sudo python3 benchmarks/run_container_bench.py --out results/raw/$RUN --reps 10 
   --runtimes runc-tmpfs,kata-clh-tmpfs
 # locally, after copying the directory back:
 python results/analysis/relocate.py --out results/raw/$RUN/summary --exclude-task env_and_proc \
-  --group ipc=threads_queue,multiprocessing_primes,socket_echo,http_localhost,asyncio_tasks results/raw/$RUN
+  --group ipc=threads_queue,multiprocessing_primes,socket_echo,http_localhost,asyncio_tasks \n  --sensitivity-exclude subprocess_pipeline results/raw/$RUN
 ```
 
 - 17 min 35 s, `terminal.txt` ends with `RC=0`. 1,600 task rows = 2 runtimes × 10 reps × 20 tasks × 4 conditions,
@@ -130,17 +133,17 @@ All numbers from `summary/relocate.json` / `summary/RELOCATE.md` (19 tasks, `env
 - **Pinning removes almost all of the rest (pin share 0.19), and only where H-b predicts it:** 0.46 in the `ipc` group,
   0.04 in `other`. With both removed Kata is 1.02×.
 - Sum of task medians (s, 19 tasks): runc 12.06 / 12.00 / 11.95 / 12.06 for A / B1 / B2 / B2p; Kata 15.64 / 14.68 /
-  12.98 / 12.52. Σ paired DiD: rootfs 2,488 ms, pinning 645 ms (620 ms of it in `ipc`).
+  12.98 / 12.52. Σ DiD: rootfs 2,510 ms, pinning 605 ms (555 ms of it in `ipc`).
 
 ### 2. The tasks Log 14 could not explain
 
 | Task | A | B1 | B2 | B2p | DiD rootfs ms | DiD pin ms |
 | --- | --- | --- | --- | --- | --- | --- |
-| `subprocess_pipeline` | 6.94× | 6.54× | **1.48×** | 1.18× | 1,607 | 37 |
-| `gzip_tar` | 2.17× | 2.00× | **0.98×** | 0.97× | 273 | 2 |
-| `threads_queue` | 2.05× | 1.96× | 2.21× | **1.00×** | −30 † | 535 |
+| `subprocess_pipeline` | 6.94× | 6.54× | **1.48×** | 1.18× | 1,596 | 36 |
+| `gzip_tar` | 2.17× | 2.00× | **0.98×** | 0.97× | 273 | 1 |
+| `threads_queue` | 2.05× | 1.96× | 2.21× | **1.00×** | −7 † | 469 |
 | `socket_echo` | 2.03× | 1.44× | 1.35× | **0.99×** | 27 | 16 |
-| `http_localhost` | 1.20× | 1.10× | 1.09× | **1.00×** | 86 | 65 |
+| `http_localhost` | 1.20× | 1.10× | 1.09× | **1.00×** | 78 | 66 |
 
 - `subprocess_pipeline`: B1 barely helps (6.54×) because `/bin/sh` and the tools' ELF interpreter stay on the rootfs;
   in the chroot it drops to 1.48×. This confirms Log 14's per-command argument directly.
@@ -151,6 +154,12 @@ All numbers from `summary/relocate.json` / `summary/RELOCATE.md` (19 tasks, `env
   which is the cross-vCPU wakeup Log 14 measured.
 - `socket_echo` and `multiprocessing_primes` get slower in absolute terms when pinned, on both runtimes
   (`socket_echo` runc 0.039 → 0.138 s), but the Kata/runc ratio goes to 1. Pinning is a diagnostic, not a fix.
+- `subprocess_pipeline` slows down most when pinned: runc 284 → 535 ms (1.88×), Kata 419 → 633 ms (1.51×). Kata's
+  absolute extra time only falls from 135 to 98 ms, so most of its 1.48× → 1.18× comes from the larger runc
+  denominator, not from a removed Kata cost. It also supplies almost all of the `other` group's pin share of 0.04
+  (the other 13 `other` tasks: 1.01× in both B2 and B2p).
+- **Sensitivity without `subprocess_pipeline`** (18 tasks): A 1.40×, B2 1.08×, B2p 1.01×; rootfs share 0.76, pin
+  share 0.21. The three-quarters / one-fifth split does not depend on that task.
 - Every per-task row is in `summary/RELOCATE.md`. The `other` tasks sit at 0.88–1.05× in B2 (`small_files` 0.88×,
   `git_like_objects` 0.97×), except `subprocess_pipeline`.
 
@@ -160,7 +169,8 @@ Kata's remaining agent-workload gap after the storage fix (1.5× `runc-tmpfs` he
 
 - about three-quarters: loading interpreters, libraries, tools and `/etc` files from the virtio-fs rootfs, on every
   process start;
-- about one-fifth: cross-vCPU wakeups (thread hand-offs, IPC), concentrated in the five `ipc` tasks;
+- about one-fifth: cross-vCPU wakeups (thread hand-offs, IPC), concentrated in the five `ipc` tasks (pin share 0.46
+  there; 0.19 over all 19 tasks, 0.21 over the 18 without `subprocess_pipeline`);
 - a remainder of about 2 % (1.02×), plus `subprocess_pipeline`'s 1.18× pinned, which still pays a per-exec cost.
 
 So the VM itself (nested EPT, VM exits on ordinary compute) is not what makes these tasks slow; page faults were
@@ -174,6 +184,7 @@ of how a nested guest's vCPUs wake each other and would need a bare-metal run to
 | Before the run, in review: a shared setup would have put `/etc` and device nodes into Log 14's `/tmp/mini` as well, changing future tier 1 runs | setup was shared between suites | tier2x builds its own `/tmp/mini2` (`--root`); `/tmp/mini` is unchanged | probe (before any VM run) |
 | Before the run, in review: A ran `python3` and B2 `python3.12` | different `argv[0]` / `sys.executable` | the `python3` link is copied into `/tmp/mini2`; A, B2, B2p all run `/usr/local/bin/python3` | probe (before any VM run) |
 | `env_and_proc` fails in B2/B2p | no `/proc` in the chroot (pre-registered) | excluded from geomeans, as planned | analysis |
+| External code review after the commit (two Gemini 4 Neon reviews): (1) the DiD paired runc rep k with Kata rep k although the runtimes ran in different containers; (2) the log did not say that pinning slows `subprocess_pipeline` on both runtimes, inflating its ratio drop; (3) shares could mix task sets when a task fails in one condition; (4) appended runs in one output directory overwrote each other; (5) only rep 0 of `relocate_check` was inspected and setup errors did not reach `RELOCATE.md`; (6) `--root /tmp/mini/` bypassed the guard; (7) the file names used the local date | (1), (3)–(5): analysis bugs; (2): missing disclosure; (6): no path normalisation; (7): naming | `relocate.py`: within-container DiD (as `ablation.py`), shares on task intersections, list-based run storage, all-rep check comparison, setup errors in the report, `--sensitivity-exclude`. Probe: `os.path.normpath` on `--root`. Log: `subprocess_pipeline` disclosure and the 18-task sensitivity added; files renamed to the UTC date (2026-12-06). Changed numbers: Σ DiD rootfs 2,488 → 2,510 ms, pin 645 → 605 ms (`ipc` 620 → 555); `threads_queue` −30 / 535 → −7 / 469 ms; `subprocess_pipeline` rootfs 1,607 → 1,596 ms. Geomeans and shares unchanged. All 10 reps' checks are identical. No VM re-run | analysis and docs (every runtime) |
 
 No change after seeing timing data.
 

@@ -18,7 +18,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - H5 predicted Firecracker would add < 5 MiB per VM; we measured 78 MiB per idle sandbox (guest memory touched at boot).
 
   Add a full H1–H7 verdict table to `results/RESULTS.md` and the deck.
-  - A-side inputs: H1 → log 15, H6 → log 14.
+  - A-side inputs: H1 → log 15, H6 → logs 14 and 16.
 - [ ] 🟢 `C 名緯` **Label Firecracker's measurement differences on the slides.** Its cold start is VMM spawn → exit
   (no containerd/image setup, unlike `docker run`), it runs without the jailer, and it is absent from the escape lab.
   The headline table puts it side by side with the others without saying this.
@@ -51,7 +51,8 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
     the tools' ELF interpreter and `/etc`) puts the rootfs share at about three-quarters (19 tasks without
     `env_and_proc`: 1.52× → 1.10×, log share 0.77). `subprocess_pipeline` 6.94× → 1.48×; `gzip_tar`'s unexplained
     part is rootfs too (2.17× → 0.98×). Pinning each task to one CPU takes the rest to 1.02× (log share 0.19, 0.46 in
-    the thread/IPC group; `threads_queue` 2.21× → 1.00×), so cross-vCPU wakeups explain the thread/IPC leftovers.
+    the thread/IPC group; `threads_queue` 2.21× → 1.00×), so cross-vCPU wakeups explain the thread/IPC leftovers. Without `subprocess_pipeline` (pinning slows it on both
+    runtimes) the split is 0.76 / 0.21.
   - Left for Future Work: re-attribution on blkvol; a block rootfs (devmapper) to remove the rootfs cost; sizing the
     cross-vCPU wakeup cost without nesting (bare metal); the blkvol `file_append_fsync` slowdown is unchanged.
 - [ ] 🟡 `B 沈言` **Test a real kernel CVE, not just misconfigurations.** The core claim ("a separate kernel protects you")

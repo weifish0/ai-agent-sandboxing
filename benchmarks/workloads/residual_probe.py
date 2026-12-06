@@ -470,7 +470,8 @@ def main():
                     "the chroot extras (/etc, /tmp, /dev/shm, devices) that tier2x needs")
     a = ap.parse_args()
     global MINI, READY, MANIFEST
-    MINI, READY, MANIFEST = a.root, f"{a.root}/.ready", f"{a.root}/.manifest.json"
+    root = os.path.normpath(a.root)  # /tmp/mini/ and /tmp/./mini are /tmp/mini
+    MINI, READY, MANIFEST = root, f"{root}/.ready", f"{root}/.manifest.json"
     if a.mode == "tier2x" and MINI == ROOT_1:
         sys.exit(f"tier2x needs its own mini root (e.g. --root /tmp/mini2), not {ROOT_1}")
     if a.mode != "setup" and not a.dry_run and not os.path.exists(READY):

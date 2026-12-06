@@ -151,14 +151,12 @@
 
 ### Slide 11 · 10 Misconfiguration escape lab（`7:00–8:00`）
 
-> 接著在拋棄式 lab VM 測試錯誤設定能否讀到 host 上的 flag：預設、`--privileged`、掛載 `docker.sock`。
+> 接著在拋棄式 lab VM 測試錯誤設定能否讀到 host 上的 flag：預設、`--privileged`（同時測 `mount` 與不經 `mount` 的 `debugfs`）、掛載 `docker.sock`，並加測「強化版 `runc` 夠不夠？」：
+> - **`runc` 與一般加固**：`--privileged` 與 `docker.sock` **2/2 逃出**；加 `--cap-drop ALL` + `NNP` 會被 `--privileged` 覆寫且擋不住 `docker.sock`；加嚴格 seccomp 雖擋下 `mount`，但 **`debugfs` 仍直接讀 `/dev/sda1` 逃出**。只有 daemon 層 **`userns-remap`** 擋住兩者（`--privileged` 拒絕啟動、`docker.sock` 權限被拒），但仍共用 host kernel。
+> - **`gVisor`**：`--privileged` 連 `debugfs` 都得到 `ENXIO`（真擋住）；`docker.sock` 預設 `--host-uds=none` 擋住，但實測改開 **`--host-uds=open` 就會逃出**，證明它具設定敏感性。
+> - **`Kata`**：`--privileged` 與 CLH/QEMU 的 `docker.sock` 皆**拒絕啟動（`refused to start`）**，Dragonball 啟動但連線被拒；我們明確區分「啟動被拒」與「執行期擋下」。
 >
-> 預設下大家都守住；但一設錯立刻分高下：
-> - **`runc`**：`--privileged` 直接 mount host 磁碟，`docker.sock` 叫 host daemon 開掛 `/` 的容器，**2/2 全部逃出**，重現論文結果。
-> - **`gVisor`**：看得到 `/dev/sda` 但 Sentry 擋下 mount；連 `docker.sock` 在預設 `--host-uds=none` 下被拒，兩者皆 **`contained`**。
-> - **`Kata`**：`--privileged` 因無裝置可 passthrough 而**拒絕啟動（`refused to start`）**；`docker.sock` 在 CLH/QEMU 也拒絕啟動，Dragonball 啟動但連線被拒。我們刻意區分「拒絕啟動」與「執行期擋下」，但結果上都沒逃逸。
->
-> 結論：**強隔離 runtime 能把致命設定錯誤降級成無效**。最後交回給名緯做 LLM 實驗與總結。
+> 結論：**零碎容器 flag 加固不夠，強隔離 runtime 能把致命設定錯誤降級成無效**。最後交回給名緯做 LLM 實驗與總結。
 
 `[交棒給 鄭名緯 · 換頁 → Slide 12]`
 
@@ -220,7 +218,7 @@
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**
   - 我們刻意把它跟 gVisor 的 `contained` 分開標示。Kata 拒絕啟動是因為無法把 host 裝置 passthrough 進 guest，屬於啟動階段失敗（可用性／防呆層面），不是執行期攔截；但從安全結果來看，確實避免了錯誤設定導致的 host 逃逸。
 - **Q：gVisor 擋下 `docker.sock` 是永遠成立的嗎？**
-  - 這依賴 gVisor 的預設參數 `--host-uds=none`。如果維運人員刻意開啟 host UDS 轉發，保護就會消失，因此設定管理依然重要。
+  - 不是，這依賴 gVisor 的預設參數 `--host-uds=none`。我們實測把 `runsc` 與 `runsc-kvm` 改開 `--host-uds=open` 後，`docker.sock` 立刻從 `contained` 變成 **`escaped`**，證實這是設定敏感結果，維運設定管理依然重要。
 - **Q：只算「distinct host syscalls」會不會低估 MicroVM 的攻擊面？**
   - 會，這正是我們在 `todo.md` 列出的改進點：例如 Firecracker 的 40 個 syscall 裡包含 `ioctl(KVM_RUN)`，背後的 KVM 與 virtio 裝置模擬程式碼量無法只用 syscall 種類數呈現；此外 bpftrace 量的是該工作負載「實際用到」而非靜態可達，後續可補靜態 seccomp allowlist 與真實 kernel CVE（如 Dirty Pipe）對照。
 

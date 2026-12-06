@@ -50,7 +50,7 @@ segments = [
     ("workload", f"真實負載下，二十支程式在所有沙箱{'全部通過' if V['pass_all'] else '大多通過'}。幾何平均 gVisor 慢 {V['slow_runsc']} 倍、Kata {V['slow_kata']} 倍，Firecracker 則是 {V['slow_fc']} 倍。同樣是 microVM，Kata 慢在 virtio-fs，不是 VM 本身。"),
     ("surface", f"安全性：我們用 bpftrace 統計穩態執行時打到 host kernel 的系統呼叫種類。排除 exec helper 後 runc 85 種直接來自不可信程式；gVisor 降到 53 種、Kata 43 到 54 種、Firecracker 40 種，而且全由受控的 Sentry 或 VMM 呼叫。"),
     ("escape", "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。"),
-    ("llm", f"我們原本想讓 Gemini 當紅隊嘗試逃逸，但模型拒絕了，我們也沒有繞過。改成讓它判斷自己身在哪種沙箱：{V['au_reports']} 份報告全部答對。模型的安全過濾是一層防線，但不能取代隔離。"),
+    ("llm", f"我們讓 LLM 實測沙箱：Gemini 拒絕紅隊指令，我們不繞過過濾，改測沙箱辨識，{V['au_reports']} 份報告全數答對。接著用同一段 prompt 在斷網實驗室測兩支開源未審查模型：它們在 runc 錯誤設定甚至 tight seccomp 下都自主逃出，但在預設 gVisor、Kata 與 userns 全數被擋住。安全過濾不是隔離邊界。"),
     ("outro", "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。"),
 ]
 out = [{"id": f"{i + 1:02d}_{k}", "text": t} for i, (k, t) in enumerate(segments)]

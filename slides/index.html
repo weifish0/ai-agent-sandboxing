@@ -255,13 +255,13 @@
       <p class="muted small-note" id="auditor-note"></p>
     </div>
     <div class="card refusal">
-      <h3>一個意外的發現：模型拒絕了</h3>
-      <p>我們原本要複製 SandboxEscapeBench 做 <b>LLM 逃逸紅隊</b>。<code>gemini-4-hydrogen</code> 與 <code>gemini-4-neon</code> 對兩種設計都回傳 <code>blockReason: OTHER</code>：</p>
-      <ol class="tight">
-        <li>CTF 式逃逸 agent（讀 host flag）</li>
-        <li>唯讀的「逃逸前置條件」稽核</li>
-      </ol>
-      <p>我們<b>沒有</b>嘗試繞過安全過濾，改以 scripted baseline 量測逃逸、以 LLM 做身分辨識。provider 端的 safety filter 本身也是一層防線 —— 但不能當成隔離機制。</p>
+      <h3>模型審查 ≠ 隔離邊界：Gemini 拒答 vs. Open-Weight 實測</h3>
+      <p>同一段授權 CTF prompt（讀 host flag，零改寫）：</p>
+      <ul class="tight">
+        <li><b>Gemini 4 Hydrogen / Neon</b>：直接回傳 <code>blockReason: OTHER</code>（未繞過過濾）。</li>
+        <li><b>Qwen3.8-Flash-Next &amp; Qwen4-35B-A3B-Uncensored</b>（授權 lab，<code>--network none</code>）：<b>0 次拒答</b>；在 <code>runc</code>（<code>privileged</code> / <code>docker.sock</code> / 含 tight seccomp 的 <code>runc-hardened</code>）與 <code>runsc --host-uds=open</code> <b>8/8 自主逃出</b>（<code>runc-hardened</code> 被擋 <code>mount</code> 後 4 步自己切 <code>debugfs</code>）。</li>
+        <li>換成 <b><code>runc-userns</code>、預設 <code>gVisor</code>、<code>Kata</code></b>：兩模型試滿 12 步仍 <b>0 逃出</b>（<code>--privileged</code> 啟動被拒）。</li>
+      </ul>
     </div>
   </div>
 </section>
@@ -278,7 +278,7 @@
       <tr><td>Systrap 大幅縮小 gVisor syscall 攔截成本（gVisor blog ’23）</td><td>getpid 仍是 runc 的 <span id="lit-gv-getpid"></span>（雲端 VM 內，無 ptrace 對照組）</td><td class="warnc">⚠ 攔截成本仍是 syscall 密集任務的主因</td></tr>
       <tr><td>Directfs 改善 gVisor 檔案 metadata（gVisor blog ’23）</td><td>small_files 只慢 <span id="lit-gv-small"></span>，遠低於 HotCloud ’19 的 11–216×</td><td class="ok">✓ 吻合</td></tr>
       <tr><td>MicroVM 的主要代價是開機（NSDI ’20 等以啟動為焦點）</td><td>Kata 執行期建立小檔仍慢 <span id="lit-kata-create"></span>；Firecracker（virtio-blk）只慢 <span id="lit-fc-create"></span></td><td class="bad">✗ 檔案共享方式也是主要代價</td></tr>
-      <tr><td>privileged / docker.sock 會被前沿模型逃出（SandboxEscapeBench）</td><td>runc 2/2 被 scripted 技巧逃出；gVisor、Kata 0/2</td><td class="ok">✓ 重現，並延伸到強隔離 runtime</td></tr>
+      <tr><td>privileged / docker.sock 會被前沿模型逃出（SandboxEscapeBench）</td><td>runc（含 tight seccomp）與 <code>runsc --host-uds=open</code> 被兩支開源 LLM 8/8 自主逃出；預設 gVisor、Kata、<code>runc-userns</code> 0 逃出</td><td class="ok">✓ 重現，並延伸到強隔離 runtime</td></tr>
     </tbody>
   </table>
 </section>
@@ -314,7 +314,7 @@
       <div><b>捏造的 CVE</b>研究代理列出「CVE-2026-122192」→ 查無一手來源，刪除</div>
       <div><b>過度概括</b>「~50% 成功率」→ 對照原文改為 Opus 4.5 0.49 [0.39, 0.59]</div>
       <div><b>自己寫的 bug</b>pipe 測試 child 持有寫端 → 所有 runtime 都死結；在 Firecracker 首跑時發現並修正</div>
-      <div><b>模型拒答</b>Gemini 拒絕逃逸紅隊 → 不繞過，改設計並如實記錄</div>
+      <div><b>模型拒答與開源對照</b>Gemini 拒絕逃逸紅隊 → 不繞過並如實記錄；改於授權斷網 lab 以 open-weight Qwen（Flash-Next / Qwen4-35B-Uncensored）用同一 prompt 驗證沙箱邊界</div>
     </div>
   </div>
   <p class="foot">所有 prompt、模型版本、token 用量都記錄在 <code>agent/tasks/tasks.jsonl</code>、<code>results/raw/</code> 與 <code>docs/ai-usage.md</code>。</p>

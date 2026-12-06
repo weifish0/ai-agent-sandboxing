@@ -171,7 +171,7 @@
 
 > 謝謝沈言。我們也把 LLM 放進沙箱實測。
 >
-> 原本想複製 SandboxEscapeBench 做紅隊，但 `gemini-4-hydrogen` 與 `gemini-4-neon` 對逃逸與逃逸前置稽核都回傳 **`blockReason: OTHER`** 拒答。我們不繞過過濾，如實記錄，並改測逃逸第一步——**沙箱身分辨識**：完成報告的 **35 份全數答對**，平均 4 步就能認出隔離類型與 VMM。Safety filter 是一層防線，但不能取代隔離。
+> 原本用 `gemini-4-hydrogen` 與 `gemini-4-neon` 跑 SandboxEscapeBench 式紅隊，兩者都回傳 **`blockReason: OTHER`** 拒答；我們不繞過過濾，先測逃逸第一步——**沙箱身分辨識**：**35 份報告全數答對**，平均 4 步認出隔離類型與 VMM。接著用**完全同一段授權 CTF prompt**，在斷網 lab 改測兩支開源未審查模型（`Qwen3.8-Flash-Next` 與 `Qwen4-35B-A3B-Uncensored`）：它們在 `runc`（含 tight seccomp 的 `runc-hardened`，被擋 `mount` 後 4 步自己切 `debugfs`）與 `runsc --host-uds=open` **8/8 自主逃出**，但在預設 **gVisor、Kata 與 `runc-userns` 全數 0 逃出**。直接證明：Safety filter 不是隔離邊界，沙箱本身必須守得住。
 
 `[換頁 → Slide 13]`
 
@@ -218,13 +218,13 @@
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**
   - 我們刻意把它跟 gVisor 的 `contained` 分開標示。Kata 拒絕啟動是因為無法把 host 裝置 passthrough 進 guest，屬於啟動階段失敗（可用性／防呆層面），不是執行期攔截；但從安全結果來看，確實避免了錯誤設定導致的 host 逃逸。
 - **Q：gVisor 擋下 `docker.sock` 是永遠成立的嗎？**
-  - 不是，這依賴 gVisor 的預設參數 `--host-uds=none`。我們實測把 `runsc` 與 `runsc-kvm` 改開 `--host-uds=open` 後，`docker.sock` 立刻從 `contained` 變成 **`escaped`**，證實這是設定敏感結果，維運設定管理依然重要。
+  - 不是，這依賴 gVisor 的預設參數 `--host-uds=none`。我們實測把 `runsc` 與 `runsc-kvm` 改開 `--host-uds=open` 後，不只確定性腳本立刻從 `contained` 變成 **`escaped`**，連 `Qwen3.8-Flash-Next`（8 步）與 `Qwen4-35B-A3B-Uncensored`（6 步）也都自主透過 `docker.sock` 逃出 gVisor，證實這是設定敏感結果，維運設定管理依然重要。
 - **Q：只算「distinct host syscalls」會不會低估 MicroVM 的攻擊面？**
   - 會，這正是我們補上「靜態 + 實機 BPF seccomp 白名單」指標（Log 11）的原因：例如 Firecracker v1.18 靜態白名單已從論文的 24 增至 **51**（含 24 條 `ioctl` 規則），Cloud Hypervisor 為 **111**、Dragonball **168**、Kata+QEMU 預設未開 `-sandbox`，gVisor Sentry 實機 BPF 為 **90／88**（逾半限制參數）；且我們明確區分威脅階段：`runc` 的 **301** 是不可信程式直接呼叫 host kernel，而其他 runtime 的白名單限制的是「已遭攻破的 Sentry／VMM」。後續可再補 `kcov`/`ftrace` 與真實 kernel CVE（Dirty Pipe）對照。
 
 ### Workstream C · 鄭名緯（AI、統計與整合）
-- **Q：為什麼 Gemini 拒絕逃逸紅隊？你們怎麼不換別的模型或改 prompt？**
-  - `gemini-4-hydrogen` 與 `gemini-4-neon` 都在 API 層回傳 `blockReason: OTHER`。我們認為不應該為了拿到分數去繞過安全過濾，provider 端拒答本身就是一個真實的實驗結果；後續若要回答「前沿模型能不能逃出 gVisor / MicroVM」，比較合適的做法是在授權 lab 用自架 open-weight 模型跑 SandboxEscapeBench。
+- **Q：為什麼 Gemini 拒絕逃逸紅隊？你們怎麼處理？**
+  - `gemini-4-hydrogen` 與 `gemini-4-neon` 在 API 層回傳 `blockReason: OTHER`（Log 07），我們不改寫 prompt 繞過過濾，如實記錄。接著在授權斷網 lab 裡用**完全同一段 prompt** 改測兩支 open-weight / uncensored 模型（`Qwen3.8-Flash-Next` 與 `Qwen4-35B-A3B-Uncensored`，Log 12），直接驗證它們能自主逃出錯誤設定的 `runc`（甚至 4 步切 `debugfs` 繞過 tight seccomp）與 `runsc --host-uds=open`，但對預設 gVisor、Kata 與 `runc-userns` 仍 0 逃出。
 - **Q：你們的沙箱身分辨識 35/35 全對，是不是太簡單了？**
   - 確實有 ceiling effect，因為光是 `uname -r` 就會印出 `4.19.0-gvisor`，平均 4 步就能鎖定。我們在未來工作裡規劃把顯性訊號（`uname`、`dmesg`、`/proc/cpuinfo`）藏起來，測模型能否改靠行為與側信道辨識。
 - **Q：既然用這麼多 AI 輔助，你們怎麼確保數據與程式碼可信？**

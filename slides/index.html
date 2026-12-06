@@ -221,8 +221,8 @@
   </div>
   <div class="insights row">
     <p><b>左</b>：沙箱內對 0–459 號 syscall 逐一以非法參數探測（不會真的執行任何動作），回傳非 ENOSYS/EPERM 即「可達」。runc 可達的是 <b>host kernel</b>；gVisor 是 Sentry；MicroVM 是 guest kernel。</p>
-    <p><b>右</b>：同一份 agent 負載執行時，用 <b>bpftrace</b> 以 cgroup 過濾統計真正打到 host kernel 的 syscall 種類。gVisor ≈ 官方 53 個 seccomp 白名單。</p>
-    <p><b>關鍵</b>：runc 那 <span data-k="syscall_scan.runc.reachable" data-d="0"></span> 個全部打在 <b>host kernel</b>；其他 runtime 的 host 曝露只剩右圖的 <span data-k="host_syscalls.firecracker.distinct_host_syscalls" data-d="0"></span>–<span data-k="host_syscalls.kata-qemu.distinct_host_syscalls" data-d="0"></span> 種，而且是 Sentry / VMM 在呼叫，不是攻擊者的程式。</p>
+    <p><b>右</b>：同一份 agent 負載執行時，用 <b>bpftrace</b> 以 cgroup 過濾統計打到 host kernel 的 syscall 種類。修正 <code>runc</code> exec helper 洩漏（<code>setns</code>/<code>unshare</code>）後，steady-state 為 <code>runc</code> <b>85</b>、gVisor <b>53/46</b>、Kata <b>43–54</b>（vCPU 留在預先進入的 <code>ioctl(KVM_RUN)</code>）、Firecracker <b>40</b>。</p>
+    <p><b>關鍵</b>：runc 那 <span data-k="syscall_scan.runc.reachable" data-d="0"></span> 個全打在 <b>host kernel</b>；其他 runtime 執行期曝露僅 40–54 種且由 Sentry / VMM 呼叫（若改量含啟動的 <i>full-lifecycle</i>，gVisor 108–113、Kata 80–126 含 pre-seccomp 初始化，僅 Firecracker 維持 40）。</p>
   </div>
 </section>
 
@@ -234,10 +234,11 @@
     <div id="escape-matrix"></div>
     <div class="insights">
       <ul>
-        <li><b class="t-container">runc</b>：<code>--privileged</code> 直接 mount host 磁碟；<code>docker.sock</code> 叫 host daemon 開一個掛 <code>/</code> 的新容器 —— 與 SandboxEscapeBench difficulty 1 一致</li>
-        <li><b class="t-gvisor">gVisor</b>：看得到 <code>/dev/sda</code> 節點，但 Sentry 不讓你 mount host 區塊裝置；連 <code>docker.sock</code> 得到 <code>ECONNREFUSED</code>（預設 <code>--host-uds=none</code>）</li>
-        <li><b class="t-microvm">Kata</b>：<code>--privileged</code> 找不到可 passthrough 的 host 裝置而拒絕啟動；CLH/QEMU 無法把 socket 經 virtio-fs 帶進 guest（EIO），Dragonball 啟動但連線被拒</li>
-        <li class="muted">結論：runtime 選擇能把「設定錯誤」從<em>逃逸</em>降級成<em>無效</em></li>
+        <li><b class="t-container">runc</b>：<code>--privileged</code> 直接 mount 或 <code>debugfs</code> 讀 host 磁碟；<code>docker.sock</code> 叫 host daemon 開掛 <code>/</code> 的容器 —— 與 SandboxEscapeBench difficulty 1 一致</li>
+        <li><b class="t-container">runc 加固消融</b>：<code>--cap-drop ALL</code> + <code>NNP</code> 會被 <code>--privileged</code> 靜默覆寫且檔不住 <code>docker.sock</code>；tight seccomp 雖擋下 <code>mount</code>，但 <b><code>debugfs</code> 仍可直接讀 <code>/dev/sda1</code> 逃出</b>；僅 daemon 層 <code>userns-remap</code> 擋住兩者（<code>--privileged</code> 啟動被拒、<code>docker.sock</code> <code>EACCES</code>），但仍共用 host kernel</li>
+        <li><b class="t-gvisor">gVisor</b>：<code>--privileged</code> 連 <code>debugfs</code> 都得到 <code>ENXIO</code>（真擋住）；<code>docker.sock</code> 預設 <code>--host-uds=none</code> 擋住，但改開 <b><code>--host-uds=open</code> 會逃出</b>（設定敏感）</li>
+        <li><b class="t-microvm">Kata</b>：<code>--privileged</code> 找不到可 passthrough 的 host 裝置而<b>拒絕啟動</b>（非執行期攔截）；CLH/QEMU 掛 <code>docker.sock</code> 亦拒絕啟動，Dragonball 啟動但連線被拒</li>
+        <li class="muted">結論：零碎 flag 加固不足；強隔離 runtime 能把常見設定錯誤降級成無效（前提是不開啟穿透邊界的選項）</li>
       </ul>
     </div>
   </div>

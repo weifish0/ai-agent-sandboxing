@@ -1,0 +1,17 @@
+{
+  "hostname": "sandbox-lab-2",
+  "kernel": "7.0.0-1018-gcp",
+  "os": "Ubuntu 24.04.5 LTS",
+  "docker": "29.10.1",
+  "runsc": "runsc version release-20261123.2",
+  "kata": "Kata Containers containerd shim (Rust): id: io.containerd.kata.v2, version: 4.4.0, commit: 3fa2b14eec026be731b345ca955eed4cdc74db26",
+  "firecracker": "Firecracker v1.18.0",
+  "bpftrace": "bpftrace v0.20.2",
+  "image": "sandbench:latest",
+  "limits": [
+    "--cpus",
+    "2",
+    "--memory",
+    "2g"
+  ]
+}

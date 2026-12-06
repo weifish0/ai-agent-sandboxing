@@ -33,11 +33,11 @@
  },
  {
   "id": "09_surface",
-  "text": "安全性：我們用 bpftrace 統計真正打到 host kernel 的系統呼叫種類。runc 87 種，而且是攻擊者程式直接呼叫；gVisor 52 種，吻合官方白名單；Kata 50 種、Firecracker 40 種，全部來自 VMM。"
+  "text": "安全性：我們用 bpftrace 統計穩態執行時打到 host kernel 的系統呼叫種類。排除 exec helper 後 runc 85 種直接來自不可信程式；gVisor 降到 53 種、Kata 43 到 54 種、Firecracker 40 種，而且全由受控的 Sentry 或 VMM 呼叫。"
  },
  {
   "id": "10_escape",
-  "text": "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged，mount host 磁碟就拿到 flag，掛 docker socket 也一樣。換成 gVisor，mount 失敗、socket 連不上；Kata 直接拒絕啟動。設定錯誤從逃逸變成無效。"
+  "text": "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。"
  },
  {
   "id": "11_llm",

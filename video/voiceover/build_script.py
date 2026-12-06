@@ -47,7 +47,7 @@ segments = [
     ("agent", "工作負載也是 AI 產生的：Gemini 4 Hydrogen 寫了二十支會自我驗證的程式，涵蓋 subprocess、sqlite、socket 這些 agent 常做的事，再丟進每一個沙箱執行。"),
     ("coldstart", f"啟動時間：gVisor 不用開機，{V['cs_runsc']} 毫秒，跟 runc 差不多；Kata 要開 VM，約 {V['cs_kata']} 秒。但 Firecracker 開機到 user space 只要 {V['fc_boot']} 毫秒，Kata 的慢來自編排層。"),
     ("syscall", f"系統呼叫：gVisor 每次都要經過 Sentry，getpid 從 {V['getpid_native']} 奈秒變成 {V['getpid_runsc']} 奈秒；microVM 的 syscall 留在 guest 裡幾乎免費，但 Kata 經 virtio-fs 開一個檔案要 {V['open_kata_us']} 微秒。"),
-    ("workload", f"真實負載下，二十支程式在所有沙箱{'全部通過' if V['pass_all'] else '大多通過'}。幾何平均 gVisor 慢 {V['slow_runsc']} 倍、Kata {V['slow_kata']} 倍，Firecracker 則是 {V['slow_fc']} 倍。同樣是 microVM，Kata 慢在 virtio-fs，不是 VM 本身。"),
+    ("workload", f"真實負載下，二十支程式在所有沙箱{'全部通過' if V['pass_all'] else '大多通過'}。幾何平均 gVisor 慢 {V['slow_runsc']} 倍、Kata {V['slow_kata']} 倍，Firecracker 則是 {V['slow_fc']} 倍。Kata 的小檔成本來自 virtio-fs，換成 virtio-blk 就回到 runc 水準。"),
     ("surface", f"安全性：我們用 bpftrace 統計穩態執行時打到 host kernel 的系統呼叫種類。排除 exec helper 後 runc 85 種直接來自不可信程式；gVisor 降到 53 種、Kata 43 到 54 種、Firecracker 40 種，而且全由受控的 Sentry 或 VMM 呼叫。"),
     ("escape", "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。"),
     ("llm", f"我們讓 LLM 實測沙箱：Gemini 拒絕紅隊指令，我們不繞過過濾，改測沙箱辨識，{V['au_reports']} 份報告全數答對。接著用同一段 prompt 在斷網實驗室測兩支開源未審查模型：它們在 runc 錯誤設定甚至 tight seccomp 下都自主逃出，但在預設 gVisor、Kata 與 userns 全數被擋住。安全過濾不是隔離邊界。"),

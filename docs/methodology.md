@@ -29,7 +29,8 @@ measures the VMM itself.
 - **Same userland everywhere**: the `sandbench` image (`benchmarks/image/Dockerfile`) is what every container runtime
   runs, and the Firecracker rootfs is exported from the same image (`environments/firecracker/build-rootfs.sh`).
 - **Same resource envelope**: `--cpus 2 --memory 2g`; Firecracker gets 2 vCPU / 2048 MiB. Kata's static sizing adds
-  its default 1 vCPU for the guest OS (guest sees 3 vCPUs) — this is Kata's documented model.
+  `overhead_vcpus = 0.2` to the 2 requested vCPUs and rounds up, so the guest sees 3 vCPUs (Log 13: with
+  `overhead_vcpus = 0` it sees 2).
 - **Interleaving**: cold-start repetitions shuffle runtime order every round.
 - **Repetitions**: cold start 20×, exec 30×, micro/I/O/network 5×, agent workload 2× (20 tasks each), density 2× (10 sandboxes).
 
@@ -64,7 +65,10 @@ measures the VMM itself.
 1. **Nested virtualization.** All VM-based runtimes (and gVisor-KVM) run inside a GCE VM; every VM exit is handled by
    two hypervisors. This inflates microVM boot, page-fault and I/O costs relative to bare metal.
 2. **Page cache.** `drop_caches` inside a microVM guest cannot drop the host cache behind virtio-fs/virtio-blk, and
-   gVisor's root overlay is backed by a memory file, so sequential-read and write numbers are not disk numbers.
+   gVisor's default root overlay (`--overlay2=root:self`) keeps writes in an upper layer backed by a file next to the
+   rootfs, so its sequential-write numbers are not disk numbers. With `--overlay2=none` gVisor's seq write equals
+   runc's (`results/ABLATION.md`, experiment log 13). Inside runsc `/tmp` is a tmpfs, while runc's `/tmp` is on
+   overlay2; `runc-tmpfs` is the matched baseline for workloads that write `/tmp`.
 3. **Firecracker without jailer.** The benchmark launches Firecracker directly (its built-in seccomp filters are on by
    default); production deployments add the jailer (chroot, namespaces, cgroups).
 4. **LLM experiments** are limited by provider safety filtering (see `docs/ai-usage.md`).

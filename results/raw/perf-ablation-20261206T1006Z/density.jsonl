@@ -1,0 +1,6 @@
+{"ts": 1796556474.6747832, "runtime": "runc", "rep": 0, "n": 10, "launch_all_s": 0.7182581670003856, "mem_per_sandbox_MiB": 8.816015625}
+{"ts": 1796556498.23276, "runtime": "kata-clh", "rep": 0, "n": 10, "launch_all_s": 6.445584668000265, "mem_per_sandbox_MiB": 184.860546875}
+{"ts": 1796556523.8279562, "runtime": "kata-clh-2vcpu", "rep": 0, "n": 10, "launch_all_s": 5.771103258000039, "mem_per_sandbox_MiB": 185.8828125}
+{"ts": 1796556544.127559, "runtime": "runc", "rep": 1, "n": 10, "launch_all_s": 0.7237729230000696, "mem_per_sandbox_MiB": 6.9578125}
+{"ts": 1796556567.6890929, "runtime": "kata-clh", "rep": 1, "n": 10, "launch_all_s": 6.421128453000165, "mem_per_sandbox_MiB": 183.998046875}
+{"ts": 1796556593.3805566, "runtime": "kata-clh-2vcpu", "rep": 1, "n": 10, "launch_all_s": 5.753737491999345, "mem_per_sandbox_MiB": 182.8453125}

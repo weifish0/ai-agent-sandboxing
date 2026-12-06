@@ -108,9 +108,11 @@
 
 > 檔案 I/O 更明確：**MicroVM 慢的不是 VM，是 `virtio-fs`**。
 >
-> 建立小檔：`runc` **35 µs**，Kata·CLH **357 µs**（慢 10 倍）；同為 MicroVM 的 Firecracker 用 `virtio-blk` 配 guest ext4 只要 **68 µs**。離線 `pip install` 也是 `runc` **4.1 秒**、Firecracker **5.0 秒**，遠快於 Kata 的 **7.1 到 13.8 秒**。
+> 建立小檔：`runc` **35 µs**，Kata·CLH **357 µs**（慢 10 倍）；同為 MicroVM 的 Firecracker 用 `virtio-blk` 配 guest ext4 只要 **68 µs**。
 >
-> 補充：gVisor 預設記憶體 overlay、`fsync` 不落盤，所以連續寫入看似比硬碟快，屬語意差異。
+> 為了排除 VMM 差異，我們做了單變因實驗：同一個 Kata·CLH，只把工作目錄從 `virtio-fs` 換成 `virtio-blk` 磁碟，建小檔就從 **360 µs** 掉到 **21 µs**；只調 `virtio-fs` 的 cache 則完全沒用。離線 `pip install` 也從 **7.2 秒**降到 **4.8 秒**，接近 `runc` 的 **4.1 秒**。
+>
+> 補充：gVisor 的連續寫入看似比硬碟快，是因為預設 overlay 上層不走磁碟；改成 `--overlay2=none` 就和 `runc` 一樣是 **273 MiB/s**。
 
 `[換頁 → Slide 8]`
 
@@ -127,6 +129,8 @@
 > 真實負載由 `gemini-4-hydrogen` 寫 **20 支**涵蓋 subprocess、sqlite、socket 等程式，各跑兩次，**40/40 全部通過**。
 >
 > 幾何平均 slowdown：**Firecracker 1.00×** 打平 `runc`，**gVisor 1.30×**，**Kata 2.0–2.7×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **5.5×**），Kata 怕小檔（`small_files` **10.0×**），純運算則全數接近 1.0×。
+>
+> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距這次還沒拆開，最突出的是開行程的 `subprocess_pipeline`（約 **7×**）。
 >
 > 接著請沈言報告安全性與逃逸結果。
 
@@ -206,13 +210,18 @@
 
 ### Workstream A · 柯俊安（效能與 MicroVM）
 - **Q：為什麼 Kata 慢這麼多？你們怎麼確定是 `virtio-fs` 而不是 VM 本身？**
-  - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載 `1.00×`；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。下一步我們也規劃在 Kata 上改測 block rootfs（devmapper）與 virtio-fs DAX 來單變因驗證。
+  - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載 `1.00×`（Log 13 重跑一輪為 `1.12×`，仍在 ±20% 內）；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。我們也做了單變因驗證（Log 13）：VMM、guest kernel、kata-agent 都不變，只把 `/work`、`/tmp` 換成 `virtio-blk` ext4（Kata direct volume），建小檔就從 `360 µs` 降到 `21 µs`、`small_files` 從 `9.9×` 降到 `0.88×`；換成 guest tmpfs 則是 `15 µs`、`0.75×`。只把 `virtio-fs` cache 改成 `always` 沒有幫助；DAX 在 Kata 4.4 runtime-rs 不會真的開啟（guest 回報 `No cache capability`）。
+- **Q：換掉儲存之後 Kata 還慢多少？是 VM 本身嗎？**
+  - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距來自 rootfs 的 virtio-fs 還是 nested virt，這次沒有分開，列為後續工作。
+- **Q：Kata guest 看到 3 顆 vCPU，其他只有 2 顆，比較公平嗎？**
+  - 第 3 顆來自 `overhead_vcpus = 0.2` 進位。我們設成 `0` 讓 guest 只看到 2 顆重測：單一沙箱的建小檔、agent、冷啟動、記憶體都沒有差異；但同時啟動 10 個沙箱快了約 10%（`6.43` → `5.76 s`，n=2），符合 10 台 VM 要的 vCPU 從 30 顆降到 20 顆、而 host 只有 8 vCPU 的超賣程度。
 - **Q：Nested virtualization 對 MicroVM 數據影響有多大？**
   - Nested virt 會放大 VM-exit 與開機成本（例如 Firecracker 論文在裸機精簡 kernel 是 `<125 ms`，我們在 GCE 巢狀虛擬化與 CI 6.1 kernel 是 `366 ms`；gVisor KVM 的 page fault 也因此飆升到 `4,727 µs/MiB`）。但這對 MicroVM 是保守估計——在裸機上 MicroVM 只會更快。
 - **Q：為什麼 Firecracker 記憶體是 `78 MiB`，而不是 NSDI ’20 說的 `<5 MiB`？**
   - 論文 `<5 MiB` 是極精簡 guest 的 VMM 靜態 overhead；我們量的是啟動完整 Ubuntu + Python 沙箱後 host `MemAvailable` 的實降量，包含了 guest kernel 與開機觸碰到的記憶體頁。
 - **Q：為什麼 gVisor 的 sequential write（`3,346 MiB/s`）比 `runc`（`278 MiB/s`）快這麼多？**
-  - gVisor 預設的 rootfs overlay 由記憶體檔支撐，`fsync` 不落到實體磁碟，因此 fio 測到的是記憶體頻寬而非磁碟寫入。
+  - gVisor 預設 `--overlay2=root:self`：寫入落在 overlay 上層，由 host 上的一個檔案支撐，不走 `runc` 測到的磁碟路徑。我們實測（Log 13）：`root:self` 是 `3,618 MiB/s`，`root:memory` 是 `6,024`，`none`（直接經 gofer 寫 rootfs）是 `273`，和 `runc` 的 `277` 相同。
+  - 另外 runsc 的 `/tmp` 是 tmpfs，而 agent 程式寫 `/tmp`。給 runc 同樣的 tmpfs `/tmp`（`0.88×`）來比，gVisor 是 `1.51×`，不是 `1.33×`。
 
 ### Workstream B · 沈言（安全性與逃逸）
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**

@@ -24,6 +24,27 @@ IMAGE = "sandbench:latest"
 LIMITS = ["--cpus", "2", "--memory", "2g"]  # same resource envelope for every runtime
 HOST_IP = "172.17.0.1"                       # docker0 gateway
 
+# Ablation variants that differ from a registered runtime only in `docker run` flags.
+# label -> (Docker runtime, extra args). Any other label is used as the runtime name itself.
+# The scratch dirs the workloads write to (/work: micro suites, /tmp: agent tasks) move to tmpfs, which takes
+# the shared root filesystem (overlay2 / virtio-fs / gofer) out of the I/O path. Applied identically to runc and Kata.
+TMPFS = ["--tmpfs", "/work:rw,exec,size=1g", "--tmpfs", "/tmp:rw,exec,size=1g"]
+# Same two dirs bind-mounted from /var/lib/sandbench/dv/{work,tmp}. For Kata, environments/kata/direct-volume.sh
+# turns these into virtio-blk ext4 disks mounted in the guest (no virtio-fs); runc sees the plain host directory.
+DV = "/var/lib/sandbench/dv"   # must match ROOT in environments/kata/direct-volume.sh
+BLKVOL = ["-v", f"{DV}/work:/work", "-v", f"{DV}/tmp:/tmp"]
+VARIANTS = {
+    "runc-tmpfs": ("runc", TMPFS),
+    "kata-clh-tmpfs": ("kata-clh", TMPFS),
+    "runc-hostvol": ("runc", BLKVOL),
+    "kata-clh-blkvol": ("kata-clh", BLKVOL),
+}
+
+
+def rt_args(label: str) -> list[str]:
+    rt, extra = VARIANTS.get(label, (label, []))
+    return ["--runtime", rt, *extra]
+
 
 def sh(cmd: list[str], check=True, timeout=600) -> subprocess.CompletedProcess:
     return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout)
@@ -42,7 +63,7 @@ class Out:
 
 
 def start(rt: str, *extra: str, image=IMAGE, cmd=("sleep", "infinity")) -> str:
-    return sh(["docker", "run", "-d", "--runtime", rt, *LIMITS, *extra, image, *cmd]).stdout.strip()
+    return sh(["docker", "run", "-d", *rt_args(rt), *LIMITS, *extra, image, *cmd]).stdout.strip()
 
 
 def rm(cid: str) -> None:
@@ -71,7 +92,7 @@ def suite_coldstart(out: Out, reps: int) -> None:
         for rt in order:
             for name, (img, cmd) in probes.items():
                 t = time.perf_counter()
-                p = sh(["docker", "run", "--rm", "--runtime", rt, *LIMITS, img, *cmd], check=False)
+                p = sh(["docker", "run", "--rm", *rt_args(rt), *LIMITS, img, *cmd], check=False)
                 out.write("coldstart", {"runtime": rt, "probe": name, "rep": rep,
                                         "ms": (time.perf_counter() - t) * 1e3, "rc": p.returncode})
 
@@ -183,6 +204,10 @@ def mem_available_kib() -> int:
 
 def suite_density(out: Out, reps: int, n: int = 10) -> None:
     """Host memory consumed per idle sandbox, and time to launch n concurrently."""
+    shared = [rt for rt in RUNTIMES if VARIANTS.get(rt, (rt, []))[1] == BLKVOL]
+    if shared:
+        raise SystemExit(f"density cannot run {', '.join(shared)}: BLKVOL variants share one host volume "
+                         f"(for Kata, one loop-backed ext4 image that {n} guests cannot mount at once)")
     for rep in range(reps):
         for rt in RUNTIMES:
             sh(["sync"])
@@ -239,7 +264,10 @@ def host_specs() -> dict:
             "qemu": q("/opt/kata/bin/qemu-system-x86_64 --version | head -1"),
             "firecracker": q("firecracker --version | head -1"),
             "gce_machine_type": q("curl -s -H 'Metadata-Flavor: Google' http://metadata.google.internal/computeMetadata/v1/instance/machine-type | awk -F/ '{print $NF}'"),
-            "nested_virtualization": True, "limits": LIMITS}
+            "nested_virtualization": True, "limits": LIMITS,
+            "runtimes": RUNTIMES, "variants": {k: v for k, v in VARIANTS.items() if k in RUNTIMES},
+            "docker_runtimes": q("docker info --format '{{json .Runtimes}}' | jq -c 'map_values(del(.status))'"),
+            "git_commit": q("git rev-parse HEAD")}
 
 
 def main() -> None:
@@ -251,7 +279,11 @@ def main() -> None:
     a = ap.parse_args()
     RUNTIMES[:] = a.runtimes.split(",")
     out = Out(pathlib.Path(a.out))
-    (out.root / "host.json").write_text(json.dumps(host_specs(), indent=2))
+    # A second invocation into the same --out dir keeps the first host.json and records its own next to it.
+    host = out.root / "host.json"
+    if host.exists():
+        host = out.root / f"host-{a.suites.replace(',', '+')}-{int(time.time())}.json"
+    host.write_text(json.dumps(host_specs(), indent=2))
     reps = {"coldstart": a.reps * 4, "exec": a.reps * 6, "micro": a.reps, "network": a.reps,
             "agent": max(1, a.reps // 2), "density": max(1, a.reps // 2), "security": 1}
     for name in a.suites.split(","):

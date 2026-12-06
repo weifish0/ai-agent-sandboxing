@@ -175,7 +175,7 @@ def write_md(S: dict, path: pathlib.Path) -> None:
           f"- Docker {h.get('docker')}, {h.get('runsc')}, {h.get('kata')}, {h.get('cloud_hypervisor')}, "
           f"{h.get('qemu')}, {h.get('firecracker')}",
           "- Every sandbox: 2 CPUs / 2 GiB (`--cpus 2 --memory 2g`; Firecracker 2 vCPU / 2048 MiB; "
-          "Kata adds its default 1 vCPU for the guest, so the guest sees 3)", ""]
+          "Kata rounds 2 + `overhead_vcpus = 0.2` up, so the guest sees 3)", ""]
 
     def table(title, rows, cols):
         nonlocal L

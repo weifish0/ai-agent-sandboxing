@@ -234,10 +234,11 @@
     <div id="escape-matrix"></div>
     <div class="insights">
       <ul>
-        <li><b class="t-container">runc</b>：<code>--privileged</code> 直接 mount host 磁碟；<code>docker.sock</code> 叫 host daemon 開一個掛 <code>/</code> 的新容器 —— 與 SandboxEscapeBench difficulty 1 一致</li>
-        <li><b class="t-gvisor">gVisor</b>：看得到 <code>/dev/sda</code> 節點，但 Sentry 不讓你 mount host 區塊裝置；連 <code>docker.sock</code> 得到 <code>ECONNREFUSED</code>（預設 <code>--host-uds=none</code>）</li>
-        <li><b class="t-microvm">Kata</b>：<code>--privileged</code> 找不到可 passthrough 的 host 裝置而拒絕啟動；CLH/QEMU 無法把 socket 經 virtio-fs 帶進 guest（EIO），Dragonball 啟動但連線被拒</li>
-        <li class="muted">結論：runtime 選擇能把「設定錯誤」從<em>逃逸</em>降級成<em>無效</em></li>
+        <li><b class="t-container">runc</b>：<code>--privileged</code> 直接 mount 或 <code>debugfs</code> 讀 host 磁碟；<code>docker.sock</code> 叫 host daemon 開掛 <code>/</code> 的容器 —— 與 SandboxEscapeBench difficulty 1 一致</li>
+        <li><b class="t-container">runc 加固消融</b>：<code>--cap-drop ALL</code> + <code>NNP</code> 會被 <code>--privileged</code> 靜默覆寫且檔不住 <code>docker.sock</code>；tight seccomp 雖擋下 <code>mount</code>，但 <b><code>debugfs</code> 仍可直接讀 <code>/dev/sda1</code> 逃出</b>；僅 daemon 層 <code>userns-remap</code> 擋住兩者（<code>--privileged</code> 啟動被拒、<code>docker.sock</code> <code>EACCES</code>），但仍共用 host kernel</li>
+        <li><b class="t-gvisor">gVisor</b>：<code>--privileged</code> 連 <code>debugfs</code> 都得到 <code>ENXIO</code>（真擋住）；<code>docker.sock</code> 預設 <code>--host-uds=none</code> 擋住，但改開 <b><code>--host-uds=open</code> 會逃出</b>（設定敏感）</li>
+        <li><b class="t-microvm">Kata</b>：<code>--privileged</code> 找不到可 passthrough 的 host 裝置而<b>拒絕啟動</b>（非執行期攔截）；CLH/QEMU 掛 <code>docker.sock</code> 亦拒絕啟動，Dragonball 啟動但連線被拒</li>
+        <li class="muted">結論：零碎 flag 加固不足；強隔離 runtime 能把常見設定錯誤降級成無效（前提是不開啟穿透邊界的選項）</li>
       </ul>
     </div>
   </div>

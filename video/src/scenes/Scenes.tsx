@@ -245,11 +245,11 @@ export const Surface: React.FC = () => {
         <Reveal delay={9} style={{ flex: 1 }}>
           <Card>
             <div style={{ fontSize: 30, lineHeight: 1.6 }}>
-              <b style={{ color: C.container }}>runc</b>：workload 自己直接呼叫 host kernel
+              <b style={{ color: C.container }}>runc</b>：workload 直接面對 host kernel（靜態 BPF 301 種）
               <br />
-              <b style={{ color: C.gvisor }}>gVisor</b>：只有 Sentry/Gofer 在呼叫，≈ 官方 seccomp 白名單
+              <b style={{ color: C.gvisor }}>gVisor</b>：僅 Sentry/Gofer 呼叫（靜態 BPF 90/88，逾半限參數）
               <br />
-              <b style={{ color: C.microvm }}>microVM</b>：只有 VMM 在呼叫，攻擊者的 syscall 留在 guest
+              <b style={{ color: C.microvm }}>microVM</b>：僅 VMM 呼叫（FC 51 · CLH 111 · Dragonball 168 · QEMU off）
             </div>
           </Card>
         </Reveal>

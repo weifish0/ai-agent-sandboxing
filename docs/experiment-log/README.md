@@ -19,3 +19,4 @@ prefix follows the order in which the experiments started.
 | 08 | [LLM sandbox identification](2026-11-30-08-llm-sandbox-identification.md) | done | 35/35 reports correct; 6 unexplained mid-episode errors |
 | 09 | [Hardened-runc escape-lab ablation & gVisor `--host-uds=open`](2026-12-05-09-escape-lab-hardening.md) | done | cap-drop/seccomp still escaped (`debugfs` + `docker.sock`); `userns-remap` blocked both; gVisor `--host-uds=open` escaped |
 | 10 | [Host-syscall tracing audit & fix (steady-state vs. full lifecycle)](2026-12-05-10-host-syscalls-fix.md) | done | `runc` leak fixed (87→85); full-lifecycle vs. steady-state split captures vCPUs & Gofer |
+| 11 | [Static & runtime seccomp allowlist attack-surface metric](2026-12-05-11-seccomp-allowlist.md) | done | runc 370 JSON / 301 x86_64 (workload); FC 51, gVisor Sentry 90/88, CLH 111, Dragonball 168 (VMM/Sentry); QEMU seccomp off |

@@ -64,7 +64,7 @@
       <div class="arch-title t-container">Container (runc)</div>
       <div class="layer app">Agent code</div>
       <div class="layer thin">namespaces · cgroups · seccomp</div>
-      <div class="layer kernel hot">Host Linux kernel<small>直接面對 ~350 個 syscall</small></div>
+      <div class="layer kernel hot">Host Linux kernel<small>預設 seccomp 允許 301 個 x86_64 host syscall（JSON 370）</small></div>
       <div class="layer hw">Hardware</div>
       <p class="arch-note">快、相容性 100%，但 kernel 漏洞＝逃逸</p>
     </div>
@@ -72,7 +72,7 @@
       <div class="arch-title t-gvisor">gVisor (runsc)</div>
       <div class="layer app">Agent code</div>
       <div class="layer sentry">Sentry：Go 寫的 user-space kernel<small>systrap / KVM 攔截 syscall</small></div>
-      <div class="layer thin">seccomp：Sentry 只能用 ~53 個 host syscall</div>
+      <div class="layer thin">seccomp BPF：Sentry 90（systrap）/ 88（KVM）host syscall（逾半限參數，含 directfs）</div>
       <div class="layer kernel">Host Linux kernel</div>
       <p class="arch-note">不開機，但每個 syscall 都要被攔截</p>
     </div>
@@ -80,7 +80,7 @@
       <div class="arch-title t-microvm">MicroVM (Kata · Firecracker)</div>
       <div class="layer app">Agent code</div>
       <div class="layer guest">Guest Linux kernel（攻擊者只拿到這個）</div>
-      <div class="layer sentry">VMM：Firecracker / Cloud Hypervisor / QEMU</div>
+      <div class="layer sentry">VMM：Firecracker (51) · CLH (111) · Dragonball (168) · QEMU (seccomp off)</div>
       <div class="layer kernel">Host kernel + KVM</div>
       <p class="arch-note">硬體虛擬化邊界，代價是開機與 I/O 虛擬化</p>
     </div>
@@ -273,7 +273,7 @@
   <table class="decision litcheck">
     <thead><tr><th>Claim (source)</th><th>Ours</th><th></th></tr></thead>
     <tbody>
-      <tr><td>gVisor Sentry 只能用 ~53 個 host syscall（gVisor docs）</td><td><span data-k="host_syscalls.runsc.distinct_host_syscalls" data-d="0"></span> distinct host syscalls observed</td><td class="ok">✓ 吻合</td></tr>
+      <tr><td>gVisor Sentry 只能用 ~53 個 host syscall（舊版 gVisor docs）</td><td>實機 kernel BPF 允許 <b>90（systrap）／ 88（KVM）</b>（48/46 限參數，因預設啟用 <code>directfs</code>）；穩態實測使用 <span data-k="host_syscalls.runsc.distinct_host_syscalls" data-d="0"></span> 種</td><td class="warnc">⚠ 動態吻合，但靜態白名單因 directfs 擴大</td></tr>
       <tr><td>Firecracker 開機 &lt; 125 ms（NSDI ’20，bare metal、精簡 kernel）</td><td><span data-k="firecracker_boot_to_userspace_ms.median" data-d="0"></span> ms 到 user space（nested virt、CI 6.1 kernel）</td><td class="warnc">≈ 同數量級；差距來源（nested virt、kernel 設定）未在 bare metal 驗證</td></tr>
       <tr><td>Systrap 大幅縮小 gVisor syscall 攔截成本（gVisor blog ’23）</td><td>getpid 仍是 runc 的 <span id="lit-gv-getpid"></span>（雲端 VM 內，無 ptrace 對照組）</td><td class="warnc">⚠ 攔截成本仍是 syscall 密集任務的主因</td></tr>
       <tr><td>Directfs 改善 gVisor 檔案 metadata（gVisor blog ’23）</td><td>small_files 只慢 <span id="lit-gv-small"></span>，遠低於 HotCloud ’19 的 11–216×</td><td class="ok">✓ 吻合</td></tr>

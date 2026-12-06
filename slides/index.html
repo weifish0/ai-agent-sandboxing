@@ -337,7 +337,7 @@
       <h3>限制 & 未來工作</h3>
       <ul class="tight">
         <li>Nested virtualization 放大了 VM-exit 成本；應在 bare-metal 上重測</li>
-        <li>未測 Firecracker snapshot restore（E2B 式 ~150 ms 啟動）與 Kata + Firecracker（需 devmapper）</li>
+        <li>Firecracker snapshot restore 已補測：149 ms（Log 15；預熱 snapshot、無 jailer）；未測 Kata + Firecracker（需 devmapper）</li>
         <li>LLM 逃逸紅隊受 provider safety filter 限制，改用 scripted baseline</li>
         <li>一切皆可重現：<code>environments/setup-host.sh</code> → <code>run-experiments.sh</code></li>
       </ul>

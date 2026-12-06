@@ -27,6 +27,13 @@ if [ -n "$(arg fc_ip)" ]; then
 fi
 export PATH=/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin HOME=/root
 cd /work
+# snapwait: the host snapshots the VM while it blocks here; after each restore it writes one line to
+# Firecracker's stdin (forwarded to the guest serial port), then the run continues as python_print.
+if [ "$cmd" = snapwait ]; then
+  echo FC_SNAP_READY
+  if [ -c /dev/ttyS0 ]; then read -r _go < /dev/ttyS0; else read -r _go; fi
+  cmd=python_print
+fi
 echo FC_CMD_BEGIN
 case "$cmd" in
   true) true ;;

@@ -130,7 +130,7 @@
 >
 > 幾何平均 slowdown：**Firecracker 1.00×** 打平 `runc`，**gVisor 1.30×**，**Kata 2.0–2.7×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **5.5×**），Kata 怕小檔（`small_files` **10.0×**），純運算則全數接近 1.0×。
 >
-> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距這次還沒拆開，最突出的是開行程的 `subprocess_pipeline`（約 **7×**）。
+> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距約四分之三來自 rootfs 仍走 `virtio-fs`，包括約 **7×** 的 `subprocess_pipeline`；其餘約五分之一是跨 vCPU 喚醒（Log 14、16，tmpfs 版）。
 >
 > 接著請沈言報告安全性與逃逸結果。
 
@@ -202,7 +202,7 @@
 
 ### Slide 16 · 15 Limitations & Conclusion（`9:35–10:00`）
 
-> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **40/40 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt、未測 snapshot restore 與安全過濾，皆列於未來工作。完整程式碼與數據都在 GitHub，謝謝大家！
+> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **40/40 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與安全過濾，皆列於未來工作；snapshot restore 補測為 149 ms，細節見 Q&A。完整程式碼與數據都在 GitHub，謝謝大家！
 
 ---
 
@@ -212,7 +212,7 @@
 - **Q：為什麼 Kata 慢這麼多？你們怎麼確定是 `virtio-fs` 而不是 VM 本身？**
   - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載 `1.00×`（Log 13 重跑一輪為 `1.12×`，仍在 ±20% 內）；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。我們也做了單變因驗證（Log 13）：VMM、guest kernel、kata-agent 都不變，只把 `/work`、`/tmp` 換成 `virtio-blk` ext4（Kata direct volume），建小檔就從 `360 µs` 降到 `21 µs`、`small_files` 從 `9.9×` 降到 `0.88×`；換成 guest tmpfs 則是 `15 µs`、`0.75×`。只把 `virtio-fs` cache 改成 `always` 沒有幫助；DAX 在 Kata 4.4 runtime-rs 不會真的開啟（guest 回報 `No cache capability`）。
 - **Q：換掉儲存之後 Kata 還慢多少？是 VM 本身嗎？**
-  - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距來自 rootfs 的 virtio-fs 還是 nested virt，這次沒有分開，列為後續工作。
+  - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距我們在 Log 14、16 拆開了（tmpfs 版）：同一個沙箱裡，把 `python3`、函式庫和 shell 工具複製到 guest tmpfs 再跑，Kata 的行程啟動就和 runc 一樣快（在 rootfs 上 `python3` 啟動多 `17.7 ms`、import 12 個模組多 `104 ms`，換到 tmpfs 後只差約 `1 ms`）。Log 14 不用 chroot 搬，漏了 rootfs 上的 `/bin/sh`（`shell=True` 固定執行它）、工具的 ELF interpreter 和 `/etc`，所以只得到下限。Log 16 改用 chroot 進一份完整的 tmpfs 副本，連這些都搬走：19 個任務（排除要讀 `/proc` 的 `env_and_proc`）從 `1.52×` 降到 `1.10×`，以對數計約四分之三來自 rootfs。`subprocess_pipeline` 從 `6.94×` 降到 `1.48×`；`gzip_tar` 從 `2.17×` 降到 `0.98×`，原本無法解釋的部分其實是查 `/etc/passwd`、`/etc/group`。剩下的是跨 vCPU 喚醒：pipe 來回跨 vCPU 每次多 `25.7 µs`（同一顆 vCPU 上沒有額外成本），而把整個任務綁在一顆 CPU 上之後，Kata 降到 `1.02×`，約占差距的五分之一，幾乎都在 thread／IPC 類任務（`threads_queue` 從 `2.21×` 降到 `1.00×`）。綁 CPU 只是診斷手段，不是解法：`socket_echo` 和 `subprocess_pipeline` 綁了之後兩邊都變慢，比值下降有一部分只是分母變大；排除 `subprocess_pipeline` 重算，比例仍是約四分之三和五分之一。page fault 不是原因（`mmap_touch` 在 Kata 反而比較快）。實務上把工作目錄移出 virtio-fs，再把 `virtio_fs_cache` 設成 `always`，就能降到 `1.35×`。
 - **Q：Kata guest 看到 3 顆 vCPU，其他只有 2 顆，比較公平嗎？**
   - 第 3 顆來自 `overhead_vcpus = 0.2` 進位。我們設成 `0` 讓 guest 只看到 2 顆重測：單一沙箱的建小檔、agent、冷啟動、記憶體都沒有差異；但同時啟動 10 個沙箱快了約 10%（`6.43` → `5.76 s`，n=2），符合 10 台 VM 要的 vCPU 從 30 顆降到 20 顆、而 host 只有 8 vCPU 的超賣程度。
 - **Q：Nested virtualization 對 MicroVM 數據影響有多大？**
@@ -222,6 +222,8 @@
 - **Q：為什麼 gVisor 的 sequential write（`3,346 MiB/s`）比 `runc`（`278 MiB/s`）快這麼多？**
   - gVisor 預設 `--overlay2=root:self`：寫入落在 overlay 上層，由 host 上的一個檔案支撐，不走 `runc` 測到的磁碟路徑。我們實測（Log 13）：`root:self` 是 `3,618 MiB/s`，`root:memory` 是 `6,024`，`none`（直接經 gofer 寫 rootfs）是 `273`，和 `runc` 的 `277` 相同。
   - 另外 runsc 的 `/tmp` 是 tmpfs，而 agent 程式寫 `/tmp`。給 runc 同樣的 tmpfs `/tmp`（`0.88×`）來比，gVisor 是 `1.51×`，不是 `1.33×`。
+- **Q：Firecracker snapshot 有多快？**
+  - 我們在同一個 session 量了（Log 15）：Full snapshot 加 File 記憶體 backend，從啟動 VMM、載入 snapshot、執行 `print('hi')` 到結束只要 `149 ms`（p95 `157 ms`）；同一個 session 的冷啟動是 runc `243 ms`、gVisor `232 ms`、Firecracker 冷開機 `464 ms`。所以 H1 的後半「snapshot restore 約 150 ms，不輸容器冷啟動」成立。但這是 warm pool 的情境：snapshot 裡是已經開好機的 guest，沒有 jailer、沒有網路，記憶體檔很可能還在 host page cache 裡；容器的冷啟動則包含 containerd 和 image 的準備。
 
 ### Workstream B · 沈言（安全性與逃逸）
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**

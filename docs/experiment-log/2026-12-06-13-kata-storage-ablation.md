@@ -198,8 +198,9 @@ falls from 2.12× to 1.61× (blkvol) and 1.38× (tmpfs). Against the runc varian
   0.74 s on `kata-clh-blkvol`. That is 2.20× `runc-hostvol`, against 1.27× for tmpfs vs `runc-tmpfs`. Each `fsync`
   goes through virtio-blk to the loop-backed ext4 image on the host.
 
-This run does not separate the likely causes of the remainder: reading the interpreter, binaries and libraries from
-the virtio-fs rootfs, and page-fault and VM-exit cost under nested virtualization.
+This run does not separate the causes of the remainder. [Log 14](2026-12-06-14-kata-residual-attribution.md) does:
+loading files from the virtio-fs rootfs explains about two-thirds of it (measured on the tmpfs variant), and
+cross-vCPU wakeups are the candidate for the thread/IPC tasks; page faults are ruled out.
 
 **3. The third Kata vCPU does not change single-sandbox performance, but concurrent launches are faster without
 it.** `kata-clh-2vcpu` (guest `nproc` 2) vs `kata-clh`:
@@ -254,7 +255,7 @@ not 1.33×. Its largest per-task gaps are `subprocess_pipeline` (6.3×), `socket
   file-metadata cost from ~10× runc down to runc's level. Tuning virtio-fs (`cache = always`) does not, and DAX is
   not available in Kata 4.4 runtime-rs.
 - **Add a nuance.** Fixing storage removes about half of Kata's agent slowdown (2.12× → 1.38–1.61×). The rest is not
-  attributed: `subprocess_pipeline` stands out at about 7×, and many short tasks sit around 2× (Result 2).
+  attributed here (see Log 14): `subprocess_pipeline` stands out at about 7×, and many short tasks sit around 2× (Result 2).
 - **Caveat on virtio-blk.** It fixes metadata-heavy work, not every kind of I/O: `file_append_fsync` is slower on
   blkvol (0.74 s, 2.20× `runc-hostvol`) than on the virtio-fs baseline (0.44 s).
 - **The vCPU fairness concern is closed for single-sandbox numbers.** The third vCPU changes none of them. Launching 10
@@ -272,6 +273,6 @@ not 1.33×. Its largest per-task gaps are `subprocess_pipeline` (6.3×), `socket
   - `virtio_fs_cache = "never"`: only `always` was measured against the `auto` baseline
   - vCPU parity was checked on `kata-clh` only; `kata-qemu` and `kata-dragonball` were not re-run, nor were the
     `exec` and `network` suites
-  - attributing the residual agent gap (rootfs virtio-fs vs nested EPT); a candidate follow-up
+  - attributing the residual agent gap: done in [Log 14](2026-12-06-14-kata-residual-attribution.md)
   - the discovery step has no `host.json`; its versions are written at the top of `discovery.md` and in §1 above
   - bare metal (Future Work)

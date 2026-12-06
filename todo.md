@@ -18,6 +18,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - H5 predicted Firecracker would add < 5 MiB per VM; we measured 78 MiB per idle sandbox (guest memory touched at boot).
 
   Add a full H1–H7 verdict table to `results/RESULTS.md` and the deck.
+  - A-side inputs: H1 → log 15, H6 → logs 14 and 16.
 - [ ] 🟢 `C 名緯` **Label Firecracker's measurement differences on the slides.** Its cold start is VMM spawn → exit
   (no containerd/image setup, unlike `docker run`), it runs without the jailer, and it is absent from the escape lab.
   The headline table puts it side by side with the others without saying this.
@@ -34,11 +35,26 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - virtio-fs DAX: **not supported** by Kata 4.4 runtime-rs (guest reports `No cache capability`).
   - virtio-fs cache: only `always` was measured (no help for metadata); `never` was not tested.
   - Re-measure `fileops` and the agent workload: done (log 13).
-- [ ] 🟡 `A 俊安` **Attribute the residual Kata agent gap.** After the storage fix, Kata is still 1.63× `runc-hostvol`
+- [x] 🟡 `A 俊安` **Attribute the residual Kata agent gap.** After the storage fix, Kata is still 1.63× `runc-hostvol`
   (blkvol) and 1.57× `runc-tmpfs` (tmpfs); `subprocess_pipeline` is about 7×, and many short tasks sit around 2×.
   Separate the rootfs virtio-fs share (interpreter and library loads) from nested-virtualization cost (EPT, VM exits),
   e.g. with a block-device rootfs or a bare-metal re-run. Also note that blkvol made `file_append_fsync` slower
   (0.44 → 0.74 s).
+  - **Answered (log 14), tmpfs variants only (blkvol not re-attributed):** loading from the virtio-fs rootfs explains
+    about two-thirds. With python3, its libraries and the shell tools copied to guest tmpfs, a Kata process starts as
+    fast as a runc one, and the agent geomean drops from 1.48× to 1.15× `runc-tmpfs` on the 19 tasks other than
+    `subprocess_pipeline` (20 tasks: 1.60× → 1.26×, a lower bound). `subprocess_pipeline` could not be relocated
+    (`shell=True` runs the rootfs `/bin/sh`), but its per-command gap (8.51 ms) matches tier 1's rootfs cost
+    (8.52–9.16 ms). `gzip_tar` (2.05×) is partly rootfs (`/etc` lookups); about 176 ms is unexplained. Page faults
+    are ruled out (`mmap_touch` is faster in Kata).
+  - **Refined (log 16), tmpfs only:** a chroot into a guest-tmpfs copy of every file the tasks touch (also `/bin/sh`,
+    the tools' ELF interpreter and `/etc`) puts the rootfs share at about three-quarters (19 tasks without
+    `env_and_proc`: 1.52× → 1.10×, log share 0.77). `subprocess_pipeline` 6.94× → 1.48×; `gzip_tar`'s unexplained
+    part is rootfs too (2.17× → 0.98×). Pinning each task to one CPU takes the rest to 1.02× (log share 0.19, 0.46 in
+    the thread/IPC group; `threads_queue` 2.21× → 1.00×), so cross-vCPU wakeups explain the thread/IPC leftovers. Without `subprocess_pipeline` (pinning slows it on both
+    runtimes) the split is 0.76 / 0.21.
+  - Left for Future Work: re-attribution on blkvol; a block rootfs (devmapper) to remove the rootfs cost; sizing the
+    cross-vCPU wakeup cost without nesting (bare metal); the blkvol `file_append_fsync` slowdown is unchanged.
 - [ ] 🟡 `B 沈言` **Test a real kernel CVE, not just misconfigurations.** The core claim ("a separate kernel protects you")
   is never tested directly. In a disposable lab VM, boot a known-vulnerable kernel (e.g. Dirty Pipe,
   CVE-2022-0847, 5.8 ≤ kernel < 5.16.11) and run the public PoC that overwrites a read-only host file:
@@ -66,6 +82,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
 - [ ] 🔴 `A 俊安` **Bare-metal re-run.** Every microVM number is inflated by nested virtualization. The claim "our results
   are conservative for microVMs" is reasoned, not measured. Re-run cold start, fileops, and density on a GCE
   bare-metal instance (C3 metal; check pricing first).
+  - **Deferred to Future Work:** requires renting and provisioning a new bare-metal instance; out of scope before the talk.
 - [ ] 🟡 `A 俊安 (gVisor overlay, Kata vCPU) · B 沈言 (docker.sock)` **Configuration sensitivity.**
   - [x] gVisor overlay (A, log 13): the default is `root:self`, not memory-backed. `--overlay2=none` gives runc-level
     seq write; the agent workload does not change. The fair agent baseline is `runc-tmpfs` (gVisor 1.51×).
@@ -75,6 +92,16 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
     concurrent launches are about 10 % faster (6.43 → 5.76 s, n = 2), consistent with host vCPU overcommit.
 - [ ] 🟡 `A 俊安 (re-runs) · C 名緯 (analysis)` **Statistics & noise.** Use more repetitions, a second machine type or region, and report p95 alongside p50
   for the micro and agent suites.
+  - [ ] `A 俊安` (targeted re-runs on `sandbox-lab`, ~50 min): run `--reps 20 --suites network,agent,density` across all
+    7 runtimes (`run_container_bench.py` + `fc_bench.py`), giving `agent` `n = 10` (was 2), `density` `n = 10` (was 2),
+    and `net` `n = 20` (was 5, to check Firecracker's bimodal `http_p99` at 1.1 vs 13.9 ms; or split
+    `--suites network --reps 10` for `net` `n = 10`). Skip already-stable suites (`coldstart` `n = 20`, `exec` `n = 30`,
+    `pip_install`, `sysbench`, `fileops`). Hand off a new `results/raw/<run-id>/` directory (keep `perf-n2s8/` intact)
+    and an experiment log entry for C to integrate.
+  - [ ] `C 名緯` (analysis): report p95 alongside p50 (and P0 bootstrap 95% CIs / IQR) in `analyze.py`, `RESULTS.md`,
+    and the slides.
+  - **Deferred to Future Work:** second machine type or region (still nested virtualization; provisioning a new VM adds
+    high setup cost with little new insight).
 - [ ] 🟢 `C 名緯` **Wording: "blocked at launch" ≠ "contained".** Kata refusing to start under `--privileged` is a usability
   failure, not a demonstrated defense. Keep the two clearly separated in the slides and narration.
 
@@ -89,9 +116,10 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   of steps and the evidence used.
 - [ ] 🔴 `A 俊安` **Realistic agent workload.** The 20 programs each take < 1 s, so startup dominates. Add a full
   SWE-bench-style trace: `git clone`, project `pip install`, build, test suite, and a long-lived session.
+  - **Future Work only** (scope too large before the talk).
 - [ ] 🔴 `A 俊安` **Missing dimensions.**
-  - Firecracker snapshot/restore and warm pools: the production answer to cold start.
-  - Memory density under load instead of idle.
-  - CPU overhead under contention.
-  - GPU access for agents.
+  - [x] Firecracker snapshot/restore (log 15): spawn → output → exit in 149 ms vs same-session cold start runc 243,
+    runsc 232, Firecracker 464 ms. Warm pools (keeping restored VMs ready) are still not done.
+  - Remaining items (**Future Work only**, scope too large before the talk): memory density under load instead of idle;
+    CPU overhead under contention; GPU access for agents; warm-pool scheduling.
 - [ ] 🔴 `B 沈言` **Other sandbox families** as cheap baselines: nsjail / bubblewrap / Landlock, and WebAssembly runtimes.

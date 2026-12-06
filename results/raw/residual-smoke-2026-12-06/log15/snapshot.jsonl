@@ -1,0 +1,4 @@
+{"ts": 1796569592.013838, "runtime": "firecracker", "probe": "python_print", "rep": 0, "load_ms": 6.1036169999511, "restore_to_output_ms": 106.42758499994898, "ok": true, "error": null, "rc": 0, "total_ms": 142.33555699996714}
+{"ts": 1796569592.1558402, "runtime": "firecracker", "probe": "python_print", "rep": 1, "load_ms": 5.477390000010018, "restore_to_output_ms": 105.79459100000577, "ok": true, "error": null, "rc": 0, "total_ms": 141.59554799999796}
+{"ts": 1796569592.2996986, "runtime": "firecracker", "probe": "python_print", "rep": 2, "load_ms": 6.551149000017631, "restore_to_output_ms": 107.88657000000512, "ok": true, "error": null, "rc": 0, "total_ms": 143.56905000005327}
+{"ts": 1796569592.4418023, "runtime": "firecracker", "probe": "python_print", "rep": 3, "load_ms": 6.534986000019671, "restore_to_output_ms": 106.1746790000484, "ok": true, "error": null, "rc": 0, "total_ms": 141.7934880000189}

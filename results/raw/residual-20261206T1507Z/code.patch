@@ -1,0 +1,881 @@
+diff --git a/benchmarks/run_container_bench.py b/benchmarks/run_container_bench.py
+index 9f30647..216d13e 100644
+--- a/benchmarks/run_container_bench.py
++++ b/benchmarks/run_container_bench.py
+@@ -38,7 +38,10 @@ VARIANTS = {
+     "kata-clh-tmpfs": ("kata-clh", TMPFS),
+     "runc-hostvol": ("runc", BLKVOL),
+     "kata-clh-blkvol": ("kata-clh", BLKVOL),
++    "kata-clh-fs-always-tmpfs": ("kata-clh-fs-always", TMPFS),
++    "kata-dragonball-tmpfs": ("kata-dragonball", TMPFS),
+ }
++PROBE = pathlib.Path(__file__).resolve().parent / "workloads" / "residual_probe.py"  # fed over stdin
+ 
+ 
+ def rt_args(label: str) -> list[str]:
+@@ -46,8 +49,8 @@ def rt_args(label: str) -> list[str]:
+     return ["--runtime", rt, *extra]
+ 
+ 
+-def sh(cmd: list[str], check=True, timeout=600) -> subprocess.CompletedProcess:
+-    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout)
++def sh(cmd: list[str], check=True, timeout=600, input: str | None = None) -> subprocess.CompletedProcess:
++    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout, input=input)
+ 
+ 
+ class Out:
+@@ -70,8 +73,9 @@ def rm(cid: str) -> None:
+     sh(["docker", "rm", "-f", cid], check=False)
+ 
+ 
+-def dexec(cid: str, *cmd: str, timeout=600) -> str:
+-    return sh(["docker", "exec", cid, *cmd], timeout=timeout).stdout
++def dexec(cid: str, *cmd: str, timeout=600, input: str | None = None) -> str:
++    return sh(["docker", "exec", *(["-i"] if input is not None else []), cid, *cmd],
++              timeout=timeout, input=input).stdout
+ 
+ 
+ def last_json(text: str) -> dict:
+@@ -195,6 +199,47 @@ def suite_agent(out: Out, reps: int) -> None:
+             rm(cid)
+ 
+ 
++def _err(e: Exception) -> str:
++    return (getattr(e, "stderr", None) or str(e))[-500:]
++
++
++def suite_residual(out: Out, reps: int) -> None:
++    """Attribute the Kata residual (H-a rootfs loading, H-b cross-vCPU wakeups) inside one warm sandbox.
++
++    workloads/residual_probe.py builds /tmp/mini once, then tier1 (chroot A=/ vs B=/tmp/mini) runs every
++    rep and tier2 (20 agent tasks, rootfs python3 vs mini python3) every second rep, like suite_agent.
++    """
++    src = PROBE.read_text()
++
++    def probe(cid: str, *args: str, timeout: int) -> dict:
++        return last_json(dexec(cid, "python3", "-", *args, input=src, timeout=timeout))
++    for rt in RUNTIMES:
++        cid = start(rt)
++        try:
++            try:
++                out.write("residual_setup", {"runtime": rt, **probe(cid, "--mode", "setup", timeout=900)})
++            except Exception as e:  # noqa: BLE001 - without the mini root neither tier means anything
++                out.write("residual_setup", {"runtime": rt, "error": _err(e)})
++                continue
++            for rep in range(reps):
++                try:
++                    res = probe(cid, "--mode", "tier1", "--rep", str(rep), timeout=1800)
++                except Exception as e:  # noqa: BLE001 - record the failure, keep going
++                    res = {"error": _err(e)}
++                out.write("residual", {"runtime": rt, "rep": rep, **res})
++            for rep in range(max(1, reps // 2)):
++                try:
++                    res = probe(cid, "--mode", "tier2", "--rep", str(rep), timeout=3600)
++                except Exception as e:  # noqa: BLE001
++                    out.write("residual_agent", {"runtime": rt, "rep": rep, "error": _err(e)})
++                    continue
++                for r in res.pop("records"):
++                    out.write("residual_agent", {"runtime": rt, "rep": rep, **r,
++                                                 "prefix_B": res["prefix_B"], "outside_maps_B": res["outside_maps_B"]})
++        finally:
++            rm(cid)
++
++
+ def mem_available_kib() -> int:
+     for line in open("/proc/meminfo"):
+         if line.startswith("MemAvailable"):
+@@ -248,7 +293,7 @@ def suite_security(out: Out, reps: int) -> None:
+ 
+ SUITES = {"coldstart": suite_coldstart, "exec": suite_exec, "micro": suite_micro,
+           "network": suite_network, "agent": suite_agent, "density": suite_density,
+-          "security": suite_security}
++          "security": suite_security, "residual": suite_residual}
+ 
+ 
+ def host_specs() -> dict:
+@@ -273,7 +318,7 @@ def host_specs() -> dict:
+ def main() -> None:
+     ap = argparse.ArgumentParser()
+     ap.add_argument("--out", required=True)
+-    ap.add_argument("--suites", default=",".join(SUITES))
++    ap.add_argument("--suites", default=",".join(s for s in SUITES if s != "residual"))  # residual: opt-in
+     ap.add_argument("--reps", type=int, default=5)
+     ap.add_argument("--runtimes", default=",".join(RUNTIMES))
+     a = ap.parse_args()
+@@ -285,7 +330,8 @@ def main() -> None:
+         host = out.root / f"host-{a.suites.replace(',', '+')}-{int(time.time())}.json"
+     host.write_text(json.dumps(host_specs(), indent=2))
+     reps = {"coldstart": a.reps * 4, "exec": a.reps * 6, "micro": a.reps, "network": a.reps,
+-            "agent": max(1, a.reps // 2), "density": max(1, a.reps // 2), "security": 1}
++            "agent": max(1, a.reps // 2), "density": max(1, a.reps // 2), "security": 1,
++            "residual": a.reps}
+     for name in a.suites.split(","):
+         print(f"=== {name}", flush=True)
+         SUITES[name](out, reps[name])
+diff --git a/benchmarks/workloads/residual_probe.py b/benchmarks/workloads/residual_probe.py
+new file mode 100644
+index 0000000..f5c0d91
+--- /dev/null
++++ b/benchmarks/workloads/residual_probe.py
+@@ -0,0 +1,368 @@
++"""Attribute the Kata residual gap: rootfs file loading (H-a) vs cross-vCPU wakeups (H-b).
++
++Fed over stdin by the harness, so it never relies on its own path:
++    docker exec -i <cid> python3 - --mode setup|tier1|tier2 [--rep N] [--dry-run]
++  setup  copy python3.12, its stdlib, sh/dash/wc/sort/true/echo and every shared library they load into
++         /tmp/mini (a guest tmpfs in the *-tmpfs variants). Idempotent via /tmp/mini/.ready.
++  tier1  mechanism probes, A = chroot "/" (rootfs) vs B = chroot /tmp/mini, alternated with the order flipped
++         every iteration, plus in-process open/close and a pinned pipe ping-pong (same vs cross CPU).
++  tier2  the 20 agent tasks, A = rootfs python3, B = python3.12 + ld.so + libs + sh tools from /tmp/mini
++         (no chroot, so Python keeps its fast spawn path). The kernel still loads the ELF interpreter of
++         exec'd tools (sh, wc, sort) from the rootfs, so B gives a lower bound on the rootfs share.
++Every mode prints exactly one JSON line (tier2: {"prefix_B", "outside_maps_B", "records": [...]}).
++--dry-run checks the output shape anywhere (Windows, no root): no chroot/affinity/copy, tiny counts.
++"""
++import argparse, glob, json, os, re, shutil, statistics as st, subprocess, sys, time
++
++MINI = "/tmp/mini"
++READY = f"{MINI}/.ready"
++MANIFEST = f"{MINI}/.manifest.json"
++TASKS = "/opt/bench/tasks/tasks.jsonl"
++PY = "/usr/local/bin/python3.12"      # same path in both roots
++PY_A = "/usr/local/bin/python3"       # what run_task.py's sys.executable resolves to
++ELFS = [PY, "/usr/bin/sh", "/usr/bin/dash", "/usr/bin/wc", "/usr/bin/sort", "/usr/bin/true", "/usr/bin/echo"]
++STDLIB = "/usr/local/lib/python3.12"
++LOCALE = "/usr/lib/locale/C.utf8"
++ENV = {"PATH": "/usr/local/bin:/usr/bin:/bin", "LC_ALL": "C"}
++IMPORTS = "import json,re,sqlite3,hashlib,tarfile,gzip,asyncio,threading,multiprocessing,csv,pickle,unittest"
++# The 4 command shapes of the subprocess_pipeline task, with fixed payloads and their expected stdout.
++SH = [("echo 'alpha beta gamma delta' | wc -w", "4"),
++      ("echo 'alpha beta' | wc -c", "11"),
++      ("{ echo 'pear'; echo 'apple'; echo 'fig'; echo 'kiwi'; echo 'lime'; } | sort", "apple\nfig\nkiwi\nlime\npear"),
++      ("{ echo 'aa'; echo 'bb'; echo 'aa'; echo 'cc'; echo 'bb'; echo 'dd'; } | sort -u | wc -l", "4")]
++
++
++def q(cmd):
++    try:
++        return subprocess.run(cmd, capture_output=True, text=True, timeout=30).stdout.strip() or None
++    except (OSError, subprocess.SubprocessError):
++        return None
++
++
++def tree(root):
++    files = links = size = 0
++    for d, dirs, names in os.walk(root):
++        for n in dirs + names:
++            p = os.path.join(d, n)
++            if os.path.islink(p):
++                links += 1
++            elif os.path.isfile(p):
++                files += 1
++                size += os.lstat(p).st_size
++    return {"mini_bytes": size, "mini_files": files, "mini_links": links}
++
++
++def evidence(dry):
++    if dry:
++        return {"fstype_root": None, "fstype_tmp": None, "nproc": None, "cpu_count": os.cpu_count(),
++                "mini_bytes": None, "mini_files": None, "mini_links": None}
++    ev = {"fstype_root": q(["findmnt", "-no", "FSTYPE", "-T", "/"]),
++          "fstype_tmp": q(["findmnt", "-no", "FSTYPE", "-T", "/tmp"]),
++          "nproc": len(os.sched_getaffinity(0)), "cpu_count": os.cpu_count()}
++    return {**ev, **tree(MINI)}
++
++
++# ----------------------------------------------------------------- setup ----
++def dst(p):
++    """Mini-root path of p with the directory part canonicalised (merged-usr: /lib -> /usr/lib)."""
++    return MINI + os.path.join(os.path.realpath(os.path.dirname(p)), os.path.basename(p))
++
++
++def copy(p, st_):
++    """Copy p into the mini root. Symlinks are recreated (absolute targets rewritten relative so they
++    resolve inside the mini root with or without chroot) and their targets copied too."""
++    d = dst(p)
++    if os.path.lexists(d):
++        return
++    os.makedirs(os.path.dirname(d), exist_ok=True)
++    if os.path.islink(p):
++        t = os.readlink(p)
++        if os.path.isabs(t):
++            t = os.path.relpath(dst(t), os.path.dirname(d))
++            st_["rewritten_links"] += 1
++        os.symlink(t, d)
++        copy(os.path.join(os.path.dirname(p), os.readlink(p)), st_)
++    else:
++        shutil.copy2(p, d)  # keeps mtime, so the copied __pycache__ stays valid
++
++
++def deps(paths, st_):
++    """Absolute paths of every shared library (and the loader) that ldd reports for paths."""
++    out = set()
++    for p in paths:
++        r = subprocess.run(["ldd", p], capture_output=True, text=True)
++        if r.returncode != 0:
++            st_["ldd_skipped"].append(p)  # static or not ELF: nothing to add
++            continue
++        for line in r.stdout.splitlines():
++            out.update(re.findall(r"(/\S+)\s+\(0x", line))
++            st_["missing"] += re.findall(r"(\S+) => not found", line)
++    return out
++
++
++def setup(dry):
++    t = time.perf_counter()
++    st_ = {"reused": os.path.exists(READY), "rewritten_links": 0, "ldd_skipped": [], "missing": []}
++    if dry:
++        st_["reused"] = None
++    elif not st_["reused"]:
++        shutil.rmtree(MINI, ignore_errors=True)
++        os.makedirs(MINI)
++        for top in ("bin", "lib", "lib64", "sbin", "lib32", "libx32"):  # mirror merged-usr top-level links
++            if os.path.islink("/" + top):
++                os.makedirs(MINI + os.path.realpath("/" + top), exist_ok=True)
++                os.symlink(os.readlink("/" + top), f"{MINI}/{top}")
++        for d in ("tmp", "dev", "usr/local/lib"):
++            os.makedirs(f"{MINI}/{d}", exist_ok=True)
++        site = f"{STDLIB}/site-packages"
++        shutil.copytree(STDLIB, dst(STDLIB), symlinks=True,
++                        ignore=lambda d, names: names if d == site else [])
++        if os.path.isdir(LOCALE):  # LANG=C.UTF-8 in the image; tier2 B points LOCPATH here
++            shutil.copytree(LOCALE, dst(LOCALE), symlinks=True)
++        libpy = glob.glob("/usr/local/lib/libpython3.12.so*")
++        elfs = ELFS + libpy + glob.glob(f"{STDLIB}/lib-dynload/*.so")
++        libs = deps([p for p in elfs if os.path.exists(p)], st_)
++        for p in ELFS + libpy + ["/etc/ld.so.cache"] + sorted(libs):
++            if os.path.lexists(p):
++                copy(p, st_)
++            else:
++                st_["missing"].append(p)
++        loader = next((p for p in sorted(libs) if os.path.basename(p).startswith("ld-linux")), None)
++        lib_dirs = sorted({os.path.dirname(dst(os.path.realpath(p))) for p in libs if p != loader}
++                          | {f"{MINI}/usr/local/lib"}, key=lambda d: (d != f"{MINI}/usr/local/lib", d))
++        man = {"loader": loader, "loader_mini": dst(os.path.realpath(loader)) if loader else None,
++               "lib_dirs": lib_dirs, "n_libs": len(libs)}
++        open(MANIFEST, "w").write(json.dumps(man))
++        open(READY, "w").write("ok\n")
++    man = json.load(open(MANIFEST)) if not dry and os.path.exists(MANIFEST) else \
++        {"loader": None, "loader_mini": None, "lib_dirs": [], "n_libs": None}
++    return {"mode": "setup", "dry_run": dry, **st_, **man, "setup_s": round(time.perf_counter() - t, 3),
++            **evidence(dry)}
++
++
++# ----------------------------------------------------------------- tier1 ----
++def enter(root):
++    def f():
++        os.chroot(root)
++        os.chdir("/")
++    return f
++
++
++def ab(cmd, n, dry, expect=None):
++    """Run cmd n times in each root, alternating and flipping the order every iteration."""
++    t = {"A": [], "B": []}
++    fail, err = 0, ""
++    for i in range(n):
++        for c in ("AB" if i % 2 == 0 else "BA"):
++            pre = None if dry else enter("/" if c == "A" else MINI)
++            t0 = time.perf_counter()
++            try:
++                p = subprocess.run(cmd, preexec_fn=pre, env=None if dry else ENV, stdin=subprocess.DEVNULL,
++                                   stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, timeout=120)
++            except (OSError, subprocess.SubprocessError) as e:  # e.g. chroot refused, hang
++                fail += 1
++                err = err or f"{c} {e!r}"
++                continue
++            dt = (time.perf_counter() - t0) * 1e3
++            if p.returncode == 0 and (expect is None or p.stdout.strip() == expect):
++                t[c].append(dt)
++            else:
++                fail += 1
++                err = err or f"{c} rc={p.returncode} out={p.stdout[-80:]!r} err={p.stderr[-200:]!r}"
++    return t, fail, err
++
++
++def open_close(dry, blocks=20, per=100):
++    paths = {"A": f"{STDLIB}/os.py", "B": f"{MINI}{STDLIB}/os.py"}
++    if dry:
++        paths = {"A": os.__file__, "B": os.__file__}
++    t = {"A": [], "B": []}
++    for b in range(blocks):
++        for c in ("AB" if b % 2 == 0 else "BA"):
++            p = paths[c]
++            t0 = time.perf_counter()
++            for _ in range(per):
++                os.close(os.open(p, os.O_RDONLY))
++            t[c].append((time.perf_counter() - t0) / per * 1e6)
++    return t
++
++
++def readn(fd, n):
++    b = b""
++    while len(b) < n:
++        c = os.read(fd, n - len(b))
++        if not c:
++            raise EOFError("peer closed")
++        b += c
++    return b
++
++
++def pingpong(cpu_parent, cpu_child, n, warm=1000):
++    """Per-round-trip µs of a 1-byte pipe ping-pong with both ends pinned; affinity as each side saw it."""
++    r1, w1 = os.pipe()  # parent -> child
++    r2, w2 = os.pipe()  # child -> parent
++    pid = os.fork()
++    if pid == 0:
++        try:
++            err = ""
++            try:
++                os.sched_setaffinity(0, {cpu_child})
++            except OSError as e:
++                err = str(e)
++            msg = json.dumps({"aff": sorted(os.sched_getaffinity(0)), "err": err}).encode()
++            os.write(w2, len(msg).to_bytes(4, "little") + msg)  # ready: child is pinned
++            readn(r1, 1)                                        # go: parent is pinned
++            for _ in range(warm + n):
++                readn(r1, 1)
++                os.write(w2, b"x")
++        finally:
++            os._exit(0)
++    orig = os.sched_getaffinity(0)
++    perr = ""
++    try:
++        os.sched_setaffinity(0, {cpu_parent})
++    except OSError as e:
++        perr = str(e)
++    try:
++        child = json.loads(readn(r2, int.from_bytes(readn(r2, 4), "little")))
++        paff = sorted(os.sched_getaffinity(0))
++        os.write(w1, b"g")
++        for _ in range(warm):
++            os.write(w1, b"x")
++            readn(r2, 1)
++        t0 = time.perf_counter()
++        for _ in range(n):
++            os.write(w1, b"x")
++            readn(r2, 1)
++        us = (time.perf_counter() - t0) / n * 1e6
++    finally:
++        os.waitpid(pid, 0)
++        os.sched_setaffinity(0, orig)  # later probes must not inherit the pin
++        for fd in (r1, w1, r2, w2):
++            os.close(fd)
++    return {"us": round(us, 3), "aff_parent": paff, "aff_child": child["aff"],
++            "err": "; ".join(e for e in (perr, child["err"]) if e)}
++
++
++def hb(dry, n=20000):
++    rec = {"pingpong_same_cpu_us": None, "pingpong_cross_cpu_us": None, "pingpong_n": n,
++           "pingpong_same_aff": None, "pingpong_cross_aff": None, "pingpong_error": None}
++    if dry:
++        rec["pingpong_error"] = "dry-run"
++        return rec
++    cpus = sorted(os.sched_getaffinity(0))
++    errs = []
++    for name, pair in (("same", (cpus[0], cpus[0])), ("cross", (cpus[0], cpus[1]) if len(cpus) > 1 else None)):
++        if pair is None:
++            errs.append(f"cross: only {len(cpus)} CPU available")
++            continue
++        try:
++            r = pingpong(*pair, n)
++            rec[f"pingpong_{name}_cpu_us"] = r["us"]
++            rec[f"pingpong_{name}_aff"] = {"want": list(pair), "parent": r["aff_parent"], "child": r["aff_child"]}
++            if r["err"]:
++                errs.append(f"{name}: {r['err']}")
++        except Exception as e:  # noqa: BLE001 - record, never crash the probe
++            errs.append(f"{name}: {e!r}")
++    rec["pingpong_error"] = "; ".join(errs) or None
++    return rec
++
++
++def tier1(dry, rep):
++    n = (lambda x: 2) if dry else (lambda x: x)
++    py = sys.executable if dry else PY
++    probes = [("py_bare_ms", [py, "-I", "-S", "-c", "pass"], 30, None),
++              ("py_start_ms", [py, "-c", "pass"], 30, None),
++              ("py_import_ms", [py, "-c", IMPORTS], 20, None)]
++    probes += [(f"sh_mode{i}_ms", ["/bin/sh", "-c", c], 25, e) for i, (c, e) in enumerate(SH)]
++    probes += [("exec_true_ms", ["/bin/true"], 200, None)]
++    rec = {"mode": "tier1", "dry_run": dry, "rep": rep}
++    fails, errs = 0, {}
++    for name, cmd, iters, expect in probes:
++        if dry and cmd[0] in ("/bin/sh", "/bin/true") and not os.path.exists(cmd[0]):
++            t, f, e = {"A": [], "B": []}, 0, ""
++        else:
++            t, f, e = ab(cmd, n(iters), dry, expect)
++        for c in "AB":
++            rec[f"{name}_{c}"] = round(st.median(t[c]), 3) if t[c] else None
++            rec[f"{name}_{c}_n"] = len(t[c])
++        fails += f
++        if e:
++            errs[name] = e
++    oc = open_close(dry, blocks=2 if dry else 20, per=10 if dry else 100)
++    for c in "AB":
++        rec[f"open_close_us_{c}"] = round(st.median(oc[c]), 3)
++        rec[f"open_close_us_{c}_n"] = len(oc[c])
++    rec.update(hb(dry, n=200 if dry else 20000))
++    rec.update({"failures": fails, "errors": errs, **evidence(dry)})
++    return rec
++
++
++# ----------------------------------------------------------------- tier2 ----
++def tier2(dry, rep, tasks_path):
++    tasks = [json.loads(l) for l in open(tasks_path) if l.strip()]
++    man = json.load(open(MANIFEST)) if not dry else {"loader_mini": None, "lib_dirs": []}
++    libs = ":".join(man["lib_dirs"])
++    cmd_b = [man["loader_mini"], "--library-path", libs, MINI + PY]
++    env_b = dict(os.environ, PYTHONHOME=f"{MINI}/usr/local", PATH=f"{MINI}/usr/bin:{MINI}/bin", LD_LIBRARY_PATH=libs)
++    if os.path.isdir(MINI + LOCALE):
++        env_b["LOCPATH"] = os.path.dirname(MINI + LOCALE)
++    out = {"mode": "tier2", "dry_run": dry, "rep": rep, "prefix_B": None, "outside_maps_B": None}
++    if not dry:  # prove B really runs the mini interpreter, stdlib and libraries
++        chk = ("import json,sys,sqlite3;print(sys.prefix);"  # + mapped files that are NOT under the mini root
++               "print(json.dumps(sorted({l.split()[-1] for l in open('/proc/self/maps') "
++               f"if '/' in l and not l.split()[-1].startswith('{MINI}/')}})))")
++        p = subprocess.run(cmd_b + ["-c", chk], env=env_b, capture_output=True, text=True)
++        lines = p.stdout.strip().splitlines()
++        out["prefix_B"] = lines[0] if lines else f"rc={p.returncode} {p.stderr[-200:]}"
++        out["outside_maps_B"] = json.loads(lines[1]) if len(lines) > 1 else None
++    recs = []
++    for i, rec in enumerate(tasks):
++        path = f"/tmp/{rec['id']}.py"
++        if not dry:
++            open(path, "w").write(rec["code"])
++        order = "AB" if (i + rep) % 2 == 0 else "BA"
++        for c in order:
++            r = {"task": rec["id"], "cond": c, "first": c == order[0],
++                 "wall_s": None, "ok": False, "rc": None, "tail": ""}
++            if dry:  # never execute task code outside the sandbox
++                recs.append(r)
++                continue
++            cmd, env = ([PY_A, path], None) if c == "A" else (cmd_b + [path], env_b)
++            try:
++                t0 = time.perf_counter()
++                p = subprocess.run(cmd, capture_output=True, text=True, timeout=300, env=env, stdin=subprocess.DEVNULL)
++                r["wall_s"] = round(time.perf_counter() - t0, 4)
++                last = (p.stdout.strip().splitlines() or [""])[-1]
++                r.update(ok=last == "PASS" and p.returncode == 0, rc=p.returncode,
++                         tail=(p.stdout + p.stderr)[-300:] if last != "PASS" else "")
++            except subprocess.TimeoutExpired:
++                r["tail"] = "timeout 300 s"
++            recs.append(r)
++    out["records"] = recs
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--mode", choices=["setup", "tier1", "tier2"], required=True)
++    ap.add_argument("--rep", type=int, default=0)
++    ap.add_argument("--tasks", default=TASKS)
++    ap.add_argument("--dry-run", action="store_true")
++    a = ap.parse_args()
++    if a.mode != "setup" and not a.dry_run and not os.path.exists(READY):
++        sys.exit(f"{READY} missing: run --mode setup first")
++    if a.mode == "setup":
++        res = setup(a.dry_run)
++    elif a.mode == "tier1":
++        res = tier1(a.dry_run, a.rep)
++    else:
++        tasks = a.tasks
++        if a.dry_run and not os.path.exists(tasks):
++            tasks = "agent/tasks/tasks.jsonl"  # repo checkout
++        res = tier2(a.dry_run, a.rep, tasks)
++    print(json.dumps(res))
++
++
++if __name__ == "__main__":
++    main()
+diff --git a/results/ablation.json b/results/ablation.json
+index bd8c9ce..f51f781 100644
+--- a/results/ablation.json
++++ b/results/ablation.json
+@@ -543,6 +543,192 @@
+     "p95": 137942.42,
+     "n": 10
+    }
++  },
++  "pipe_pingpong_ns": {
++   "native": {
++    "median": 9516.0,
++    "p25": 9405.125,
++    "p75": 9589.025,
++    "p95": 10169.02,
++    "n": 10
++   },
++   "runc": {
++    "median": 9255.2,
++    "p25": 9202.325,
++    "p75": 9293.075,
++    "p95": 9323.275,
++    "n": 10
++   },
++   "runc-tmpfs": {
++    "median": 9309.85,
++    "p25": 9197.175,
++    "p75": 9394.1,
++    "p95": 9488.385,
++    "n": 10
++   },
++   "runc-hostvol": {
++    "median": 9321.8,
++    "p25": 9233.95,
++    "p75": 9365.35,
++    "p95": 9821.35,
++    "n": 10
++   },
++   "kata-clh": {
++    "median": 32116.2,
++    "p25": 31935.15,
++    "p75": 32333.9,
++    "p95": 32743.785,
++    "n": 10
++   },
++   "kata-clh-tmpfs": {
++    "median": 32149.7,
++    "p25": 31775.15,
++    "p75": 32376.225,
++    "p95": 32456.895,
++    "n": 10
++   },
++   "kata-clh-fs-always": {
++    "median": 31594.25,
++    "p25": 31498.975,
++    "p75": 31808.85,
++    "p95": 32258.52,
++    "n": 10
++   },
++   "kata-clh-blkvol": {
++    "median": 31826.85,
++    "p25": 31699.725,
++    "p75": 32076.65,
++    "p95": 32337.3,
++    "n": 10
++   },
++   "kata-clh-2vcpu": {
++    "median": 32178.75,
++    "p25": 32056.5,
++    "p75": 32275.225,
++    "p95": 32391.445,
++    "n": 10
++   },
++   "runsc": {
++    "median": 29464.95,
++    "p25": 28128.4,
++    "p75": 30104.475,
++    "p95": 30487.145,
++    "n": 10
++   },
++   "runsc-overlay-memory": {
++    "median": 29132.95,
++    "p25": 27878.1,
++    "p75": 30796.575,
++    "p95": 31605.95,
++    "n": 10
++   },
++   "runsc-overlay-none": {
++    "median": 29184.4,
++    "p25": 28479.275,
++    "p75": 29759.8,
++    "p95": 30694.905,
++    "n": 10
++   },
++   "firecracker": {
++    "median": 56008.5,
++    "p25": 55355.875,
++    "p75": 56281.0,
++    "p95": 56540.765,
++    "n": 10
++   }
++  },
++  "mmap_touch_1MiB_ns": {
++   "native": {
++    "median": 264677.75,
++    "p25": 263482.225,
++    "p75": 265617.975,
++    "p95": 267084.055,
++    "n": 10
++   },
++   "runc": {
++    "median": 264305.55,
++    "p25": 262806.775,
++    "p75": 264990.15,
++    "p95": 266367.065,
++    "n": 10
++   },
++   "runc-tmpfs": {
++    "median": 264599.0,
++    "p25": 263255.6,
++    "p75": 264926.0,
++    "p95": 265589.225,
++    "n": 10
++   },
++   "runc-hostvol": {
++    "median": 265115.2,
++    "p25": 264482.35,
++    "p75": 265719.5,
++    "p95": 268037.535,
++    "n": 10
++   },
++   "kata-clh": {
++    "median": 231378.1,
++    "p25": 228824.95,
++    "p75": 232613.575,
++    "p95": 233676.32,
++    "n": 10
++   },
++   "kata-clh-tmpfs": {
++    "median": 229563.05,
++    "p25": 229227.5,
++    "p75": 230438.125,
++    "p95": 231999.28,
++    "n": 10
++   },
++   "kata-clh-fs-always": {
++    "median": 228128.05,
++    "p25": 227800.25,
++    "p75": 229476.4,
++    "p95": 230760.29,
++    "n": 10
++   },
++   "kata-clh-blkvol": {
++    "median": 230009.55,
++    "p25": 228937.325,
++    "p75": 232582.9,
++    "p95": 235889.645,
++    "n": 10
++   },
++   "kata-clh-2vcpu": {
++    "median": 231106.45,
++    "p25": 229685.75,
++    "p75": 231669.025,
++    "p95": 234225.185,
++    "n": 10
++   },
++   "runsc": {
++    "median": 575114.95,
++    "p25": 572653.675,
++    "p75": 580037.675,
++    "p95": 587486.265,
++    "n": 10
++   },
++   "runsc-overlay-memory": {
++    "median": 576428.8,
++    "p25": 566262.8,
++    "p75": 585394.3,
++    "p95": 599209.845,
++    "n": 10
++   },
++   "runsc-overlay-none": {
++    "median": 570217.95,
++    "p25": 566828.2,
++    "p75": 577891.075,
++    "p95": 584488.75,
++    "n": 10
++   },
++   "firecracker": {
++    "median": 242919.15,
++    "p25": 242339.075,
++    "p75": 243928.875,
++    "p95": 246029.355,
++    "n": 10
++   }
+   }
+  },
+  "fileops_us": {
+diff --git a/results/analysis/ablation.py b/results/analysis/ablation.py
+index e8e7b6f..d1e8021 100644
+--- a/results/analysis/ablation.py
++++ b/results/analysis/ablation.py
+@@ -20,18 +20,24 @@ from analyze import geomean, load, stats  # noqa: E402
+ 
+ # Preferred row order; any other runtime found in the data is appended after these.
+ ORDER = ["runc", "runc-tmpfs", "runc-hostvol",
+-         "kata-clh", "kata-clh-tmpfs", "kata-clh-fs-always", "kata-clh-blkvol",
+-         "kata-clh-2vcpu",
++         "kata-clh", "kata-clh-tmpfs", "kata-clh-fs-always", "kata-clh-fs-always-tmpfs", "kata-clh-blkvol",
++         "kata-clh-2vcpu", "kata-dragonball-tmpfs",
+          "runsc", "runsc-overlay-memory", "runsc-overlay-none",
+          "firecracker"]
+ WHAT = {"runc": "baseline (overlay2 rootfs)", "runc-tmpfs": "/work + /tmp on tmpfs",
+         "runc-hostvol": "/work + /tmp bind-mounted host dirs (ext4)",
+         "kata-clh": "baseline (virtio-fs, cache=auto)", "kata-clh-tmpfs": "/work + /tmp on guest tmpfs",
+         "kata-clh-fs-always": "virtio-fs cache=always",
++        "kata-clh-fs-always-tmpfs": "virtio-fs cache=always + /work, /tmp on guest tmpfs",
++        "kata-dragonball-tmpfs": "Dragonball VMM (built-in virtio-fs) + /work, /tmp on guest tmpfs",
+         "kata-clh-blkvol": "/work + /tmp on virtio-blk ext4 (direct volume)",
+         "kata-clh-2vcpu": "overhead_vcpus=0: guest sees 2 vCPUs",
+         "runsc": "baseline (overlay2 root:self, /tmp tmpfs)", "runsc-overlay-memory": "overlay2 root:memory",
+         "runsc-overlay-none": "overlay2 none (gofer rootfs)", "firecracker": "raw Firecracker, virtio-blk"}
++# residual suite (benchmarks/workloads/residual_probe.py): A = rootfs, B = copy on /tmp/mini (guest tmpfs).
++RES_BASE = "runc-tmpfs"
++RES_METRICS = ["py_bare_ms", "py_start_ms", "py_import_ms", "sh_mode0_ms", "sh_mode1_ms", "sh_mode2_ms",
++               "sh_mode3_ms", "exec_true_ms", "open_close_us"]
+ 
+ 
+ def by_rt(rows, key, filt=lambda r: True) -> dict:
+@@ -50,7 +56,8 @@ def main() -> None:
+                "hosts": [json.loads((d / "host.json").read_text()) for d in dirs if (d / "host.json").exists()]}
+     sb = load(dirs, "sysbench")
+     S["sysbench_ns"] = {m: by_rt(sb, lambda r, m=m: r.get(m), lambda r, m=m: m in r)
+-                        for m in ("getpid_ns", "open_close_ns", "stat_ns", "read_4k_ns", "fork_wait_ns")}
++                        for m in ("getpid_ns", "open_close_ns", "stat_ns", "read_4k_ns", "fork_wait_ns",
++                                  "pipe_pingpong_ns", "mmap_touch_1MiB_ns")}
+     fo = load(dirs, "fileops")
+     S["fileops_us"] = {m: by_rt(fo, lambda r, m=m: r[m]) for m in
+                        ("create_per_file_us", "stat_per_file_us", "read_per_file_us", "delete_per_file_us")}
+@@ -84,7 +91,10 @@ def main() -> None:
+                           "small_files_vs_runc": round(slow["small_files"], 2) if "small_files" in slow else None,
+                           "per_task_s": {t: round(v, 4) for t, v in sorted(m.items())}}
+ 
+-    seen = {r["runtime"] for rows in (sb, fo, fio, cs, dens, ag) for r in rows}
++    res, ra = load(dirs, "residual"), load(dirs, "residual_agent")
++    if res or ra:  # key only present when the residual suite ran, so older runs regenerate byte-identically
++        S["residual"] = residual(res, ra)
++    seen = {r["runtime"] for rows in (sb, fo, fio, cs, dens, ag, res, ra) for r in rows}
+     S["order"] = [rt for rt in ORDER if rt in seen] + sorted(seen - set(ORDER) - {"native"})
+     root = pathlib.Path(__file__).resolve().parents[1]
+     (root / "ablation.json").write_text(json.dumps(S, indent=1, default=str), encoding="utf-8")
+@@ -92,6 +102,79 @@ def main() -> None:
+     print("wrote", root / "ablation.json", root / "ABLATION.md")
+ 
+ 
++def _med(xs):
++    xs = [x for x in xs if x is not None]
++    return st.median(xs) if xs else None
++
++
++def _sub(a, b):
++    return None if a is None or b is None else round(a - b, 3)
++
++
++def residual(res: list[dict], ra: list[dict]) -> dict:
++    """Same-session double differences against RES_BASE. Negative components are reported as is and listed
++    under "negative"; nothing is clamped or used to correct another number."""
++    R: dict = {"base": RES_BASE, "tier1": {}, "pingpong": {}, "tier2": {}, "negative": []}
++    res = [r for r in res if "error" not in r]
++    rts = sorted({r["runtime"] for r in res})
++    for rt in rts:
++        rows = [r for r in res if r["runtime"] == rt]
++        R["tier1"][rt] = {m: {"A": stats([r.get(f"{m}_A") for r in rows]), "B": stats([r.get(f"{m}_B") for r in rows]),
++                              "A_minus_B": stats([_sub(r.get(f"{m}_A"), r.get(f"{m}_B")) for r in rows])}
++                          for m in RES_METRICS}
++        R["tier1"][rt]["failures"] = sum(r.get("failures", 0) for r in rows)
++        R["pingpong"][rt] = {"same_us": stats([r.get("pingpong_same_cpu_us") for r in rows]),
++                             "cross_us": stats([r.get("pingpong_cross_cpu_us") for r in rows]),
++                             "cross_minus_same_us": stats([_sub(r.get("pingpong_cross_cpu_us"),
++                                                                r.get("pingpong_same_cpu_us")) for r in rows]),
++                             "errors": sorted({r["pingpong_error"] for r in rows if r.get("pingpong_error")})}
++    T, P = R["tier1"], R["pingpong"]
++    med = lambda s: s.get("median") if s else None  # noqa: E731
++    for rt in rts:
++        if rt == RES_BASE or RES_BASE not in T:
++            continue
++        for m in RES_METRICS:
++            d = {"H_a": _sub(med(T[rt][m]["A_minus_B"]), med(T[RES_BASE][m]["A_minus_B"])),
++                 "nonrootfs": _sub(med(T[rt][m]["B"]), med(T[RES_BASE][m]["B"]))}
++            T[rt][m]["vs_base"] = d
++            R["negative"] += [f"tier1 {rt} {m} {k}={v}" for k, v in d.items() if v is not None and v < 0]
++        P[rt]["cross_minus_same_vs_base_us"] = _sub(med(P[rt]["cross_minus_same_us"]),
++                                                    med(P.get(RES_BASE, {}).get("cross_minus_same_us")))
++
++    ra = [r for r in ra if "error" not in r]
++    walls = defaultdict(list)
++    ok = defaultdict(lambda: [0, 0])
++    for r in ra:
++        walls[(r["runtime"], r["cond"], r["task"])].append(r.get("wall_s"))
++        ok[(r["runtime"], r["cond"])][0] += bool(r.get("ok"))
++        ok[(r["runtime"], r["cond"])][1] += 1
++    m2 = {k: _med(v) for k, v in walls.items()}
++    tasks = sorted({r["task"] for r in ra})
++    base = {c: {t: m2.get((RES_BASE, c, t)) for t in tasks} for c in "AB"}
++    for rt in sorted({r["runtime"] for r in ra}):
++        cur = {c: {t: m2.get((rt, c, t)) for t in tasks} for c in "AB"}
++        e: dict = {"prefix_B": sorted({r.get("prefix_B") for r in ra if r["runtime"] == rt and r.get("prefix_B")}),
++                   "outside_maps_B": sorted({p for r in ra if r["runtime"] == rt for p in r.get("outside_maps_B") or []})}
++        for c in "AB":
++            vals = [v for v in cur[c].values() if v is not None]
++            e[f"total_s_{c}"] = round(sum(vals), 3) if vals else None
++            e[f"pass_{c}"], e[f"runs_{c}"] = ok[(rt, c)]
++            slow = [cur[c][t] / base[c][t] for t in tasks if cur[c][t] and base[c][t]]
++            e[f"geomean_vs_base_{c}"] = round(geomean(slow), 3) if slow else None
++        e["per_task_s"] = {t: {"A": cur["A"][t], "B": cur["B"][t]} for t in tasks}
++        if rt != RES_BASE and any(base["A"].values()):
++            did = {t: _sub(_sub(cur["A"][t], cur["B"][t]), _sub(base["A"][t], base["B"][t])) for t in tasks}
++            gap = {t: _sub(cur["A"][t], base["A"][t]) for t in tasks}
++            e["did_s"] = did                       # (rt_A - rt_B) - (base_A - base_B): rootfs-loading share
++            e["gap_s"] = gap                       # rt_A - base_A: the whole per-task gap
++            e["did_sum_s"] = round(sum(v for v in did.values() if v is not None), 3)
++            e["gap_sum_s"] = round(sum(v for v in gap.values() if v is not None), 3)
++            e["did_share_of_gap"] = round(e["did_sum_s"] / e["gap_sum_s"], 3) if e["gap_sum_s"] else None
++            R["negative"] += [f"tier2 {rt} {t} did_s={v}" for t, v in did.items() if v is not None and v < 0]
++        R["tier2"][rt] = e
++    return R
++
++
+ def fmt(s, key="median", nd=1) -> str:
+     return "—" if not s or s.get("n", 0) == 0 else f"{s[key]:.{nd}f}"
+ 
+@@ -145,8 +228,62 @@ def write_md(S: dict, path: pathlib.Path) -> None:
+         ("host MiB / idle sandbox", lambda rt: fmt(S["density_mem_MiB"].get(rt)))])
+     L += ["\\* `sysbench` opens and stats `/etc/hostname`, a file Docker bind-mounts from the host, so it is shared "
+           "with the guest even when `/work` and `/tmp` move to tmpfs or a block volume.", ""]
++    if "residual" in S:
++        residual_md(S, L, table)
+     path.write_text("\n".join(L), encoding="utf-8")
+ 
+ 
++def residual_md(S: dict, L: list, table) -> None:
++    R, SB = S["residual"], S["sysbench_ns"]
++    T, P, T2, base = R["tier1"], R["pingpong"], R["tier2"], R["base"]
++    neg = lambda v, nd=2: "—" if v is None else f"{v:.{nd}f}" + (" †" if v < 0 else "")  # noqa: E731
++    short = {"py_bare_ms": "py -I -S", "py_start_ms": "py start", "py_import_ms": "py import",
++             "sh_mode0_ms": "sh 0", "sh_mode1_ms": "sh 1", "sh_mode2_ms": "sh 2", "sh_mode3_ms": "sh 3",
++             "exec_true_ms": "exec true", "open_close_us": "open_close µs"}
++
++    def ab(rt, m):
++        t = T.get(rt, {}).get(m)
++        return "—" if not t or not t["A"].get("n") else f"{fmt(t['A'], nd=2)} / {fmt(t['B'], nd=2)}"
++
++    def vs(rt, m, k):
++        return neg(T.get(rt, {}).get(m, {}).get("vs_base", {}).get(k))
++    table("Residual tier 1: rootfs (A) / mini root on /tmp (B), ms unless noted (chroot in both)",
++          [(short[m], lambda rt, m=m: ab(rt, m)) for m in RES_METRICS])
++    table(f"Residual tier 1: H-a = (A−B) − (A−B of `{base}`), ms unless noted",
++          [(short[m], lambda rt, m=m: vs(rt, m, "H_a")) for m in RES_METRICS])
++    table(f"Residual tier 1: non-rootfs part = B − B of `{base}`, ms unless noted",
++          [(short[m], lambda rt, m=m: vs(rt, m, "nonrootfs")) for m in RES_METRICS])
++    table("Residual H-b: pinned pipe ping-pong, µs per round trip (sysbench columns: unpinned, same run dirs)", [
++        ("same CPU", lambda rt: fmt(P.get(rt, {}).get("same_us"), nd=2)),
++        ("cross CPU", lambda rt: fmt(P.get(rt, {}).get("cross_us"), nd=2)),
++        ("cross − same", lambda rt: fmt(P.get(rt, {}).get("cross_minus_same_us"), nd=2)),
++        (f"vs `{base}`", lambda rt: neg(P.get(rt, {}).get("cross_minus_same_vs_base_us"))),
++        ("sysbench pingpong ns", lambda rt: fmt(SB["pipe_pingpong_ns"].get(rt), nd=0)),
++        ("sysbench mmap 1 MiB ns", lambda rt: fmt(SB["mmap_touch_1MiB_ns"].get(rt), nd=0))])
++    g = lambda rt, k, f: f(T2[rt][k]) if rt in T2 and T2[rt].get(k) is not None else "—"  # noqa: E731
++    table("Residual tier 2: 20 agent tasks, A = rootfs python3, B = /tmp/mini python3 (no chroot)", [
++        ("sum A s", lambda rt: g(rt, "total_s_A", lambda v: f"{v:.2f}")),
++        ("sum B s", lambda rt: g(rt, "total_s_B", lambda v: f"{v:.2f}")),
++        (f"geomean A vs `{base}`", lambda rt: g(rt, "geomean_vs_base_A", lambda v: f"{v:.2f}×")),
++        (f"geomean B vs `{base}`", lambda rt: g(rt, "geomean_vs_base_B", lambda v: f"{v:.2f}×")),
++        ("Σ gap s", lambda rt: g(rt, "gap_sum_s", neg)),
++        ("Σ H-a s", lambda rt: g(rt, "did_sum_s", neg)),
++        ("H-a share", lambda rt: g(rt, "did_share_of_gap", lambda v: neg(v))),
++        ("PASS A", lambda rt: f"{T2[rt]['pass_A']}/{T2[rt]['runs_A']}" if rt in T2 else "—"),
++        ("PASS B", lambda rt: f"{T2[rt]['pass_B']}/{T2[rt]['runs_B']}" if rt in T2 else "—")])
++    rts = [rt for rt in S["order"] if "did_s" in T2.get(rt, {})]
++    if rts:
++        tasks = sorted(next(iter(T2[rt]["did_s"] for rt in rts)))
++        L.extend([f"### Tier 2 per-task H-a, ms: (A−B) − (A−B of `{base}`)", "",
++                  "| Task | " + " | ".join(f"`{rt}`" for rt in rts) + " |", "|---|" + "---|" * len(rts)])
++        for t in tasks:
++            L.append(f"| {t} | " + " | ".join(neg(None if T2[rt]["did_s"].get(t) is None
++                                                    else T2[rt]["did_s"][t] * 1e3, 0) for rt in rts) + " |")
++        L.append("")
++    L += ["† negative component, reported as measured (not clamped, not used to correct other numbers). "
++          "Tier 2 B still loads the ELF interpreter of exec'd tools (sh, wc, sort) from the rootfs, so H-a there "
++          "is a lower bound.", ""]
++
++
+ if __name__ == "__main__":
+     main()

@@ -18,3 +18,4 @@ prefix follows the order in which the experiments started.
 | 07 | [LLM red-team escape agent — refused](2026-11-30-07-llm-redteam-refusal.md) | **refused** | `blockReason: OTHER`, 3 designs; not bypassed |
 | 08 | [LLM sandbox identification](2026-11-30-08-llm-sandbox-identification.md) | done | 35/35 reports correct; 6 unexplained mid-episode errors |
 | 09 | [Hardened-runc escape-lab ablation & gVisor `--host-uds=open`](2026-12-05-09-escape-lab-hardening.md) | done | cap-drop/seccomp still escaped (`debugfs` + `docker.sock`); `userns-remap` blocked both; gVisor `--host-uds=open` escaped |
+| 10 | [Host-syscall tracing audit & fix (steady-state vs. full lifecycle)](2026-12-05-10-host-syscalls-fix.md) | done | `runc` leak fixed (87→85); full-lifecycle vs. steady-state split captures vCPUs & Gofer |

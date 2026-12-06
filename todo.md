@@ -77,6 +77,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
 - [ ] 🔴 `A 俊安` **Bare-metal re-run.** Every microVM number is inflated by nested virtualization. The claim "our results
   are conservative for microVMs" is reasoned, not measured. Re-run cold start, fileops, and density on a GCE
   bare-metal instance (C3 metal; check pricing first).
+  - **Deferred to Future Work:** requires renting and provisioning a new bare-metal instance; out of scope before the talk.
 - [ ] 🟡 `A 俊安 (gVisor overlay, Kata vCPU) · B 沈言 (docker.sock)` **Configuration sensitivity.**
   - [x] gVisor overlay (A, log 13): the default is `root:self`, not memory-backed. `--overlay2=none` gives runc-level
     seq write; the agent workload does not change. The fair agent baseline is `runc-tmpfs` (gVisor 1.51×).
@@ -86,6 +87,16 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
     concurrent launches are about 10 % faster (6.43 → 5.76 s, n = 2), consistent with host vCPU overcommit.
 - [ ] 🟡 `A 俊安 (re-runs) · C 名緯 (analysis)` **Statistics & noise.** Use more repetitions, a second machine type or region, and report p95 alongside p50
   for the micro and agent suites.
+  - [ ] `A 俊安` (targeted re-runs on `sandbox-lab`, ~50 min): run `--reps 20 --suites network,agent,density` across all
+    7 runtimes (`run_container_bench.py` + `fc_bench.py`), giving `agent` `n = 10` (was 2), `density` `n = 10` (was 2),
+    and `net` `n = 20` (was 5, to check Firecracker's bimodal `http_p99` at 1.1 vs 13.9 ms; or split
+    `--suites network --reps 10` for `net` `n = 10`). Skip already-stable suites (`coldstart` `n = 20`, `exec` `n = 30`,
+    `pip_install`, `sysbench`, `fileops`). Hand off a new `results/raw/<run-id>/` directory (keep `perf-n2s8/` intact)
+    and an experiment log entry for C to integrate.
+  - [ ] `C 名緯` (analysis): report p95 alongside p50 (and P0 bootstrap 95% CIs / IQR) in `analyze.py`, `RESULTS.md`,
+    and the slides.
+  - **Deferred to Future Work:** second machine type or region (still nested virtualization; provisioning a new VM adds
+    high setup cost with little new insight).
 - [ ] 🟢 `C 名緯` **Wording: "blocked at launch" ≠ "contained".** Kata refusing to start under `--privileged` is a usability
   failure, not a demonstrated defense. Keep the two clearly separated in the slides and narration.
 
@@ -100,10 +111,10 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   of steps and the evidence used.
 - [ ] 🔴 `A 俊安` **Realistic agent workload.** The 20 programs each take < 1 s, so startup dominates. Add a full
   SWE-bench-style trace: `git clone`, project `pip install`, build, test suite, and a long-lived session.
+  - **Future Work only** (scope too large before the talk).
 - [ ] 🔴 `A 俊安` **Missing dimensions.**
   - [x] Firecracker snapshot/restore (log 15): spawn → output → exit in 149 ms vs same-session cold start runc 243,
     runsc 232, Firecracker 464 ms. Warm pools (keeping restored VMs ready) are still not done.
-  - Memory density under load instead of idle.
-  - CPU overhead under contention.
-  - GPU access for agents.
+  - Remaining items (**Future Work only**, scope too large before the talk): memory density under load instead of idle;
+    CPU overhead under contention; GPU access for agents; warm-pool scheduling.
 - [ ] 🔴 `B 沈言` **Other sandbox families** as cheap baselines: nsjail / bubblewrap / Landlock, and WebAssembly runtimes.

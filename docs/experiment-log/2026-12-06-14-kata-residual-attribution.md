@@ -339,6 +339,8 @@ were made after the external review and were applied identically to every runtim
 
 ## Decision / follow-ups
 
+> **Superseded in part by [Log 16](2026-12-07-16-full-relocation-and-pinning.md):** with a chroot that also moves `/bin/sh`, the tools' ELF interpreter and `/etc` to guest tmpfs, the rootfs explains about three-quarters of the gap (19 tasks without `env_and_proc`: 1.52× → 1.10×, log share 0.77); `gzip_tar`'s unexplained part is rootfs too; pinning each task to one CPU takes the rest to 1.02× (cross-vCPU wakeups, log share 0.19).
+
 - **Attribution of the Log 13 remainder (`todo.md` P1):**
   - Rootfs loading over virtio-fs (H-a) is confirmed per process: on guest tmpfs a Kata process starts as fast as a
     runc one.

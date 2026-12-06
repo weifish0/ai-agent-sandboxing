@@ -38,7 +38,10 @@ VARIANTS = {
     "kata-clh-tmpfs": ("kata-clh", TMPFS),
     "runc-hostvol": ("runc", BLKVOL),
     "kata-clh-blkvol": ("kata-clh", BLKVOL),
+    "kata-clh-fs-always-tmpfs": ("kata-clh-fs-always", TMPFS),
+    "kata-dragonball-tmpfs": ("kata-dragonball", TMPFS),
 }
+PROBE = pathlib.Path(__file__).resolve().parent / "workloads" / "residual_probe.py"  # fed over stdin
 
 
 def rt_args(label: str) -> list[str]:
@@ -46,8 +49,8 @@ def rt_args(label: str) -> list[str]:
     return ["--runtime", rt, *extra]
 
 
-def sh(cmd: list[str], check=True, timeout=600) -> subprocess.CompletedProcess:
-    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout)
+def sh(cmd: list[str], check=True, timeout=600, input: str | None = None) -> subprocess.CompletedProcess:
+    return subprocess.run(cmd, capture_output=True, text=True, check=check, timeout=timeout, input=input)
 
 
 class Out:
@@ -70,8 +73,9 @@ def rm(cid: str) -> None:
     sh(["docker", "rm", "-f", cid], check=False)
 
 
-def dexec(cid: str, *cmd: str, timeout=600) -> str:
-    return sh(["docker", "exec", cid, *cmd], timeout=timeout).stdout
+def dexec(cid: str, *cmd: str, timeout=600, input: str | None = None) -> str:
+    return sh(["docker", "exec", *(["-i"] if input is not None else []), cid, *cmd],
+              timeout=timeout, input=input).stdout
 
 
 def last_json(text: str) -> dict:
@@ -195,6 +199,47 @@ def suite_agent(out: Out, reps: int) -> None:
             rm(cid)
 
 
+def _err(e: Exception) -> str:
+    return (getattr(e, "stderr", None) or str(e))[-500:]
+
+
+def suite_residual(out: Out, reps: int) -> None:
+    """Attribute the Kata residual (H-a rootfs loading, H-b cross-vCPU wakeups) inside one warm sandbox.
+
+    workloads/residual_probe.py builds /tmp/mini once, then tier1 (chroot A=/ vs B=/tmp/mini) runs every
+    rep and tier2 (20 agent tasks, rootfs python3 vs mini python3) every second rep, like suite_agent.
+    """
+    src = PROBE.read_text()
+
+    def probe(cid: str, *args: str, timeout: int) -> dict:
+        return last_json(dexec(cid, "python3", "-", *args, input=src, timeout=timeout))
+    for rt in RUNTIMES:
+        cid = start(rt)
+        try:
+            try:
+                out.write("residual_setup", {"runtime": rt, **probe(cid, "--mode", "setup", timeout=900)})
+            except Exception as e:  # noqa: BLE001 - without the mini root neither tier means anything
+                out.write("residual_setup", {"runtime": rt, "error": _err(e)})
+                continue
+            for rep in range(reps):
+                try:
+                    res = probe(cid, "--mode", "tier1", "--rep", str(rep), timeout=1800)
+                except Exception as e:  # noqa: BLE001 - record the failure, keep going
+                    res = {"error": _err(e)}
+                out.write("residual", {"runtime": rt, "rep": rep, **res})
+            for rep in range(max(1, reps // 2)):
+                try:
+                    res = probe(cid, "--mode", "tier2", "--rep", str(rep), timeout=3600)
+                except Exception as e:  # noqa: BLE001
+                    out.write("residual_agent", {"runtime": rt, "rep": rep, "error": _err(e)})
+                    continue
+                for r in res.pop("records"):
+                    out.write("residual_agent", {"runtime": rt, "rep": rep, **r,
+                                                 "prefix_B": res["prefix_B"], "outside_maps_B": res["outside_maps_B"]})
+        finally:
+            rm(cid)
+
+
 def mem_available_kib() -> int:
     for line in open("/proc/meminfo"):
         if line.startswith("MemAvailable"):
@@ -248,7 +293,7 @@ def suite_security(out: Out, reps: int) -> None:
 
 SUITES = {"coldstart": suite_coldstart, "exec": suite_exec, "micro": suite_micro,
           "network": suite_network, "agent": suite_agent, "density": suite_density,
-          "security": suite_security}
+          "security": suite_security, "residual": suite_residual}
 
 
 def host_specs() -> dict:
@@ -273,7 +318,7 @@ def host_specs() -> dict:
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--out", required=True)
-    ap.add_argument("--suites", default=",".join(SUITES))
+    ap.add_argument("--suites", default=",".join(s for s in SUITES if s != "residual"))  # residual: opt-in
     ap.add_argument("--reps", type=int, default=5)
     ap.add_argument("--runtimes", default=",".join(RUNTIMES))
     a = ap.parse_args()
@@ -285,7 +330,8 @@ def main() -> None:
         host = out.root / f"host-{a.suites.replace(',', '+')}-{int(time.time())}.json"
     host.write_text(json.dumps(host_specs(), indent=2))
     reps = {"coldstart": a.reps * 4, "exec": a.reps * 6, "micro": a.reps, "network": a.reps,
-            "agent": max(1, a.reps // 2), "density": max(1, a.reps // 2), "security": 1}
+            "agent": max(1, a.reps // 2), "density": max(1, a.reps // 2), "security": 1,
+            "residual": a.reps}
     for name in a.suites.split(","):
         print(f"=== {name}", flush=True)
         SUITES[name](out, reps[name])

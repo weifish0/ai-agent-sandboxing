@@ -130,7 +130,7 @@
 >
 > 幾何平均 slowdown：**Firecracker 1.00×** 打平 `runc`，**gVisor 1.30×**，**Kata 2.0–2.7×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **5.5×**），Kata 怕小檔（`small_files` **10.0×**），純運算則全數接近 1.0×。
 >
-> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距這次還沒拆開，最突出的是開行程的 `subprocess_pipeline`（約 **7×**）。
+> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距約三分之二來自 rootfs 仍走 `virtio-fs`（Log 14，tmpfs 版），包括約 **7×** 的 `subprocess_pipeline`。
 >
 > 接著請沈言報告安全性與逃逸結果。
 
@@ -212,7 +212,7 @@
 - **Q：為什麼 Kata 慢這麼多？你們怎麼確定是 `virtio-fs` 而不是 VM 本身？**
   - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載 `1.00×`（Log 13 重跑一輪為 `1.12×`，仍在 ±20% 內）；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。我們也做了單變因驗證（Log 13）：VMM、guest kernel、kata-agent 都不變，只把 `/work`、`/tmp` 換成 `virtio-blk` ext4（Kata direct volume），建小檔就從 `360 µs` 降到 `21 µs`、`small_files` 從 `9.9×` 降到 `0.88×`；換成 guest tmpfs 則是 `15 µs`、`0.75×`。只把 `virtio-fs` cache 改成 `always` 沒有幫助；DAX 在 Kata 4.4 runtime-rs 不會真的開啟（guest 回報 `No cache capability`）。
 - **Q：換掉儲存之後 Kata 還慢多少？是 VM 本身嗎？**
-  - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距來自 rootfs 的 virtio-fs 還是 nested virt，這次沒有分開，列為後續工作。
+  - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距我們在 Log 14 拆開了（tmpfs 版）：同一個沙箱裡，把 `python3`、函式庫和 shell 工具複製到 guest tmpfs 再跑，Kata 的行程啟動就和 runc 一樣快（在 rootfs 上 `python3` 啟動多 `17.7 ms`、import 12 個模組多 `104 ms`，換到 tmpfs 後只差約 `1 ms`）。agent 負載的 20 個任務從 `1.60×` 降到 `1.26×`，但這只是下限：`subprocess_pipeline` 用 `shell=True`，固定執行 rootfs 上的 `/bin/sh`，自己傳的 env 又拿掉了 `LD_LIBRARY_PATH`，所以這個條件搬不動它。排除它之後，其餘 19 個任務從 `1.48×` 降到 `1.15×`，以對數計約三分之二來自 rootfs；`subprocess_pipeline` 每個指令多 `8.5 ms`，和 Tier 1 用 chroot 量到的 shell rootfs 成本（`8.5–9.2 ms`）吻合，所以它的差距也是 rootfs。`gzip_tar`（`2.05×`）部分來自 rootfs（tarfile 會查 `/etc/passwd`、`/etc/group`；`cache=always` 讓它少 `72 ms`），其餘約 `176 ms` 目前無法解釋。thread／IPC 類任務（`threads_queue`、`socket_echo`、`multiprocessing_primes`）對應到跨 vCPU 喚醒，每次來回多 `25.7 µs`（同一顆 vCPU 上沒有額外成本），但佔多少還沒量化。page fault 不是原因（`mmap_touch` 在 Kata 反而比較快）。實務上把工作目錄移出 virtio-fs，再把 `virtio_fs_cache` 設成 `always`，就能降到 `1.35×`。
 - **Q：Kata guest 看到 3 顆 vCPU，其他只有 2 顆，比較公平嗎？**
   - 第 3 顆來自 `overhead_vcpus = 0.2` 進位。我們設成 `0` 讓 guest 只看到 2 顆重測：單一沙箱的建小檔、agent、冷啟動、記憶體都沒有差異；但同時啟動 10 個沙箱快了約 10%（`6.43` → `5.76 s`，n=2），符合 10 台 VM 要的 vCPU 從 30 顆降到 20 顆、而 host 只有 8 vCPU 的超賣程度。
 - **Q：Nested virtualization 對 MicroVM 數據影響有多大？**

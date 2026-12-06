@@ -18,6 +18,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - H5 predicted Firecracker would add < 5 MiB per VM; we measured 78 MiB per idle sandbox (guest memory touched at boot).
 
   Add a full H1–H7 verdict table to `results/RESULTS.md` and the deck.
+  - A-side inputs: H6 → log 14.
 - [ ] 🟢 `C 名緯` **Label Firecracker's measurement differences on the slides.** Its cold start is VMM spawn → exit
   (no containerd/image setup, unlike `docker run`), it runs without the jailer, and it is absent from the escape lab.
   The headline table puts it side by side with the others without saying this.
@@ -34,11 +35,21 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - virtio-fs DAX: **not supported** by Kata 4.4 runtime-rs (guest reports `No cache capability`).
   - virtio-fs cache: only `always` was measured (no help for metadata); `never` was not tested.
   - Re-measure `fileops` and the agent workload: done (log 13).
-- [ ] 🟡 `A 俊安` **Attribute the residual Kata agent gap.** After the storage fix, Kata is still 1.63× `runc-hostvol`
+- [x] 🟡 `A 俊安` **Attribute the residual Kata agent gap.** After the storage fix, Kata is still 1.63× `runc-hostvol`
   (blkvol) and 1.57× `runc-tmpfs` (tmpfs); `subprocess_pipeline` is about 7×, and many short tasks sit around 2×.
   Separate the rootfs virtio-fs share (interpreter and library loads) from nested-virtualization cost (EPT, VM exits),
   e.g. with a block-device rootfs or a bare-metal re-run. Also note that blkvol made `file_append_fsync` slower
   (0.44 → 0.74 s).
+  - **Answered (log 14), tmpfs variants only (blkvol not re-attributed):** loading from the virtio-fs rootfs explains
+    about two-thirds. With python3, its libraries and the shell tools copied to guest tmpfs, a Kata process starts as
+    fast as a runc one, and the agent geomean drops from 1.48× to 1.15× `runc-tmpfs` on the 19 tasks other than
+    `subprocess_pipeline` (20 tasks: 1.60× → 1.26×, a lower bound). `subprocess_pipeline` could not be relocated
+    (`shell=True` runs the rootfs `/bin/sh`), but its per-command gap (8.51 ms) matches tier 1's rootfs cost
+    (8.52–9.16 ms). `gzip_tar` (2.05×) is partly rootfs (`/etc` lookups); about 176 ms is unexplained. Page faults
+    are ruled out (`mmap_touch` is faster in Kata).
+  - Left for Future Work: cross-vCPU wakeups (+25.7 µs per round trip) are the unquantified candidate for the
+    thread/IPC tasks; the unexplained part of `gzip_tar`; re-attribution on blkvol; a block rootfs (devmapper) to
+    remove the rest of the rootfs cost; the blkvol `file_append_fsync` slowdown is unchanged.
 - [ ] 🟡 `B 沈言` **Test a real kernel CVE, not just misconfigurations.** The core claim ("a separate kernel protects you")
   is never tested directly. In a disposable lab VM, boot a known-vulnerable kernel (e.g. Dirty Pipe,
   CVE-2022-0847, 5.8 ≤ kernel < 5.16.11) and run the public PoC that overwrites a read-only host file:

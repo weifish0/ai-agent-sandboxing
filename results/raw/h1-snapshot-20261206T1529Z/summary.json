@@ -1,0 +1,125 @@
+{
+ "run": "h1-snapshot-20261206T1529Z",
+ "generated_by": "python results/analysis/snapshot_summary.py results/raw/h1-snapshot-20261206T1529Z",
+ "p95_method": "linear interpolation between closest ranks (results/analysis/analyze.py q())",
+ "snapshot_create": {
+  "ok": true,
+  "ready_ms": 384.70015200005037,
+  "pause_ms": 0.8504269999320968,
+  "create_ms": 8447.70672200002,
+  "vmstate_bytes": 24665,
+  "mem_bytes": 2147483648
+ },
+ "snapshot_create_attempts": 1,
+ "snapshot_restore_ok": "20/20",
+ "snapshot_load_ms": {
+  "median": 5.931,
+  "p25": 5.601,
+  "p75": 6.145,
+  "p95": 7.014,
+  "n": 20,
+  "min": 5.175,
+  "max": 7.364
+ },
+ "snapshot_restore_to_output_ms": {
+  "median": 113.095,
+  "p25": 111.539,
+  "p75": 115.119,
+  "p95": 119.857,
+  "n": 20,
+  "min": 108.146,
+  "max": 122.801
+ },
+ "snapshot_total_ms": {
+  "median": 149.335,
+  "p25": 147.337,
+  "p75": 150.863,
+  "p95": 156.735,
+  "n": 20,
+  "min": 143.669,
+  "max": 158.789
+ },
+ "coldstart_ms": {
+  "firecracker/python_print": {
+   "median": 464.36,
+   "p25": 455.434,
+   "p75": 469.508,
+   "p95": 479.204,
+   "n": 20,
+   "min": 451.203,
+   "max": 481.879
+  },
+  "firecracker/alpine_true": {
+   "median": 413.224,
+   "p25": 406.36,
+   "p75": 421.865,
+   "p95": 431.766,
+   "n": 20,
+   "min": 399.942,
+   "max": 449.119
+  },
+  "runc/python_print": {
+   "median": 242.735,
+   "p25": 238.906,
+   "p75": 245.476,
+   "p95": 257.535,
+   "n": 20,
+   "min": 231.918,
+   "max": 259.201
+  },
+  "runc/alpine_true": {
+   "median": 233.228,
+   "p25": 227.235,
+   "p75": 238.346,
+   "p95": 252.926,
+   "n": 20,
+   "min": 220.661,
+   "max": 269.515
+  },
+  "runsc/python_print": {
+   "median": 232.081,
+   "p25": 229.667,
+   "p75": 239.017,
+   "p95": 246.072,
+   "n": 20,
+   "min": 221.28,
+   "max": 248.931
+  },
+  "runsc/alpine_true": {
+   "median": 215.795,
+   "p25": 209.933,
+   "p75": 221.342,
+   "p95": 227.485,
+   "n": 20,
+   "min": 203.17,
+   "max": 229.434
+  },
+  "firecracker/python_print ready_ms (spawn->userspace)": {
+   "median": 370.709,
+   "p25": 366.992,
+   "p75": 373.925,
+   "p95": 380.64,
+   "n": 20,
+   "min": 360.336,
+   "max": 384.144
+  },
+  "firecracker/alpine_true ready_ms (spawn->userspace)": {
+   "median": 371.784,
+   "p25": 368.404,
+   "p75": 382.547,
+   "p95": 387.426,
+   "n": 20,
+   "min": 363.199,
+   "max": 394.112
+  }
+ },
+ "coldstart_ok": {
+  "firecracker/python_print": "20/20",
+  "firecracker/alpine_true": "20/20",
+  "runc/python_print": "20/20",
+  "runc/alpine_true": "20/20",
+  "runsc/python_print": "20/20",
+  "runsc/alpine_true": "20/20"
+ },
+ "note": "Same session. Snapshot = Full snapshot, File mem backend (mmap), warm guest page cache, no jailer, no network; t0 = firecracker spawn. Firecracker coldstart is spawn->exit without containerd; runc/runsc are `docker run --rm`."
+}

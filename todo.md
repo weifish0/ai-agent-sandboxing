@@ -18,7 +18,7 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - H5 predicted Firecracker would add < 5 MiB per VM; we measured 78 MiB per idle sandbox (guest memory touched at boot).
 
   Add a full H1–H7 verdict table to `results/RESULTS.md` and the deck.
-  - A-side inputs: H6 → log 14.
+  - A-side inputs: H1 → log 15, H6 → log 14.
 - [ ] 🟢 `C 名緯` **Label Firecracker's measurement differences on the slides.** Its cold start is VMM spawn → exit
   (no containerd/image setup, unlike `docker run`), it runs without the jailer, and it is absent from the escape lab.
   The headline table puts it side by side with the others without saying this.
@@ -101,7 +101,8 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
 - [ ] 🔴 `A 俊安` **Realistic agent workload.** The 20 programs each take < 1 s, so startup dominates. Add a full
   SWE-bench-style trace: `git clone`, project `pip install`, build, test suite, and a long-lived session.
 - [ ] 🔴 `A 俊安` **Missing dimensions.**
-  - Firecracker snapshot/restore and warm pools: the production answer to cold start.
+  - [x] Firecracker snapshot/restore (log 15): spawn → output → exit in 149 ms vs same-session cold start runc 243,
+    runsc 232, Firecracker 464 ms. Warm pools (keeping restored VMs ready) are still not done.
   - Memory density under load instead of idle.
   - CPU overhead under contention.
   - GPU access for agents.

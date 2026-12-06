@@ -202,7 +202,7 @@
 
 ### Slide 16 · 15 Limitations & Conclusion（`9:35–10:00`）
 
-> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **40/40 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt、未測 snapshot restore 與安全過濾，皆列於未來工作。完整程式碼與數據都在 GitHub，謝謝大家！
+> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **40/40 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與安全過濾，皆列於未來工作；snapshot restore 補測為 149 ms，細節見 Q&A。完整程式碼與數據都在 GitHub，謝謝大家！
 
 ---
 
@@ -222,6 +222,8 @@
 - **Q：為什麼 gVisor 的 sequential write（`3,346 MiB/s`）比 `runc`（`278 MiB/s`）快這麼多？**
   - gVisor 預設 `--overlay2=root:self`：寫入落在 overlay 上層，由 host 上的一個檔案支撐，不走 `runc` 測到的磁碟路徑。我們實測（Log 13）：`root:self` 是 `3,618 MiB/s`，`root:memory` 是 `6,024`，`none`（直接經 gofer 寫 rootfs）是 `273`，和 `runc` 的 `277` 相同。
   - 另外 runsc 的 `/tmp` 是 tmpfs，而 agent 程式寫 `/tmp`。給 runc 同樣的 tmpfs `/tmp`（`0.88×`）來比，gVisor 是 `1.51×`，不是 `1.33×`。
+- **Q：Firecracker snapshot 有多快？**
+  - 我們在同一個 session 量了（Log 15）：Full snapshot 加 File 記憶體 backend，從啟動 VMM、載入 snapshot、執行 `print('hi')` 到結束只要 `149 ms`（p95 `157 ms`）；同一個 session 的冷啟動是 runc `243 ms`、gVisor `232 ms`、Firecracker 冷開機 `464 ms`。所以 H1 的後半「snapshot restore 約 150 ms，不輸容器冷啟動」成立。但這是 warm pool 的情境：snapshot 裡是已經開好機的 guest，沒有 jailer、沒有網路，記憶體檔很可能還在 host page cache 裡；容器的冷啟動則包含 containerd 和 image 的準備。
 
 ### Workstream B · 沈言（安全性與逃逸）
 - **Q：Kata 在 `--privileged` 下顯示 `refused to start`，這算不算防禦成功？**

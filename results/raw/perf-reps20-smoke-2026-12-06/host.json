@@ -1,0 +1,32 @@
+{
+  "cpu": "Intel(R) Xeon(R) CPU @ 2.60GHz CPU @ 2.0GHz",
+  "nproc": 8,
+  "mem_total": "32858320 kB",
+  "os": "Ubuntu 24.04.5 LTS",
+  "kernel": "7.0.0-1018-gcp",
+  "docker": "29.10.1",
+  "runsc": "runsc version release-20261123.2",
+  "kata": "Kata Containers containerd shim (Rust): id: io.containerd.kata.v2, version: 4.4.0, commit: 3fa2b14eec026be731b345ca955eed4cdc74db26",
+  "cloud_hypervisor": "cloud-hypervisor v54.1",
+  "qemu": "QEMU emulator version 11.1.3 (kata-static)",
+  "firecracker": "Firecracker v1.18.0",
+  "gce_machine_type": "n2-standard-8",
+  "nested_virtualization": true,
+  "limits": [
+    "--cpus",
+    "2",
+    "--memory",
+    "2g"
+  ],
+  "runtimes": [
+    "runc",
+    "runsc",
+    "runsc-kvm",
+    "kata-clh",
+    "kata-qemu",
+    "kata-dragonball"
+  ],
+  "variants": {},
+  "docker_runtimes": "{\"io.containerd.runc.v2\":{\"path\":\"runc\"},\"kata-clh\":{},\"kata-dragonball\":{},\"kata-fc\":{},\"kata-qemu\":{},\"runc\":{\"path\":\"runc\"},\"runsc\":{\"path\":\"/usr/bin/runsc\"},\"runsc-kvm\":{\"path\":\"/usr/bin/runsc\",\"runtimeArgs\":[\"--platform=kvm\"]}}",
+  "git_commit": "b8bf24b6f451f5204c536410cd00d10bf8ecdb00"
+}

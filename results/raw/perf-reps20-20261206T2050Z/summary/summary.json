@@ -394,6 +394,7 @@
  },
  "agent": {
   "timing_rows": "ok=True only",
+  "tasks": 20,
   "by_runtime": {
    "runc": {
     "pass": 200,
@@ -401,6 +402,7 @@
     "total_s": 12.579,
     "geomean_slowdown_vs_runc": 1.0,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.14,
@@ -590,6 +592,7 @@
     "total_s": 15.258,
     "geomean_slowdown_vs_runc": 1.307,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.171,
@@ -779,6 +782,7 @@
     "total_s": 18.705,
     "geomean_slowdown_vs_runc": 1.769,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.272,
@@ -968,6 +972,7 @@
     "total_s": 22.53,
     "geomean_slowdown_vs_runc": 2.073,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.205,
@@ -1157,6 +1162,7 @@
     "total_s": 22.443,
     "geomean_slowdown_vs_runc": 2.033,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.2,
@@ -1346,6 +1352,7 @@
     "total_s": 40.424,
     "geomean_slowdown_vs_runc": 2.59,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.228,
@@ -1535,6 +1542,7 @@
     "total_s": 13.939,
     "geomean_slowdown_vs_runc": 1.112,
     "n_tasks_in_geomean": 20,
+    "missing_tasks": [],
     "per_task_s": {
      "asyncio_tasks": {
       "median": 0.218,
@@ -1717,6 +1725,36 @@
       "max": 0.088
      }
     }
+   }
+  },
+  "by_rep_group": {
+   "note": "Docker runtimes run all reps in one container (rep 0 cold, reps >= 1 warm); Firecracker boots a fresh VM and disk per rep (all cold). all_vs_runc_rep0 compares every rep against runc's cold rep 0, which is like for like only for Firecracker.",
+   "rep0_vs_runc_rep0": {
+    "runc": 1.0,
+    "runsc": 1.245,
+    "runsc-kvm": 1.733,
+    "kata-clh": 2.028,
+    "kata-qemu": 1.973,
+    "kata-dragonball": 2.565,
+    "firecracker": 1.036
+   },
+   "rep1plus_vs_runc_rep1plus": {
+    "runc": 1.0,
+    "runsc": 1.307,
+    "runsc-kvm": 1.763,
+    "kata-clh": 2.07,
+    "kata-qemu": 2.025,
+    "kata-dragonball": 2.587,
+    "firecracker": 1.11
+   },
+   "all_vs_runc_rep0": {
+    "runc": 0.91,
+    "runsc": 1.189,
+    "runsc-kvm": 1.61,
+    "kata-clh": 1.886,
+    "kata-qemu": 1.849,
+    "kata-dragonball": 2.357,
+    "firecracker": 1.012
    }
   },
   "failures": []
@@ -2142,6 +2180,7 @@
   },
   "agent": {
    "timing_rows": "ok=True only",
+   "tasks": 20,
    "by_runtime": {
     "runc": {
      "pass": 40,
@@ -2149,6 +2188,7 @@
      "total_s": 13.462,
      "geomean_slowdown_vs_runc": 1.0,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.199,
@@ -2338,6 +2378,7 @@
      "total_s": 16.567,
      "geomean_slowdown_vs_runc": 1.304,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.236,
@@ -2527,6 +2568,7 @@
      "total_s": 19.399,
      "geomean_slowdown_vs_runc": 1.65,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.336,
@@ -2716,6 +2758,7 @@
      "total_s": 25.028,
      "geomean_slowdown_vs_runc": 2.086,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.296,
@@ -2905,6 +2948,7 @@
      "total_s": 25.16,
      "geomean_slowdown_vs_runc": 2.032,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.282,
@@ -3094,6 +3138,7 @@
      "total_s": 46.088,
      "geomean_slowdown_vs_runc": 2.667,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.36,
@@ -3283,6 +3328,7 @@
      "total_s": 14.193,
      "geomean_slowdown_vs_runc": 1.0,
      "n_tasks_in_geomean": 20,
+     "missing_tasks": [],
      "per_task_s": {
       "asyncio_tasks": {
        "median": 0.228,
@@ -3465,6 +3511,36 @@
        "max": 0.087
       }
      }
+    }
+   },
+   "by_rep_group": {
+    "note": "Docker runtimes run all reps in one container (rep 0 cold, reps >= 1 warm); Firecracker boots a fresh VM and disk per rep (all cold). all_vs_runc_rep0 compares every rep against runc's cold rep 0, which is like for like only for Firecracker.",
+    "rep0_vs_runc_rep0": {
+     "runc": 1.0,
+     "runsc": 1.286,
+     "runsc-kvm": 1.659,
+     "kata-clh": 2.092,
+     "kata-qemu": 2.093,
+     "kata-dragonball": 2.777,
+     "firecracker": 0.987
+    },
+    "rep1plus_vs_runc_rep1plus": {
+     "runc": 1.0,
+     "runsc": 1.329,
+     "runsc-kvm": 1.652,
+     "kata-clh": 2.082,
+     "kata-qemu": 1.976,
+     "kata-dragonball": 2.55,
+     "firecracker": 1.019
+    },
+    "all_vs_runc_rep0": {
+     "runc": 0.972,
+     "runsc": 1.268,
+     "runsc-kvm": 1.604,
+     "kata-clh": 2.028,
+     "kata-qemu": 1.975,
+     "kata-dragonball": 2.592,
+     "firecracker": 0.972
     }
    },
    "failures": []

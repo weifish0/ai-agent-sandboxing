@@ -95,8 +95,9 @@ Legend: 🟢 no new VM time (analysis/slides only) · 🟡 needs a few VM-hours 
   - [x] `A 俊安` (targeted re-runs on `sandbox-lab`, log 17): `--reps 20 --suites network,agent,density` across all
     7 runtimes → `results/raw/perf-reps20-20261206T2050Z/` (`agent` n = 10, `density` n = 10, `net` n = 20; 1,400/1,400
     PASS; `perf-n2s8/` untouched). Summary: `summary/SUMMARY.md` (`results/analysis/reps_summary.py`). Changed claims for
-    C to sync: Firecracker agent 1.00× → 1.11×; Kata `http_p99` 13–14 ms holds only in the first ~40 s of a sandbox
-    (then ≈ 1 ms), while Firecracker's p99 is bimodal (11/20 reps at 12–16 ms); see log 17 "For C".
+    C to sync: Firecracker agent 1.00× → 1.11× vs a warm, reused runc container, but 1.04× cold vs cold (harness
+    asymmetry, log 17 §1); Kata `http_p99` 13–14 ms holds only in a container's early reps (about the first 40–50 s,
+    then ≈ 1 ms), while Firecracker's p99 is bimodal (11/20 reps at 12–16 ms); see log 17 "For C".
   - [ ] `C 名緯` (analysis): report p95 alongside p50 (and P0 bootstrap 95% CIs / IQR) in `analyze.py`, `RESULTS.md`,
     and the slides.
   - **Deferred to Future Work:** second machine type or region (still nested virtualization; provisioning a new VM adds

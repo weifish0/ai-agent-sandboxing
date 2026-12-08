@@ -101,40 +101,6 @@
   </div>
 </section>
 
-<!-- 4b · Platform & cost ------------------------------------------------- -->
-<!-- Cost figures: GCP billing console, 2026-11-01 to 2026-12-07 (see docs/cost.md). -->
-<section class="slide" data-sec="3 · 方法 · 實驗平台與花費">
-  <h2>兩台 GCE VM，九天花掉 NT$1,891</h2>
-  <div class="two" style="grid-template-columns:1fr 1.05fr">
-    <div class="col">
-      <div class="codecap">environments/gcp/create-vm.sh</div>
-<pre class="code">gcloud compute instances create sandbox-lab \
-  --zone=asia-east1-b \
-  --machine-type=n2-standard-8 \
-  <b>--enable-nested-virtualization</b> \
-  --image-family=ubuntu-2404-lts-amd64 \
-  --boot-disk-size=100GB --boot-disk-type=pd-ssd</pre>
-      <ol class="steps">
-        <li><code>setup-host.sh</code> 裝好 Docker、gVisor、Kata、Firecracker</li>
-        <li><b>sandbox-lab</b> 只跑效能；<b>sandbox-lab-2</b> 跑安全與 LLM</li>
-        <li>用完就 <code>gcloud compute instances stop</code></li>
-      </ol>
-      <div class="credit">
-        <div class="credit-bar"><span style="width:19.84%"></span></div>
-        <div class="credit-legend"><span>已用 NT$1,891（20%）</span><span>GCP 新帳號試用金 NT$9,534</span></div>
-      </div>
-    </div>
-    <div class="col">
-      <figure>
-        <img src="assets/gcp-billing.png" style="height:500px;width:auto;align-self:flex-start" alt="GCP billing console: NT$1,891.37 spent from NT$9,534 free-trial credit">
-        <figcaption class="muted" style="font-size:19px">GCP Billing 主控台（灰色長條為預估費用）</figcaption>
-      </figure>
-      <p class="thanks-gcp">本專案由 <b>GCP 新手禮包</b>全額贊助。<br>一台 VM 開一小時約 NT$12，比一杯手搖飲便宜。</p>
-    </div>
-  </div>
-  <div class="cite">費用：2026/11/1 – 12/7，新台幣；Compute Engine NT$1,883.48、Networking NT$7.89（docs/cost.md）。</div>
-</section>
-
 <!-- 5 · Cold start -------------------------------------------------------- -->
 <section class="slide" data-sec="4 · 效能 · 啟動">
   <h2>gVisor 啟動跟 runc 一樣快，Kata 慢一個數量級</h2>
@@ -315,8 +281,42 @@
   <div class="cite">每個 prompt、模型版本與 token 用量：agent/tasks/tasks.jsonl、results/raw/、docs/ai-usage.md。投影片上的數字都由 results/summary.json 產生。</div>
 </section>
 
-<!-- 16 · Limitations & conclusion ------------------------------------------ -->
-<section class="slide" data-sec="15 · 結論">
+<!-- 16 · Platform & cost ------------------------------------------------- -->
+<!-- Cost figures: GCP billing console, 2026-11-01 to 2026-12-07 (see docs/cost.md). -->
+<section class="slide" data-sec="15 · 實驗平台與花費">
+  <h2>兩台 GCE VM，九天花掉 NT$1,891</h2>
+  <div class="two" style="grid-template-columns:1fr 1.05fr">
+    <div class="col">
+      <div class="codecap">environments/gcp/create-vm.sh</div>
+<pre class="code">gcloud compute instances create sandbox-lab \
+  --zone=asia-east1-b \
+  --machine-type=n2-standard-8 \
+  <b>--enable-nested-virtualization</b> \
+  --image-family=ubuntu-2404-lts-amd64 \
+  --boot-disk-size=100GB --boot-disk-type=pd-ssd</pre>
+      <ol class="steps">
+        <li><code>setup-host.sh</code> 裝好 Docker、gVisor、Kata、Firecracker</li>
+        <li><b>sandbox-lab</b> 只跑效能；<b>sandbox-lab-2</b> 跑安全與 LLM</li>
+        <li>用完就 <code>gcloud compute instances stop</code></li>
+      </ol>
+      <div class="credit">
+        <div class="credit-bar"><span style="width:19.84%"></span></div>
+        <div class="credit-legend"><span>已用 NT$1,891（20%）</span><span>GCP 新帳號試用金 NT$9,534</span></div>
+      </div>
+    </div>
+    <div class="col">
+      <figure>
+        <img src="assets/gcp-billing.png" style="height:500px;width:auto;align-self:flex-start" alt="GCP billing console: NT$1,891.37 spent from NT$9,534 free-trial credit">
+        <figcaption class="muted" style="font-size:19px">GCP Billing 主控台（灰色長條為預估費用）</figcaption>
+      </figure>
+      <p class="thanks-gcp">本專案由 <b>GCP 新手禮包</b>全額贊助。<br>一台 VM 開一小時約 NT$12，比一杯手搖飲便宜。</p>
+    </div>
+  </div>
+  <div class="cite">費用：2026/11/1 – 12/7，新台幣；Compute Engine NT$1,883.48、Networking NT$7.89（docs/cost.md）。</div>
+</section>
+
+<!-- 17 · Limitations & conclusion ------------------------------------------ -->
+<section class="slide" data-sec="16 · 結論">
   <h2>結論</h2>
   <ol class="lessons">
     <li><span>隔離強度與效能不是同一條軸：<b class="t-gvisor">gVisor</b> 付 syscall 攔截稅，<b class="t-microvm">Kata</b> 付開機與 virtio-fs 稅，<b class="t-microvm">Firecracker</b> + virtio-blk 執行期接近 runc。</span></li>

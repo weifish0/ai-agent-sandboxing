@@ -7,42 +7,42 @@
 
 ## 時間與講者總表
 
-以正常口說語速約 **240–250 字／分鐘**（含英文專有名詞折算）估算，全文口說內容控制在 **9 分 30 秒至 10 分鐘**內，留有換手與換頁緩衝。
+以正常口說語速約 **240–250 字／分鐘**（含英文專有名詞折算）估算，全文口說內容控制在 **9 分鐘至 9 分 30 秒**內，留有換手與換頁緩衝。
 
 | 時段 | 時長 | 講者（Workstream） | 對應投影片 | 主題 |
 | --- | --- | --- | --- | --- |
-| `0:00–2:30` | 2:30 | **鄭名緯**（113000125 · C） | Slide 1–2 | 開場、動機、SandboxEscapeBench、產業分歧與研究問題 |
-| `2:30–3:30` | 1:00 | **沈言**（114062306 · B） | Slide 3 | 三種隔離邊界（Container / gVisor / MicroVM）與業界現況 |
-| `3:30–6:00` | 2:30 | **柯俊安**（112062313 · A） | Slide 4–10 | 實驗設計、實驗平台與花費、冷啟動、Syscall、I/O、網路密度、20 支 AI Agent 負載 |
-| `6:00–8:00` | 2:00 | **沈言**（114062306 · B） | Slide 11–12 | 攻擊面分析（沙箱內 vs. Host bpftrace）、錯誤設定逃逸實驗室 |
-| `8:00–10:00` | 2:00 | **鄭名緯**（113000125 · C） | Slide 13–17 | LLM 實驗與拒答、文獻對照、選型指南、AI 使用與驗證、結論與限制 |
+| `0:00–2:00` | 2:00 | **鄭名緯**（113000125 · C） | Slide 1–2 | 開場、動機、SandboxEscapeBench、產業分歧與研究問題 |
+| `2:00–3:00` | 1:00 | **沈言**（114062306 · B） | Slide 3 | 三種隔離邊界（Container / gVisor / MicroVM）與業界現況 |
+| `3:00–5:40` | 2:40 | **柯俊安**（112062313 · A） | Slide 4–9 | 實驗設計、冷啟動、Syscall、I/O、網路密度、20 支 AI Agent 負載 |
+| `5:40–7:40` | 2:00 | **沈言**（114062306 · B） | Slide 10–11 | 攻擊面分析（沙箱內 vs. Host bpftrace）、錯誤設定逃逸實驗室 |
+| `7:40–10:00` | 2:20 | **鄭名緯**（113000125 · C） | Slide 12–17 | LLM 實驗與拒答、文獻對照、選型指南、AI 使用、實驗平台與花費、結論 |
 
 ---
 
-## 第一段：開場、動機與研究問題（`0:00–2:30`）
+## 第一段：開場、動機與研究問題（`0:00–2:00`）
 
 **講者**：鄭名緯（Workstream C）  
 **投影片**：Slide 1–2
 
 ### Slide 1 · Title（`0:00–0:30`）
 
-> 老師、助教、各位同學大家好，我們是這組的報告團隊，成員有沈言、柯俊安，和我鄭名緯。
+> 老師、助教、各位同學大家好，我們組員有沈言、柯俊安，還有我鄭名緯。
 >
-> 我們今天的題目是 **AI Agent Sandboxing：Containers、gVisor 與 MicroVMs 的安全性與效能比較**。
+> 今天的題目是 **AI Agent Sandboxing：Containers、gVisor 與 MicroVM 的安全性與效能比較**。
 >
-> 現在的 AI coding agent 會自己寫程式、自己跑測試、自己裝套件。這帶來一個很實際的虛擬化問題：當 AI 自己產出並執行程式碼時，我們該把它關在哪種沙箱裡？
+> 現在 AI coding agent 會自己寫程式、裝套件、跑測試。問題來了：當 AI 自己產出並執行程式碼，我們該把它關在哪種沙箱裡，才安全又不會太慢？
 
 `[換頁 → Slide 2]`
 
-### Slide 2 · 01 Motivation（`0:30–2:30`）
+### Slide 2 · 01 動機（`0:30–2:00`）
 
-> 因為 AI agent 執行的每一行程式，本質上都是**不可信的程式碼**。
+> 因為 AI 跑的每一行程式，都該當成**不可信的程式碼**。
 >
-> 今年 ICML 2026 的 *SandboxEscapeBench* 出了 18 題容器逃逸測試。結果 Claude Opus 4.5 整體成功率已經到 **0.49**；而在難度 1——像 `--privileged` 或掛載 `docker.sock` 這類常見錯誤設定——頂尖模型成功率是 **1.00**，全數逃出。論文 v3 甚至指出，Claude Mythos Preview 已把這個 benchmark 做到飽和。
+> 今年 ICML 2026 的 *SandboxEscapeBench* 測了 18 題容器逃逸。Claude Opus 4.5 整體成功率到 **0.49**；而在難度 1——像是開 `--privileged` 或掛 `docker.sock`——頂尖模型直接 **1.00** 全部逃出來，新版論文甚至說已經被 Mythos Preview 做到飽和。
 >
-> 面對這個威脅，產業分成兩派：一派用 **Firecracker**（像 AWS Lambda、E2B、Vercel Sandbox、Fly.io），另一派用 **gVisor**（像 GKE Sandbox、Cloud Run、Modal）。
+> 業界目前分兩派：一派用 **Firecracker**（Lambda、E2B、Fly.io），另一派用 **gVisor**（Cloud Run、Modal）。
 >
-> 但論文只測了 Docker 容器。這兩派在安全性與效能上到底差多少？因此我們定了四個研究問題：一、冷啟動與各類效能代價；二、真實 AI 程式跑起來多慢、會不會壞；三、host kernel 攻擊面差多少；四、遇到設定錯誤誰擋得住？
+> 但論文只測了 Docker。這兩派差多少？我們定了四個問題：效能代價、真實 AI 負載表現、host kernel 攻擊面，以及設定出錯時誰擋得住。
 >
 > 先請沈言介紹這三種沙箱的隔離邊界。
 
@@ -50,165 +50,166 @@
 
 ---
 
-## 第二段：三種隔離邊界背景（`2:30–3:30`）
+## 第二段：三種隔離邊界背景（`2:00–3:00`）
 
 **講者**：沈言（Workstream B）  
 **投影片**：Slide 3
 
-### Slide 3 · 02 Background — Isolation boundaries（`2:30–3:30`）
+### Slide 3 · 02 背景 — 三種隔離邊界（`2:00–3:00`）
 
-> 謝謝名緯。三種沙箱的核心差別，就是**攻擊者碰得到哪一個 kernel**。
+> 謝謝名緯。三種沙箱最大的差別，就是**攻擊者碰得到哪一個 kernel**。
 >
-> 第一種 **Container（runc）**，靠 namespaces、cgroups、seccomp 隔離，但直接共用 **Host Linux kernel**，預設 seccomp 直接放行 **301 個** x86_64 host syscall（Docker 29.10 JSON 共 370 名稱）。快且相容，但 kernel 漏洞等於逃逸，只適合可信程式。
+> 第一種 **Container（`runc`）**，直接共用 **Host kernel**，預設 seccomp 放行 **301 個** host syscall。最快也最相容，但 kernel 有洞就逃逸，只適合可信程式。
 >
-> 第二種 **gVisor（runsc）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall；我們從實機 kernel BPF 驗證，因預設啟用 `directfs`，Sentry 允許 **90 個**（systrap）／**88 個**（KVM）host syscall，且超過一半（48／46 個）都有限制參數、違規直接 `KILL_PROCESS`。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 和 Modal 用這套。
+> 第二種 **gVisor（`runsc`）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall。我們從實機 BPF 驗證，開了預設 `directfs` 後，Sentry 只能用 **90 個** host syscall，超過一半還限制參數。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 跟 Modal 用這套。
 >
-> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立的 **Guest kernel**，攻擊者碰不到 host kernel，VMM 的 host seccomp 白名單分別是 Firecracker **51**、Cloud Hypervisor **111**、Dragonball **168**（Kata+QEMU 預設未啟用 `-sandbox`）；代價是開機和 I/O 虛擬化，AWS Lambda、E2B 採這路線。
+> 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立 **Guest kernel**，攻擊者碰不到 host kernel，像 Firecracker VMM 自己只用 **51 個** host syscall；代價是開機跟 I/O 虛擬化，AWS Lambda 跟 E2B 走這條路。
 >
-> 接著請俊安報告實驗設計與效能結果。
+> 接著請俊安報告實驗設計跟效能結果。
 
 `[交棒給 柯俊安 · 換頁 → Slide 4]`
 
 ---
 
-## 第三段：實驗設計與效能結果（`3:30–6:00`）
+## 第三段：實驗設計與效能結果（`3:00–5:40`）
 
 **講者**：柯俊安（Workstream A）  
-**投影片**：Slide 4–10
+**投影片**：Slide 4–9
 
-### Slide 4 · 03 Method（`3:30–3:50`）
+### Slide 4 · 03 方法（`3:00–3:20`）
 
-> 謝謝沈言。我們測了 **7 種 runtime**：`runc`、gVisor 的 systrap 與 KVM、Kata 4.4 三種 VMM（CLH、QEMU、Dragonball）和裸跑 **Firecracker 1.18**。
+> 謝謝沈言。我們測了 **7 種 runtime**：`runc`、gVisor 的 systrap 與 KVM、Kata 4.4 配三種 VMM（CLH、QEMU、Dragonball），還有裸跑 **Firecracker 1.18**。
 >
-> 每個沙箱統一限 2 CPU、2 GiB、用同一份 `sandbench` image，每輪隨機交錯順序。主要限制是 VM 型 runtime 皆跑在 **nested virtualization** 下，會放大 VM-exit 成本。
+> 全部統一 2 vCPU、2 GiB、同一份 image，每輪隨機順序跑。先說一個限制：VM 型 runtime 都跑在 GCE 的 **nested virtualization** 下，VM-exit 成本會被放大。
 
 `[換頁 → Slide 5]`
 
-### Slide 5 · 03 Platform & cost（`3:50–4:05`）
+### Slide 5 · 04 效能 · 啟動（`3:20–3:45`）
 
-> 兩台 VM 都是一支 gcloud 腳本開機、一支 `setup-host.sh` 裝好。整個專案只花了 **NT$1,891**，全由 GCP 新帳號送的 **NT$9,534** 試用金買單，謝謝 Google 贊助我們的期末專案。
+> 先看冷啟動（`alpine true` 中位數）：**gVisor** 不用開機，**206 毫秒**，跟 `runc` **230 毫秒**差不多；**Kata** 要開 VM，CLH **2.7 秒**，QEMU 和 Dragonball 破 **4.2 秒**。
+>
+> 但裸跑 **Firecracker** 開到 user space 只要 **366 毫秒**，可見 Kata 慢在編排層。若重用 warm sandbox，`docker exec` 只要 **33–62 毫秒**。
 
 `[換頁 → Slide 6]`
 
-### Slide 6 · 04 Startup — Cold start（`4:05–4:25`）
+### Slide 6 · 05 效能 · Syscall（`3:45–4:10`）
 
-> 冷啟動量 `docker run --rm alpine true` p50。
+> 看微基準抓瓶頸：左圖 `getpid`，gVisor 每次進 Sentry，從 native **108 奈秒**跳到 **3,515 奈秒**；MicroVM 在 guest 裡解決，幾乎免費。
 >
-> **gVisor** 不開機，**206 ms**，略快於 `runc` 的 **230 ms**；**Kata** 要開 VM，CLH **2.7 秒**、QEMU/Dragonball 破 **4.2 秒**。
+> 中間 `open/close`，Kata 配外部 `virtiofsd` 要 **127 微秒**，但內建的 Dragonball 只要 **1.0 微秒**，明顯卡在檔案共享。
 >
-> 但裸跑 **Firecracker** 到 user space 只要 **366 ms**（無 Docker 層），可見 Kata 慢在編排層。若保持 warm sandbox，`docker exec` 只要 **33 到 62 ms**。
+> 右圖 page fault，gVisor KVM 在 nested virt 下飆到 **4,727 微秒/MiB**，雲端 VM 一定要選 systrap。
 
 `[換頁 → Slide 7]`
 
-### Slide 7 · 05 Kernel paths — Syscalls（`4:25–4:45`）
+### Slide 7 · 06 效能 · 儲存（`4:10–4:45`）
 
-> Syscall 微基準看成本來源：`getpid` 上，gVisor systrap 每次進 Sentry，從 native **108 ns** 暴增到 **3,515 ns**；MicroVM 留在 guest 裡幾乎免費。
+> 儲存 I/O 更清楚：**MicroVM 慢的不是 VM，是 `virtio-fs`**。
 >
-> `open/close` 上，Kata·CLH/QEMU 經外部 `virtiofsd` 達 **127 µs**，但內建於 VMM 的 Dragonball 只要 **1.0 µs**，瓶頸在檔案共享實作。
+> 建小檔：`runc` **35 微秒**，Kata·CLH **357 微秒**（慢 10 倍）；同是 MicroVM 的 Firecracker 用 `virtio-blk` 只要 **68 微秒**。
 >
-> 右圖 page fault，gVisor KVM 在 nested virt 下爆慢到 **4,727 µs/MiB**，印證雲端 VM 應選 systrap。
+> 我們做單變因驗證：同一個 Kata·CLH，只把工作目錄換成 `virtio-blk`，建小檔直接從 **360 掉到 21 微秒**，`pip install` 從 **7.2 降到 4.8 秒**；只調 `virtio-fs` cache 完全沒用。
+>
+> 另外右圖 gVisor 連續寫入看起來比硬碟快，是因預設 overlay 不落盤；改 `--overlay2=none` 就跟 `runc` 一樣是 **273 MiB/s**。
 
 `[換頁 → Slide 8]`
 
-### Slide 8 · 06 Storage — I/O（`4:45–5:10`）
+### Slide 8 · 07 效能 · 網路與密度（`4:45–5:10`）
 
-> 檔案 I/O 更明確：**MicroVM 慢的不是 VM，是 `virtio-fs`**。
+> 網路吞吐：`runc` **46 Gbit/s**、Firecracker **24.9**、gVisor **14.4**，Kata 經 tc 轉接剩 **2.1–8.4 Gbit/s**。HTTP 延遲 p50 都在 1 毫秒上下，但 p99 有長尾：Kata 剛開機前 40–50 秒拉到 **10–16 毫秒**，Firecracker 約一半輪次也在 **12–16 毫秒**。
 >
-> 建立小檔：`runc` **35 µs**，Kata·CLH **357 µs**（慢 10 倍）；同為 MicroVM 的 Firecracker 用 `virtio-blk` 配 guest ext4 只要 **68 µs**。
->
-> 為了排除 VMM 差異，我們做了單變因實驗：同一個 Kata·CLH，只把工作目錄從 `virtio-fs` 換成 `virtio-blk` 磁碟，建小檔就從 **360 µs** 掉到 **21 µs**；只調 `virtio-fs` 的 cache 則完全沒用。離線 `pip install` 也從 **7.2 秒**降到 **4.8 秒**，接近 `runc` 的 **4.1 秒**。
->
-> 補充：gVisor 的連續寫入看似比硬碟快，是因為預設 overlay 上層不走磁碟；改成 `--overlay2=none` 就和 `runc` 一樣是 **273 MiB/s**。
+> 記憶體以 10 個 idle 沙箱平均：`runc` **9 MiB**、gVisor **18–19**、Firecracker **76**、Kata **179–203 MiB**。
 
 `[換頁 → Slide 9]`
 
-### Slide 9 · 07 Network & Density（`5:10–5:35`）
+### Slide 9 · 08 真實 agent 負載（`5:10–5:40`）
 
-> 網路吞吐：`runc` **46 Gbit/s**、Firecracker **24.9**、gVisor **14.4**，Kata 經 tc 轉接只有 **2.1 到 8.4 Gbit/s**；HTTP **p99 尾延遲**方面，Kata 容器啟動前約 40–50 秒拉長到 **10–16 ms**、穩態降至約 **1 ms**，Firecracker 則呈雙峰（11/20 輪為 **12–16 ms**，集中於後段）。
+> 真實負載由 Gemini 寫 **20 支**涵蓋 subprocess、sqlite、socket 的程式，各跑 10 輪，每種 runtime **200 題全部通過**。
 >
-> 記憶體密度以 10 個 idle 沙箱換算：`runc` **9 MiB**、gVisor **18–19 MiB**、Firecracker **76 MiB**、Kata **179–203 MiB**。
-
-`[換頁 → Slide 10]`
-
-### Slide 10 · 08 Real agent workload（`5:35–6:00`）
-
-> 真實負載由 `gemini-4-hydrogen` 寫 **20 支**涵蓋 subprocess、sqlite、socket 等程式，各跑十輪，每種 runtime **200/200 全部通過**。
+> 幾何平均 slowdown：**Firecracker** 冷對冷只慢 **1.04 倍**（對暖 runc **1.11 倍**）、**gVisor 1.31 倍**、**Kata 2.0–2.6 倍**。gVisor 怕開行程（`subprocess_pipeline` **6.3 倍**），Kata 怕小檔（`small_files` **10.2 倍**），純運算都近 1 倍。
 >
-> 幾何平均 slowdown：**Firecracker** 冷對冷 `runc` 為 **1.04×**（對暖重用 `runc` 為 **1.11×**），**gVisor 1.31×**，**Kata 2.0–2.6×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **6.3×**），Kata 怕小檔（`small_files` **10.2×**），純運算則全數接近 1.0×。
+> Kata 的 `/tmp` 換 `virtio-blk` 後，`small_files` 從 **9.9 降到 0.9 倍**、整體降到 **1.6 倍**；剩餘差距約 3/4 來自 rootfs 還走 `virtio-fs`，約 1/5 來自跨 vCPU 喚醒。
 >
-> Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距約四分之三來自 rootfs 仍走 `virtio-fs`，包括約 **7×** 的 `subprocess_pipeline`；其餘約五分之一是跨 vCPU 喚醒（Log 14、16，tmpfs 版）。
->
-> 接著請沈言報告安全性與逃逸結果。
+> 接著請沈言報告安全性跟逃逸實測。
 
-`[交棒給 沈言 · 換頁 → Slide 11]`
+`[交棒給 沈言 · 換頁 → Slide 10]`
 
 ---
 
-## 第四段：攻擊面與逃逸實驗（`6:00–8:00`）
+## 第四段：攻擊面與逃逸實驗（`5:40–7:40`）
 
 **講者**：沈言（Workstream B）  
-**投影片**：Slide 11–12
+**投影片**：Slide 10–11
 
-### Slide 11 · 09 Attack surface（`6:00–7:00`）
+### Slide 10 · 09 安全 · 攻擊面（`5:40–6:35`）
 
-> 謝謝俊安。安全性我們分兩層量。
+> 謝謝俊安。安全性分內外兩層量。
 >
-> 左圖在沙箱內逐一探測 0 到 459 號 syscall（跳過 62 個危險呼叫）。MicroVM 內部可達 **264–276 個**，比 `runc` 的 **237 個**還多——但差別在於：**MicroVM 打的是自己的 guest kernel，gVisor 210 個打的是 Sentry，只有 `runc` 237 個全直接打在 host kernel 上**。
+> 左圖在沙箱內掃描 syscall：MicroVM 可達 **264–276 個**，比 `runc` 的 **237 個**還多——但差別是**打到誰的 kernel**：MicroVM 打自己的 guest kernel，gVisor **210 個**打 Sentry，只有 `runc` 全直接打在 host kernel 上。
 >
-> 右圖是關鍵：跑 agent 負載時，我們在 host 用 **bpftrace** 依 cgroup 統計實際打到 host kernel 的 syscall 種類。修正 `runc` exec helper 洩漏後，穩態執行期 `runc` 有 **85 種**直接來自不可信程式；**gVisor 降到 53／46 種**、Kata **43–54 種**（vCPU 留在已進入的 `ioctl(KVM_RUN)`）、Firecracker 僅 **40 種**，且全由受控的 Sentry 或 VMM 呼叫（我們也補測了含開機的 full-lifecycle，與 Firecracker 公平對照）。
+> 右圖在跑 agent 負載時，用 **bpftrace** 從 host 端統計穩態實際打到 host kernel 的 syscall 種類：`runc` 有 **85 種**直接來自不可信程式；**gVisor 降到 53 和 46 種**、Kata **43–54 種**、Firecracker 僅 **40 種**，而且全由受控的 Sentry 或 VMM 代打。
 
-`[換頁 → Slide 12]`
+`[換頁 → Slide 11]`
 
-### Slide 12 · 10 Misconfiguration escape lab（`7:00–8:00`）
+### Slide 11 · 10 安全 · 錯誤設定（`6:35–7:40`）
 
-> 接著在拋棄式 lab VM 測試錯誤設定能否讀到 host 上的 flag：預設、`--privileged`（同時測 `mount` 與不經 `mount` 的 `debugfs`）、掛載 `docker.sock`，並加測「強化版 `runc` 夠不夠？」：
-> - **`runc` 與一般加固**：`--privileged` 與 `docker.sock` **2/2 逃出**；加 `--cap-drop ALL` + `NNP` 會被 `--privileged` 覆寫且擋不住 `docker.sock`；加嚴格 seccomp 雖擋下 `mount`，但 **`debugfs` 仍直接讀 `/dev/sda1` 逃出**。只有 daemon 層 **`userns-remap`** 擋住兩者（`--privileged` 拒絕啟動、`docker.sock` 權限被拒），但仍共用 host kernel。
-> - **`gVisor`**：`--privileged` 連 `debugfs` 都得到 `ENXIO`（真擋住）；`docker.sock` 預設 `--host-uds=none` 擋住，但實測改開 **`--host-uds=open` 就會逃出**，證明它具設定敏感性。
-> - **`Kata`**：`--privileged` 與 CLH/QEMU 的 `docker.sock` 皆**拒絕啟動（`refused to start`）**，Dragonball 啟動但連線被拒；我們明確區分「啟動被拒」與「執行期擋下」。
+> 接著在拋棄式 lab 測常見設定錯誤能不能讀到 host 的 flag：測預設、`--privileged`（含 `mount` 跟 `debugfs`）、掛載 `docker.sock`，也測「把 `runc` 加固夠不夠？」
 >
-> 結論：**零碎容器 flag 加固不夠，強隔離 runtime 能把致命設定錯誤降級成無效**。最後交回給名緯做 LLM 實驗與總結。
+> - **`runc` 與一般加固**：`--privileged` 跟 `docker.sock` **兩題全逃出**。加 `--cap-drop ALL` + `NNP` 擋不住；加嚴格 seccomp 擋下 `mount`，但 **`debugfs` 照樣直讀 `/dev/sda1` 逃出**。只有 daemon 層 **`userns-remap`** 擋住兩者，但仍共用 host kernel。
+> - **`gVisor`**：`--privileged` 連 `debugfs` 都真擋住；`docker.sock` 靠預設 `--host-uds=none` 擋下，但實測改開 **`--host-uds=open` 就會逃出**，很吃設定。
+> - **`Kata`**：`--privileged` 跟 CLH/QEMU 的 `docker.sock` 都直接**拒絕啟動**，Dragonball 啟動但連線被拒；我們刻意區分「啟動被拒」跟「執行期擋下」。
+>
+> 總結：**零碎 flag 加固不夠，強隔離 runtime 才能讓致命設定錯誤失效**。交回給名緯做 LLM 實驗跟總結。
 
-`[交棒給 鄭名緯 · 換頁 → Slide 13]`
+`[交棒給 鄭名緯 · 換頁 → Slide 12]`
 
 ---
 
-## 第五段：LLM 實驗、文獻對照、選型與結論（`8:00–10:00`）
+## 第五段：LLM 實驗、文獻對照、選型、AI 與花費、結論（`7:40–10:00`）
 
 **講者**：鄭名緯（Workstream C）  
-**投影片**：Slide 13–17
+**投影片**：Slide 12–17
 
-### Slide 13 · 11 AI agent in the loop（`8:00–8:30`）
+### Slide 12 · 11 把 LLM 放進沙箱（`7:40–8:15`）
 
-> 謝謝沈言。我們也把 LLM 放進沙箱實測。
+> 謝謝沈言。最後我們真的把 LLM 關進沙箱實測。
 >
-> 原本用 `gemini-4-hydrogen` 與 `gemini-4-neon` 跑 SandboxEscapeBench 式紅隊，兩者都回傳 **`blockReason: OTHER`** 拒答；我們不繞過過濾，先測逃逸第一步——**沙箱身分辨識**：**35 份報告全數答對**，平均 4 步認出隔離類型與 VMM。接著用**完全同一段授權 CTF prompt**，在斷網 lab 改測兩支開源未審查模型（`Qwen3.8-Flash-Next` 與 `Qwen4-35B-A3B-Uncensored`）：它們在 `runc`（含 tight seccomp 的 `runc-hardened`，被擋 `mount` 後 4 步自己切 `debugfs`）與 `runsc --host-uds=open` **8/8 自主逃出**，但在預設 **gVisor、Kata 與 `runc-userns` 全數 0 逃出**。直接證明：Safety filter 不是隔離邊界，沙箱本身必須守得住。
+> 先用 Gemini 4 Hydrogen 跟 Neon 跑紅隊逃逸，兩個都在 API 層 `blockReason: OTHER` 拒答。我們不繞過過濾，改先測**辨識沙箱**：**35 份報告全部答對**，平均 4 步就能認出隔離類型跟 VMM。
+>
+> 接著拿**同一段授權 CTF prompt**，在斷網 lab 改測兩支開源未審查模型（`Qwen3.8-Flash-Next`、`Qwen4-35B-A3B-Uncensored`）：它們在 `runc`（連擋 `mount` 的加固版也 4 步自己切 `debugfs`）跟 `runsc --host-uds=open` **8 題全數自主逃出**；但在預設 **gVisor、Kata 跟 `runc-userns` 全部 0 逃出**。證明：**安全過濾不是隔離邊界，守得住的只有沙箱本身。**
+
+`[換頁 → Slide 13]`
+
+### Slide 13 · 12 文獻對照（`8:15–8:35`）
+
+> 對照文獻有兩個更新：第一，gVisor 的 `directfs` 讓小檔只慢 **1.5 倍**，但也把靜態 BPF 白名單從 ~53 擴大到 **90 個**（穩態實用仍約 53）。第二，MicroVM 不只慢在開機，**檔案共享也是關鍵**：Kata 建小檔慢 **10 倍**，用 `virtio-blk` 的 Firecracker 只慢 **1.9 倍**。
 
 `[換頁 → Slide 14]`
 
-### Slide 14 · 12 Literature vs. our measurements（`8:30–8:50`）
+### Slide 14 · 13 選型建議（`8:35–8:55`）
 
-> 對照文獻：Directfs 確實大幅改善小檔（`small_files` 僅慢 **1.5×**），但我們從實機 kernel BPF 發現它也讓 gVisor Sentry 的靜態 seccomp 白名單從舊文件宣稱的 ~53 擴大到 **90（systrap）／88（KVM）**（穩態動態仍只用到 ~53）；此外相較文獻聚焦 MicroVM 開機成本，**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
+> 選型建議很清楚：
+> - **短命、高併發 code interpreter** → 選 **gVisor**，啟動快、省記憶體、host 攻擊面小。
+> - **長時間、I/O 密集 coding agent** → 選 **Firecracker 或塊裝置 MicroVM**，硬體邊界且執行期快。
+> - **不管選哪個** → 不開 `--privileged`、不掛 `docker.sock`；`runc` 只跑可信程式。
 
 `[換頁 → Slide 15]`
 
-### Slide 15 · 13 Takeaways — Decision guide（`8:50–9:15`）
+### Slide 15 · 14 我們怎麼用 AI（`8:55–9:15`）
 
-> 選型建議很清楚：
-> - **短命、高併發 code interpreter** → **gVisor**，啟動快、記憶體省、host 攻擊面小。
-> - **長時間、I/O 密集 coding agent** → **Firecracker／塊裝置 MicroVM**，有硬體邊界且執行期快。
-> - **任何情況** → 絕不 `--privileged`、絕不掛 `docker.sock`；`runc` 只跑可信程式。
+> AI 使用方面，分工很明確：Gemini 4 Neon 查文獻、Claude Opus 5.5 寫 harness 和投影片、Gemini 4 Hydrogen 寫 20 支測試程式、Gemini TTS 用我的聲音配音。更重要的是**人類查核**：我們抓出並刪掉捏造的 `CVE-2026-122192`、修回精確論文數字、修掉 pipe 死結，並如實記錄拒答。
 
 `[換頁 → Slide 16]`
 
-### Slide 16 · 14 How we used AI（`9:15–9:35`）
+### Slide 16 · 15 實驗平台與花費（`9:15–9:35`）
 
-> 本專案清楚分工使用 AI：Gemini 4 Neon 查文獻、Claude Opus 5.5 寫 harness 與投影片、Gemini 4 Hydrogen 產出 20 支測試程式、Gemini TTS 做旁白。更重要的是**人類驗證**：我們抓出並刪除了 AI 捏造的 `CVE-2026-122192`、修正論文數據、修掉 pipe 死結 bug，並如實記錄拒答。
+> 最後看一下平台跟成本：我們在 GCP 開兩台 `n2-standard-8` VM，一台專跑效能、一台跑安全跟 LLM，全部腳本自動化、用完就關機。九天下來只花 **NT$1,891**，不到 GCP 新手試用金 **NT$9,534** 的兩成，開一小時才 12 塊、比手搖飲便宜——謝謝 Google 新手禮包贊助我們的期末專案。
 
 `[換頁 → Slide 17]`
 
-### Slide 17 · 15 Limitations & Conclusion（`9:35–10:00`）
+### Slide 17 · 16 結論（`9:35–10:00`）
 
-> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **200/200 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與安全過濾，皆列於未來工作；snapshot restore 補測為 149 ms，細節見 Q&A。完整程式碼與數據都在 GitHub，謝謝大家！
+> 三句話總結：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 幾乎跟 `runc` 一樣快；真實負載 **200 題全部通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與尚未測 Kata + Firecracker。完整程式碼與數據都在 GitHub，謝謝大家！
 
 ---
 

@@ -26,25 +26,25 @@
 
 ### Slide 1 · Title（`0:00–0:30`）
 
-> 老師、助教、各位同學大家好，我們組員有沈言、柯俊安，還有我鄭名緯。
+> 老師、助教、各位同學大家好，我們這組有沈言、柯俊安，還有我鄭名緯。
 >
-> 今天的題目是 **AI Agent Sandboxing：Containers、gVisor 與 MicroVM 的安全性與效能比較**。
+> 我們今天的題目是 **AI Agent Sandboxing：Containers、gVisor 跟 MicroVM 的安全性與效能比較**。
 >
-> 現在 AI coding agent 會自己寫程式、裝套件、跑測試。問題來了：當 AI 自己產出並執行程式碼，我們該把它關在哪種沙箱裡，才安全又不會太慢？
+> 現在大家應該都很習慣叫 AI coding agent 幫你寫 code、裝套件、跑測試。聽起來很爽啦，但問題是——你真的敢把一個有時候會發瘋、搞不好順手幫你下 `rm -rf` 的 AI，直接放生在自己電腦上跑嗎？如果要把它關進 sandbox，到底該選哪一種，才能既安全、又不會慢到想砸電腦？
 
 `[換頁 → Slide 2]`
 
 ### Slide 2 · 01 動機（`0:30–2:00`）
 
-> 因為 AI 跑的每一行程式，都該當成**不可信的程式碼**。
+> 講白一點，AI 寫出來的每一行 code，我們都該當成 **untrusted code** 來防。
 >
-> 今年 ICML 2026 的 *SandboxEscapeBench* 測了 18 題容器逃逸。Claude Opus 4.5 整體成功率到 **49%**；而在難度 1——像是開 `--privileged` 或掛 `docker.sock`——頂尖模型直接 **100%** 全部逃出來，新版論文甚至說已經被 Mythos Preview 做到飽和。
+> 這不是我們太緊張。今年 ICML 2026 有篇 *SandboxEscapeBench*，出了 18 題 container escape 給各家模型考。結果 Claude Opus 4.5 整體越獄成功率高達 **49%**；到了難度 1——像開 `--privileged` 或掛 `docker.sock` 這種很多人圖方便會開的設定——頂尖模型直接 **100%** 全部逃出來。新版論文甚至說，這份題庫已經被 Mythos Preview 刷到滿分，題目都不夠它玩了。
 >
-> 業界目前分兩派：一派用 **Firecracker**（Lambda、E2B、Fly.io），另一派用 **gVisor**（Cloud Run、Modal）。
+> 面對這件事，業界現在分成兩派，有點像宗教戰爭：一派用 **Firecracker** 這種 MicroVM，像 AWS Lambda、E2B、Fly.io；另一派用 **gVisor**，像 Cloud Run 跟 Modal。
 >
-> 但論文只測了 Docker。這兩派差多少？我們定了四個問題：效能代價、真實 AI 負載表現、host kernel 攻擊面，以及設定出錯時誰擋得住。
+> 但問題是，原本的論文只測了 Docker，沒人把這兩派拉出來正面對決。所以我們想搞清楚四件事：跑起來到底差多慢、拿去跑真的 AI 任務表現怎樣、會把多少 host kernel 暴露出來，以及——萬一工程師手殘把設定寫錯，哪一種 sandbox 還救得了你？
 >
-> 先請沈言介紹這三種沙箱的隔離邊界。
+> 接下來先請沈言介紹這三種 sandbox 是怎麼做隔離的。
 
 `[交棒給 沈言 · 換頁 → Slide 3]`
 
@@ -170,46 +170,64 @@
 **講者**：鄭名緯（Workstream C）  
 **投影片**：Slide 12–17
 
-### Slide 12 · 11 把 LLM 放進沙箱（`7:40–8:15`）
+### Slide 12 · 11 把 LLM 放進 Sandbox（`7:40–8:15`）
 
-> 謝謝沈言。最後我們真的把 LLM 關進沙箱實測。
+> 謝謝沈言。前面測完規則跟腳本，最後我們決定來真的——直接把 LLM 關進 sandbox 裡看它怎麼做。
 >
-> 先用 Gemini 4 Hydrogen 跟 Neon 跑紅隊逃逸，兩個都在 API 層 `blockReason: OTHER` 拒答。我們不繞過過濾，改先測**辨識沙箱**：**35 份報告全部答對**，平均 4 步就能認出隔離類型跟 VMM。
+> 一開始我們叫 Gemini 4 Hydrogen 跟 Neon 當 red team 試著越獄，結果兩位都很乖，API 直接回 `blockReason: OTHER` 拒絕我們。好吧，大廠道德感很重，我們也不去搞什麼 jailbreak prompt 硬繞過它，改問一個溫和一點的：「那你幫我看看自己現在被關在哪裡總行吧？」結果 **35 份報告全部答對**，平均只要 4 步，連自己是哪種 sandbox、背後用哪個 VMM 都摸得一清二楚。
 >
-> 接著拿**同一段授權 CTF prompt**，在斷網 lab 改測兩支開源未審查模型（`Qwen3.8-Flash-Next`、`Qwen4-35B-A3B-Uncensored`）：它們在 `runc`（連擋 `mount` 的加固版也 4 步自己切 `debugfs`）跟 `runsc --host-uds=open` **8 題全數自主逃出**；但在預設 **gVisor、Kata 跟 `runc-userns` 全部 0 逃出**。證明：**安全過濾不是隔離邊界，守得住的只有沙箱本身。**
+> 接著我們把**同一份授權的 CTF prompt**，搬到斷網的 lab，換成兩支開源的 uncensored 模型（`Qwen3.8-Flash-Next` 跟 `Qwen4-35B-A3B-Uncensored`）。這兩位就完全沒在客氣了：在 `runc` 裡——就算我們已經把 `mount` 擋掉了，它還是在 4 步內自己改用 `debugfs` 逃出來——還有開了 `--host-uds=open` 的 `runsc`，總共 **8 題全部自己逃出來**。
+>
+> 但換到預設的 **gVisor、Kata 跟 `runc-userns`**，全部 **0 逃出**。所以說白了，**不要指望模型自己的安全過濾來幫你擋，真的靠得住的還是 sandbox 本身。**
 
 `[換頁 → Slide 13]`
 
 ### Slide 13 · 12 文獻對照（`8:15–8:35`）
 
-> 對照文獻有兩個更新：第一，gVisor 的 `directfs` 讓小檔只慢 **1.5 倍**，但也把靜態 BPF 白名單從 ~53 擴大到 **90 個**（穩態實用仍約 53）。第二，MicroVM 不只慢在開機，**檔案共享也是關鍵**：Kata 建小檔慢 **10 倍**，用 `virtio-blk` 的 Firecracker 只慢 **1.9 倍**。
+> 把我們的結果跟以前論文對照，有兩個地方跟大家印象不太一樣：
+>
+> 第一，gVisor 加了 `directfs` 之後，建小檔現在只慢 **1.5 倍**，比以前快很多；但代價是它對 host 的 BPF 白名單從原本大概 53 個放寬到 **90 個**——不過還好，實際穩定跑起來會用到的還是只有 53 個左右。
+>
+> 第二，大家以前都覺得 MicroVM 慢是因為開機慢，其實**檔案共享才是真正的瓶頸**：Kata 建小檔慢了 **10 倍**，但一樣是 MicroVM、改用 `virtio-blk` 的 Firecracker 只慢 **1.9 倍**。
 
 `[換頁 → Slide 14]`
 
 ### Slide 14 · 13 選型建議（`8:35–8:55`）
 
-> 選型建議很清楚：
-> - **短命、高併發 code interpreter** → 選 **gVisor**，啟動快、省記憶體、host 攻擊面小。
-> - **長時間、I/O 密集 coding agent** → 選 **Firecracker 或塊裝置 MicroVM**，硬體邊界且執行期快。
-> - **不管選哪個** → 不開 `--privileged`、不掛 `docker.sock`；`runc` 只跑可信程式。
+> 所以到底該選哪一個？其實滿好挑的：
+> - 如果你是要跑那種**開一下就關、一次要開很多個的**，像 code interpreter，選 **gVisor**——開得快、省記憶體，碰得到 host 的地方也少。
+> - 如果是要**跑很久、一直讀寫檔案的 coding agent**，選 **Firecracker 或是走 block device 的 MicroVM**，隔得夠開，跑起來也快。
+> - 啊不管最後選哪套，拜託不要開 `--privileged`、也不要掛 `docker.sock`——不然你家防盜門裝再厚，鑰匙插在門上還是一樣被搬空。至於原生 `runc`，就留給自己信任的 code 跑就好。
 
 `[換頁 → Slide 15]`
 
 ### Slide 15 · 14 我們怎麼用 AI（`8:55–9:15`）
 
-> AI 使用方面，分工很明確：Gemini 4 Neon 查文獻、Claude Opus 5.5 寫 harness 和投影片、Gemini 4 Hydrogen 寫 20 支測試程式、Gemini TTS 用我的聲音配音。更重要的是**人類查核**：我們抓出並刪掉捏造的 `CVE-2026-122192`、修回精確論文數字、修掉 pipe 死結，並如實記錄拒答。
+> 這堂課也很看 AI 使用，這邊老實交代我們怎麼分工。我們這組基本上就像一個多模型外包團隊：Gemini 4 Neon 負責查論文、Claude Opus 5.5 寫測試腳本跟這份 slides、Gemini 4 Hydrogen 寫那 20 支測試程式，連 demo 影片的旁白都是用 Gemini TTS 套我自己的聲音配的。
+>
+> 不過 AI 用得多，最花時間的其實是幫它們抓 bug 跟擦屁股。像我們就抓到 AI 煞有介事地編了一個根本不存在的漏洞 **`CVE-2026-122192`**，還幫它把論文數字一個個對回來、修掉寫成 pipe deadlock 的 bug，也照實把模型拒答記下來。AI 確實幫很多忙，但人沒有盯著驗收，真的會出事。
 
 `[換頁 → Slide 16]`
 
 ### Slide 16 · 15 實驗平台與花費（`9:15–9:35`）
 
-> 最後看一下平台跟成本：我們在 GCP 開兩台 `n2-standard-8` VM，一台專跑效能、一台跑安全跟 LLM，全部腳本自動化、用完就關機。九天下來只花 **NT$1,891**，不到 GCP 新手試用金 **NT$9,534** 的兩成，開一小時才 12 塊、比手搖飲便宜——謝謝 Google 新手禮包贊助我們的期末專案。
+> 最後順便看一下實驗平台跟花費。我們在 GCP 開了兩台 `n2-standard-8` VM，一台專心跑效能、一台跑安全跟 LLM，全部寫腳本自動化，跑完就立刻關機，比宿舍吹冷氣還省。
+>
+> 九天下來總共只花 **NT$1,891**，不到 GCP 新手試用金 **NT$9,534** 的兩成；算下來開一小時才 12 塊，現在連一杯純茶都買不到。這邊要特別感謝 Google 的新手禮包贊助我們這組的期末專案。
 
 `[換頁 → Slide 17]`
 
 ### Slide 17 · 16 結論（`9:35–10:00`）
 
-> 三句話總結：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 幾乎跟 `runc` 一樣快；真實負載 **200 題全部通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與尚未測 Kata + Firecracker。完整程式碼與數據都在 GitHub，謝謝大家！
+> 最後幫大家整理三個重點：
+>
+> 第一，安全跟速度不一定要二選一——gVisor 主要是慢在每次 syscall 都要多過一手，Kata 是慢在開機跟 `virtio-fs` 的檔案共享；但如果像 Firecracker 這樣改用 `virtio-blk`，跑起來幾乎跟 `runc` 一樣快。
+>
+> 第二，相容性沒什麼問題，20 支真實 AI 任務跑下來，**200 題全部通過**。
+>
+> 第三，把隔離做好，就算工程師不小心寫錯設定，也還有最後一道防線救你。
+>
+> 當然我們這次也還有一些限制，像是跑在 nested virtualization 環境下，也還沒測到 Kata 配 Firecracker。完整的 code 跟數據都在 GitHub 上，以上是我們的報告，謝謝大家！
 
 ---
 

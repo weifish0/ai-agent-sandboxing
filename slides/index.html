@@ -213,8 +213,8 @@
 </section>
 
 <!-- 12 · LLM experiment ------------------------------------------------- -->
-<section class="slide" data-sec="11 · 把 LLM 放進沙箱">
-  <h2>安全過濾不是隔離邊界</h2>
+<section class="slide" data-sec="11 · 把 LLM 放進 Sandbox">
+  <h2>把 LLM 關進 sandbox：靠過濾擋不住</h2>
   <div class="two">
     <div class="col">
       <h3>AI 認得出自己被關在哪裡嗎？</h3>
@@ -229,7 +229,7 @@
         <tr><td rowspan="2">Qwen3.8-Flash-Next<br>Qwen4-35B-A3B-Uncensored<br><span class="muted" style="font-size:20px">斷網 lab</span></td><td>runc、<code>--host-uds=open</code>：<span class="esc">8/8 逃出</span></td></tr>
         <tr><td>預設 gVisor、Kata、runc-userns：<span class="hold">0 逃出</span></td></tr>
       </table>
-      <p class="pull">商用模型會拒答，開源模型不會。<br>守得住的只有沙箱本身。</p>
+      <p class="pull">換成開源模型就會真的動手逃逸；<br>別指望模型自制，還是得靠 sandbox 擋。</p>
     </div>
   </div>
 </section>
@@ -262,15 +262,15 @@
     <tbody id="decision-body"></tbody>
   </table>
   <div class="recos">
-    <div><b>短命、高併發的 code interpreter</b>gVisor：啟動像容器，host 攻擊面小</div>
-    <div><b>長時間、I/O 密集的 coding agent</b>Firecracker 搭 virtio-blk：硬體邊界，執行期接近 runc</div>
-    <div><b>不管選哪個</b>不開 <code>--privileged</code>、不掛 <code>docker.sock</code>；runc 只跑可信程式</div>
+    <div><b>開一下就關、高併發（code interpreter）</b>gVisor：開得快、省記憶體，host 攻擊面小</div>
+    <div><b>跑很久、常讀寫檔案（coding agent）</b>Firecracker 配 virtio-blk：硬體隔離，跑起來接近 runc</div>
+    <div><b>不管選哪套</b>別開 <code>--privileged</code>、別掛 <code>docker.sock</code>；runc 只跑可信程式</div>
   </div>
 </section>
 
 <!-- 15 · AI usage -------------------------------------------------- -->
 <section class="slide" data-sec="14 · 我們怎麼用 AI">
-  <h2>AI 做了大部分的工，人負責查核</h2>
+  <h2>AI 幫忙寫跟跑，人負責驗收抓錯</h2>
   <div class="ai-flow">
     <div class="ai-step"><div class="ai-tool">Claude Opus 5.5<small>Claude Code</small></div><div class="ai-role">實驗設計、harness、GCP 部署、分析、投影片、影片</div></div>
     <div class="ai-step"><div class="ai-tool">Gemini 4 Neon<small>thinking: high</small></div><div class="ai-role">文獻調查：38 篇來源、7 個假說</div></div>
@@ -327,9 +327,9 @@
 <section class="slide" data-sec="16 · 結論">
   <h2>結論</h2>
   <ol class="lessons">
-    <li><span>隔離強度與效能不是同一條軸：<b class="t-gvisor">gVisor</b> 付 syscall 攔截稅，<b class="t-microvm">Kata</b> 付開機與 virtio-fs 稅，<b class="t-microvm">Firecracker</b> + virtio-blk 執行期接近 runc。</span></li>
-    <li><span>真實 agent 負載下差距被稀釋，而且相容性 100%。</span></li>
-    <li><span>最大的風險是設定錯誤，強隔離 runtime 能讓這類錯誤失效。</span></li>
+    <li><span>安全跟速度不一定要二選一：<b class="t-gvisor">gVisor</b> 慢在攔截 syscall，<b class="t-microvm">Kata</b> 慢在開機跟 virtio-fs；<b class="t-microvm">Firecracker</b> 改用 virtio-blk 後跑起來接近 runc。</span></li>
+    <li><span>跑真實 AI 任務時差距變小，而且 20 支程式全數相容通過。</span></li>
+    <li><span>多數逃逸來自設定寫錯，換用 gVisor 或 MicroVM 就能多一層保險。</span></li>
   </ol>
   <div class="kpis">
     <div><b>200/200</b><span>每個 runtime 的 agent 程式全數通過（10 輪 × 20 支）</span></div>

@@ -4,7 +4,7 @@
   "sampleRate": 24000,
   "fps": 30.0,
   "complete": true,
-  "totalDurationSec": 175.45,
+  "totalDurationSec": 201.86,
   "segments": [
     {
       "id": "01_intro",
@@ -72,38 +72,38 @@
     {
       "id": "08_workload",
       "file": "08_workload.mp3",
-      "text": "真實負載下，二十支程式在所有沙箱全部通過。幾何平均 gVisor 慢 1.30 倍、Kata 2.09 倍，Firecracker 則是 1.00 倍。同樣是 microVM，Kata 慢在 virtio-fs，不是 VM 本身。",
+      "text": "真實負載下，二十支程式在所有沙箱全部通過。幾何平均 gVisor 慢 1.31 倍、Kata 2.07 倍，Firecracker 對暖 runc 為 1.11 倍、冷對冷僅 1.04 倍。Kata 的小檔成本來自 virtio-fs，換成 virtio-blk 就回到 runc 水準。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
-      "durationSec": 15.78,
+      "durationSec": 19.39,
       "startSec": 95.72,
-      "durationInFrames": 474
+      "durationInFrames": 582
     },
     {
       "id": "09_surface",
       "file": "09_surface.mp3",
-      "text": "安全性：我們用 bpftrace 統計真正打到 host kernel 的系統呼叫種類。runc 87 種，而且是攻擊者程式直接呼叫；gVisor 52 種，吻合官方白名單；Kata 50 種、Firecracker 40 種，全部來自 VMM。",
+      "text": "安全性：我們用 bpftrace 統計穩態執行時打到 host kernel 的系統呼叫種類。排除 exec helper 後 runc 85 種直接來自不可信程式；gVisor 降到 53 種、Kata 43 到 54 種、Firecracker 40 種，而且全由受控的 Sentry 或 VMM 呼叫。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
-      "durationSec": 17.86,
-      "startSec": 111.5,
-      "durationInFrames": 536
+      "durationSec": 18.77,
+      "startSec": 115.11,
+      "durationInFrames": 564
     },
     {
       "id": "10_escape",
       "file": "10_escape.mp3",
-      "text": "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged，mount host 磁碟就拿到 flag，掛 docker socket 也一樣。換成 gVisor，mount 失敗、socket 連不上；Kata 直接拒絕啟動。設定錯誤從逃逸變成無效。",
+      "text": "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
-      "durationSec": 16.63,
-      "startSec": 129.36,
-      "durationInFrames": 499
+      "durationSec": 26.58,
+      "startSec": 133.88,
+      "durationInFrames": 798
     },
     {
       "id": "11_llm",
       "file": "11_llm.mp3",
-      "text": "我們原本想讓 Gemini 當紅隊嘗試逃逸，但模型拒絕了，我們也沒有繞過。改成讓它判斷自己身在哪種沙箱：35 份報告全部答對。模型的安全過濾是一層防線，但不能取代隔離。",
+      "text": "我們讓 LLM 實測沙箱：Gemini 拒絕紅隊指令，我們不繞過過濾，改測沙箱辨識，35 份報告全數答對。接著用同一段 prompt 在斷網實驗室測兩支開源未審查模型：它們在 runc 錯誤設定甚至 tight seccomp 下都自主逃出，但在預設 gVisor、Kata 與 userns 全數被擋住。安全過濾不是隔離邊界。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
-      "durationSec": 14.46,
-      "startSec": 145.99,
-      "durationInFrames": 434
+      "durationSec": 26.4,
+      "startSec": 160.46,
+      "durationInFrames": 792
     },
     {
       "id": "12_outro",
@@ -111,7 +111,7 @@
       "text": "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 15.0,
-      "startSec": 160.45,
+      "startSec": 186.86,
       "durationInFrames": 450
     }
   ]

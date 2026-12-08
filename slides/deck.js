@@ -35,7 +35,11 @@
   let cur = 0;
   function show(i) {
     cur = Math.max(0, Math.min(slides.length - 1, i));
-    slides.forEach((s, j) => s.classList.toggle("active", j === cur));
+    slides.forEach((s, j) => {
+      s.classList.toggle("active", j === cur);
+      s.classList.toggle("is-prev", j < cur);
+      s.classList.toggle("is-next", j > cur);
+    });
     document.getElementById("progress").style.width = `${((cur + 1) / slides.length) * 100}%`;
     document.getElementById("pageno").textContent = `${cur + 1} / ${slides.length}`;
     try { history.replaceState(null, "", `#${cur + 1}`); } catch (e) { /* file:// in some browsers */ }
@@ -234,4 +238,6 @@
 
   fit();
   show(Math.max(0, (parseInt(location.hash.slice(1)) || 1) - 1));
+  void stage.offsetHeight;
+  stage.classList.add("ready");
 })();

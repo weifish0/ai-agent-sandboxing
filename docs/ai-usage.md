@@ -23,6 +23,7 @@ what settings, and how a human (or an independent check) verified the output.
 | 4 | Syscall scan crashed with **SIGILL** under runc | Linux ≥ 6.11 `uretprobe` (335) / `uprobe` (336) syscalls raise SIGILL outside a probe trampoline | Added to the skip list |
 | 5 | Firecracker benchmark hung when launched over SSH | Firecracker reads stdin as the guest serial console and consumed the piped SSH script | `stdin=DEVNULL` |
 | 6 | Kata 4.x rejected per-hypervisor `KATA_CONF_FILE` wrappers ("only shipped Kata configuration files are accepted") | Error from the runtime-rs shim | Select hypervisor with the containerd runtime option `ConfigPath` in `daemon.json` |
+| 7 | `results/summary.json` still held the pre-fix host-syscall trace (runc 87, gVisor 52) while slide prose and the script quoted Log 10's fixed steady-state numbers (85, 53), so one slide showed both | Noticed independently by Claude while redesigning the deck and by a teammate (2026-12-08) | `analyze.py` reads `host-syscalls-2026-12-05/host_syscalls_fixed.json` via `--override host_syscalls=...` (PR #15); slide prose and video narration now match the charts |
 
 ## Model refusals (reported, not bypassed)
 

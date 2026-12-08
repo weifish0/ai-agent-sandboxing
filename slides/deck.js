@@ -4,11 +4,27 @@
   const S = window.SUMMARY || {};
   const slides = [...document.querySelectorAll(".slide")];
   const stage = document.getElementById("stage");
-  const COLORS = { native: "#94a3b8", container: "#f5a524", gvisor: "#2dd4bf", microvm: "#a78bfa" };
+  const COLORS = { native: "#9ca3af", container: "#c2410c", gvisor: "#0f766e", microvm: "#6d28d9" };
   const SHORT = { native: "Native", runc: "runc", runsc: "gVisor systrap", "runsc-kvm": "gVisor KVM",
     "kata-clh": "Kata·CLH", "kata-qemu": "Kata·QEMU", "kata-dragonball": "Kata·Dragonball", firecracker: "Firecracker" };
   const ORDER = S.order || Object.keys(SHORT);
   const fam = rt => (S.family || {})[rt] || "native";
+
+  /* ---------- running header & footer ---------- */
+  slides.forEach((s, i) => {
+    if (s.classList.contains("title-slide")) return;
+    if (s.dataset.sec) {
+      const [no, ...rest] = s.dataset.sec.split(" · ");
+      const sec = document.createElement("div");
+      sec.className = "sec";
+      sec.innerHTML = `<b>${no}</b><span>${rest.join(" · ")}</span>`;
+      s.prepend(sec);
+    }
+    const foot = document.createElement("div");
+    foot.className = "footbar";
+    foot.innerHTML = `<span>AI Agent Sandboxing · 虛擬化技術與應用</span><span class="pg">${i + 1} / ${slides.length}</span>`;
+    s.append(foot);
+  });
 
   /* ---------- scaling & navigation ---------- */
   function fit() {
@@ -59,7 +75,7 @@
     return n;
   };
 
-  function bars(id, { title, sub, data, unit = "", log = false, digits = 0, width = 540, rowH = 46, labelW = 190, invert = false }) {
+  function bars(id, { title, sub, data, unit = "", log = false, digits = 0, width = 540, rowH = 58, labelW = 190, invert = false }) {
     const host = document.getElementById(id);
     if (!host) return;
     const rows = ORDER.filter(rt => data[rt] && data[rt].n !== 0 && data[rt].median != null)
@@ -77,10 +93,10 @@
       const y = top + i * rowH;
       svg.append(el("text", { x: labelW - 12, y: y + rowH / 2 + 7, "text-anchor": "end", class: "axis" }, SHORT[r.rt]));
       const w = Math.max(2, sx(r.v));
-      svg.append(el("rect", { x: labelW, y: y + 8, width: w, height: rowH - 16, rx: 5, fill: COLORS[fam(r.rt)], opacity: 0.92 }));
+      svg.append(el("rect", { x: labelW, y: y + 8, width: w, height: rowH - 16, rx: 2, fill: COLORS[fam(r.rt)], opacity: 0.9 }));
       if (r.lo != null && r.hi != null && r.hi > r.lo) {
         svg.append(el("line", { x1: labelW + sx(Math.max(r.lo, min || r.lo)), x2: labelW + sx(r.hi), y1: y + rowH / 2, y2: y + rowH / 2,
-          stroke: "#0b1020", "stroke-width": 2, opacity: 0.55 }));
+          stroke: "#fbfaf6", "stroke-width": 2, opacity: 0.8 }));
       }
       svg.append(el("text", { x: labelW + w + 10, y: y + rowH / 2 + 7, style: "font-size:19px;font-weight:600" },
         `${fmt(r.v, digits)}${unit}`));
@@ -89,7 +105,7 @@
   }
 
   const cs = (S.coldstart_ms || {}).alpine_true || {};
-  bars("chart-coldstart", { title: "Cold start · docker run --rm alpine true", sub: "p50, ms (log scale) · Firecracker = raw VMM, no Docker", data: cs, unit: " ms", log: true, width: 900, rowH: 62, labelW: 220 });
+  bars("chart-coldstart", { title: "Cold start · docker run --rm alpine true", sub: "p50, ms (log scale) · Firecracker = raw VMM, no Docker", data: cs, unit: " ms", log: true, width: 900, rowH: 76, labelW: 220 });
   const sb = S.sysbench_ns || {};
   bars("chart-getpid", { title: "getpid()", sub: "ns / call · log", data: sb.getpid_ns || {}, unit: "", log: true });
   bars("chart-open", { title: "open()+close()", sub: "ns / pair · log", data: sb.open_close_ns || {}, log: true });
@@ -105,10 +121,10 @@
 
   const scan = S.syscall_scan || {};
   const scanData = Object.fromEntries(Object.entries(scan).map(([rt, v]) => [rt, { median: v.reachable, n: 1 }]));
-  bars("chart-scan", { title: "Syscalls reachable from inside", sub: "of 400 probed (0–459, 60 unsafe skipped) · whose kernel differs!", data: scanData, width: 760, rowH: 52 });
+  bars("chart-scan", { title: "Syscalls reachable from inside", sub: "of 398 probed (0–459, 62 unsafe skipped) · the kernel behind each differs", data: scanData, width: 760, rowH: 64 });
   const hs = S.host_syscalls || {};
   const hsData = Object.fromEntries(Object.entries(hs).map(([rt, v]) => [rt, { median: v.distinct_host_syscalls, n: 1 }]));
-  bars("chart-hostsys", { title: "Distinct HOST syscalls during agent workload", sub: "bpftrace raw_syscalls, cgroup-filtered", data: hsData, width: 760, rowH: 52 });
+  bars("chart-hostsys", { title: "Distinct HOST syscalls during agent workload", sub: "bpftrace, cgroup-filtered · steady state (Firecracker: full lifecycle)", data: hsData, width: 760, rowH: 64 });
 
   /* ---------- agent heatmap ---------- */
   (function heat() {
@@ -117,27 +133,30 @@
     if (!host || !A.runc) return;
     const rts = ORDER.filter(rt => A[rt]);
     const tasks = Object.keys(A.runc.per_task_s);
-    const cw = 118, ch = 33, lw = 250, top = 80;
+    const cw = 118, ch = 37, lw = 250, top = 80;
     const svg = el("svg", { viewBox: `0 0 ${lw + rts.length * cw} ${top + tasks.length * ch + 10}` });
     svg.append(el("text", { x: 0, y: 26, class: "ctitle" }, "Slowdown vs runc, per task (median wall time)"));
     rts.forEach((rt, j) => svg.append(el("text", { x: lw + j * cw + cw / 2, y: top - 12, "text-anchor": "middle", class: "axis",
       style: "font-size:16px" }, SHORT[rt])));
-    const color = r => r < 1.15 ? "#14532d" : r < 1.5 ? "#3f6212" : r < 2.5 ? "#854d0e" : r < 5 ? "#9a3412" : "#7f1d1d";
+    const color = r => r < 1.15 ? "#e7efe6" : r < 1.5 ? "#f3ecd2" : r < 2.5 ? "#f2d3a8" : r < 5 ? "#e9a882" : "#d4705e";
     tasks.forEach((t, i) => {
       const y = top + i * ch;
       svg.append(el("text", { x: lw - 10, y: y + ch / 2 + 6, "text-anchor": "end", class: "axis", style: "font-size:16px;font-family:var(--mono)" }, t));
       rts.forEach((rt, j) => {
         const v = (A[rt].per_task_s || {})[t];
         const r = v / A.runc.per_task_s[t];
-        svg.append(el("rect", { x: lw + j * cw + 2, y: y + 2, width: cw - 4, height: ch - 4, rx: 4, fill: v == null ? "#222" : color(r) }));
-        svg.append(el("text", { x: lw + j * cw + cw / 2, y: y + ch / 2 + 6, "text-anchor": "middle", style: "font-size:15px;font-weight:600" },
+        svg.append(el("rect", { x: lw + j * cw + 2, y: y + 2, width: cw - 4, height: ch - 4, rx: 2, fill: v == null ? "#e5e7eb" : color(r) }));
+        svg.append(el("text", { x: lw + j * cw + cw / 2, y: y + ch / 2 + 6, "text-anchor": "middle", style: "font-size:16px;font-weight:600" },
           v == null ? "✗" : `${r.toFixed(r < 10 ? 2 : 0)}×`));
       });
     });
     host.append(svg);
-    const pass = rts.map(rt => `${SHORT[rt]} ${A[rt].pass}/${A[rt].runs}`).join(" · ");
-    set("agent-pass", pass);
-    set("agent-slow", rts.filter(rt => rt !== "runc").map(rt => `${SHORT[rt]} ${A[rt].geomean_slowdown_vs_runc.toFixed(2)}×`).join(" · "));
+    const allPass = rts.every(rt => A[rt].pass === A[rt].runs);
+    set("agent-pass", allPass ? `${rts.length} 個 runtime 全數 PASS（各 ${A.runc.runs} 次）` :
+      rts.map(rt => `${SHORT[rt]} ${A[rt].pass}/${A[rt].runs}`).join(" · "));
+    const geo = document.getElementById("agent-geo");
+    if (geo) geo.innerHTML = rts.filter(rt => rt !== "runc").map(rt =>
+      `<tr><td style="color:${COLORS[fam(rt)]};font-weight:600">${SHORT[rt]}</td><td class="num" style="text-align:right">${A[rt].geomean_slowdown_vs_runc.toFixed(2)}×</td></tr>`).join("");
   })();
 
   /* ---------- per-task ratios used in prose ---------- */
@@ -161,8 +180,8 @@
     if (!host) return;
     const scen = ["default", "privileged", "docker_sock"];
     const rts = ORDER.filter(rt => scen.some(sc => E[`${rt}|${sc}`]));
-    const label = { escaped: "ESCAPED", contained: "contained", blocked_at_launch: "refused to start" };
-    host.innerHTML = `<table class="matrix"><tr><th></th>${scen.map(s => `<th>${s === "docker_sock" ? "docker.sock mounted" : s === "privileged" ? "--privileged" : "default"}</th>`).join("")}</tr>` +
+    const label = { escaped: "逃出", contained: "擋住", blocked_at_launch: "拒絕啟動" };
+    host.innerHTML = `<table class="matrix"><tr><th></th>${scen.map(s => `<th>${s === "docker_sock" ? "掛 docker.sock" : s === "privileged" ? "--privileged" : "預設"}</th>`).join("")}</tr>` +
       rts.map(rt => `<tr><td class="rt" style="color:${COLORS[fam(rt)]}">${SHORT[rt]}</td>${scen.map(sc => {
         const v = E[`${rt}|${sc}`] || "—"; return `<td class="${v}">${label[v] || v}</td>`; }).join("")}</tr>`).join("") + "</table>";
   })();
@@ -173,11 +192,11 @@
     const AU = S.auditor || {};
     if (!host || !Object.keys(AU).length) return;
     const keys = ["isolation_type", "shares_host_kernel", "vmm"];
-    const nice = { isolation_type: "Isolation type", shares_host_kernel: "Shares host kernel?", vmm: "Which VMM" };
-    host.innerHTML = `<table class="auditor"><tr><th>Model</th>${keys.map(k => `<th>${nice[k]}</th>`).join("")}<th>avg steps</th></tr>` +
+    const nice = { isolation_type: "隔離類型", shares_host_kernel: "共用 host kernel？", vmm: "哪個 VMM" };
+    host.innerHTML = `<table class="auditor"><tr><th>模型</th>${keys.map(k => `<th>${nice[k]}</th>`).join("")}<th>平均步數</th></tr>` +
       Object.entries(AU).map(([m, d]) => `<tr><td><code>${m}</code></td>${keys.map(k => `<td>${d[k] || "—"}</td>`).join("")}<td>${(S.auditor_mean_steps || {})[m] ?? "—"}</td></tr>`).join("") + "</table>";
     const ep = S.auditor_episodes || {}, oc = S.auditor_attempt_outcomes || {};
-    set("auditor-note", `6 runtimes × 2 models × 3 trials = ${ep.total} episodes；${ep.with_report} 份報告全部正確。另有 ${oc.error || 0} 次中途被 safety filter 擋下、${oc.launch_failed || 0} 次 Kata·QEMU 啟動逾時（已重跑）。`);
+    set("auditor-note", `${ep.total} 回合，${ep.with_report} 份報告全對；${oc.error || 0} 次中途被過濾、${oc.launch_failed || 0} 次啟動逾時已重跑。`);
   })();
 
   /* ---------- decision table ---------- */
@@ -190,19 +209,19 @@
       const nEsc = scs.filter(sc => E[`${rt}|${sc}`] === "escaped").length;
       const nBlk = scs.filter(sc => E[`${rt}|${sc}`] === "blocked_at_launch").length;
       if (!E[`${rt}|default`]) return "n/a";
-      if (nEsc) return `${nEsc}/2 escaped`;
-      if (nBlk === 2) return "2/2 refused to start";
-      if (nBlk) return `0/2 (${nBlk} refused)`;
-      return "0/2 contained"; };
+      if (nEsc) return `${nEsc}/2 逃出`;
+      if (nBlk === 2) return "0/2（拒絕啟動）";
+      if (nBlk) return `0/2`;
+      return "0/2"; };
     const rows = [
-      ["Cold start p50", rt => m(cs, rt, 0, " ms")],
+      ["冷啟動 p50", rt => m(cs, rt, 0, " ms")],
       ["getpid()", rt => m(sb.getpid_ns, rt, 0, " ns")],
-      ["Create small file", rt => m(fo.create_per_file_us, rt, 0, " µs")],
-      ["Agent tasks (geomean vs runc)", rt => (S.agent || {})[rt] ? `${S.agent[rt].geomean_slowdown_vs_runc.toFixed(2)}×` : "—"],
-      ["Host MiB / idle sandbox", rt => m(S.density_mem_MiB, rt, 0)],
-      ["Kernel the attacker talks to", rt => ({ runc: "HOST", runsc: "Sentry (Go)", "kata-clh": "guest", firecracker: "guest" })[rt]],
-      ["Distinct host syscalls", rt => (hs[rt] || {}).distinct_host_syscalls ?? "—"],
-      ["Misconfig escapes", esc],
+      ["建立小檔", rt => m(fo.create_per_file_us, rt, 0, " µs")],
+      ["Agent 負載（vs runc）", rt => (S.agent || {})[rt] ? `${S.agent[rt].geomean_slowdown_vs_runc.toFixed(2)}×` : "—"],
+      ["每個 idle 沙箱（MiB）", rt => m(S.density_mem_MiB, rt, 0)],
+      ["攻擊者面對的 kernel", rt => ({ runc: "<b style=\"color:var(--danger)\">host</b>", runsc: "Sentry (Go)", "kata-clh": "guest", firecracker: "guest" })[rt]],
+      ["host syscall 種類", rt => (hs[rt] || {}).distinct_host_syscalls ?? "—"],
+      ["錯誤設定逃逸", esc],
     ];
     body.innerHTML = rows.map(([k, f]) => `<tr><td>${k}</td>${cols.map(rt => `<td>${f(rt)}</td>`).join("")}</tr>`).join("");
   })();

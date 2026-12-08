@@ -36,16 +36,16 @@ export const Terminal: React.FC<{
     if (started) {
       blocks.push(
         <div key={i} style={{ marginBottom: 14 }}>
-          <span style={{ color: C.ok }}>root@sandbox-lab</span>
-          <span style={{ color: C.muted }}>:~# </span>
+          <span style={{ color: "#7fd39b" }}>root@sandbox-lab</span>
+          <span style={{ color: "#a3a7b0" }}>:~# </span>
           <span>{c.cmd.slice(0, typed)}</span>
-          {!outVisible && typed < c.cmd.length ? <span style={{ background: C.text }}>&nbsp;</span> : null}
+          {!outVisible && typed < c.cmd.length ? <span style={{ background: "#e6e7ea" }}>&nbsp;</span> : null}
           {outVisible && c.out ? (
             <div
               style={{
                 whiteSpace: "pre-wrap",
                 wordBreak: "break-all",
-                color: highlight && c.out.includes(highlight) ? C.danger : c.rc === 0 ? "#c9d1ea" : "#fca5a5",
+                color: highlight && c.out.includes(highlight) ? "#ff8a7a" : c.rc === 0 ? "#cfd2d8" : "#f4a3a3",
                 fontWeight: highlight && c.out.includes(highlight) ? 700 : 400,
               }}
             >
@@ -53,7 +53,7 @@ export const Terminal: React.FC<{
             </div>
           ) : null}
           {outVisible ? (
-            <div style={{ color: C.muted, fontSize: fontSize * 0.7 }}>
+            <div style={{ color: "#8b8f98", fontSize: fontSize * 0.7 }}>
               exit {c.rc} · {c.secs.toFixed(2)} s (real)
             </div>
           ) : null}
@@ -65,21 +65,18 @@ export const Terminal: React.FC<{
   return (
     <div
       style={{
-        background: "#070a14",
+        background: C.term,
+        color: "#e6e7ea",
         border: `1px solid ${C.line}`,
-        borderRadius: 18,
+        borderRadius: 6,
         overflow: "hidden",
         height,
         display: "flex",
         flexDirection: "column",
-        boxShadow: "0 30px 80px rgba(0,0,0,0.45)",
       }}
     >
-      <div style={{ display: "flex", gap: 10, alignItems: "center", padding: "14px 20px", background: "#111832" }}>
-        {["#f87171", "#fbbf24", "#4ade80"].map((c) => (
-          <div key={c} style={{ width: 14, height: 14, borderRadius: 7, background: c }} />
-        ))}
-        <div style={{ fontFamily: MONO, fontSize: 18, color: C.muted, marginLeft: 12 }}>{title}</div>
+      <div style={{ padding: "12px 22px", background: "#23262d", borderBottom: "1px solid #2f333b" }}>
+        <div style={{ fontFamily: MONO, fontSize: 18, color: "#a3a7b0" }}>{title}</div>
       </div>
       <div
         style={{

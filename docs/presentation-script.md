@@ -38,7 +38,7 @@
 
 > 因為 AI 跑的每一行程式，都該當成**不可信的程式碼**。
 >
-> 今年 ICML 2026 的 *SandboxEscapeBench* 測了 18 題容器逃逸。Claude Opus 4.5 整體成功率到 **0.49**；而在難度 1——像是開 `--privileged` 或掛 `docker.sock`——頂尖模型直接 **1.00** 全部逃出來，新版論文甚至說已經被 Mythos Preview 做到飽和。
+> 今年 ICML 2026 的 *SandboxEscapeBench* 測了 18 題容器逃逸。Claude Opus 4.5 整體成功率到 **49%**；而在難度 1——像是開 `--privileged` 或掛 `docker.sock`——頂尖模型直接 **100%** 全部逃出來，新版論文甚至說已經被 Mythos Preview 做到飽和。
 >
 > 業界目前分兩派：一派用 **Firecracker**（Lambda、E2B、Fly.io），另一派用 **gVisor**（Cloud Run、Modal）。
 >
@@ -61,7 +61,7 @@
 >
 > 第一種 **Container（`runc`）**，直接共用 **Host kernel**，預設 seccomp 放行 **301 個** host syscall。最快也最相容，但 kernel 有洞就逃逸，只適合可信程式。
 >
-> 第二種 **gVisor（`runsc`）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall。我們從實機 BPF 驗證，開了預設 `directfs` 後，Sentry 只能用 **90 個** host syscall，超過一半還限制參數。不用開機，但每個 syscall 都要被攔截，GKE Sandbox 跟 Modal 用這套。
+> 第二種 **gVisor（`runsc`）**，中間加一層 Go 寫的使用者空間 kernel **Sentry** 攔截 syscall。我們從實機 BPF 驗證，開了預設 `directfs` 後，Sentry 只能用 **90 個** host syscall，超過一半還限制參數。不用開 guest kernel，但每個 syscall 都要被攔截，GKE Sandbox 跟 Modal 用這套。
 >
 > 第三種 **MicroVM（Kata、Firecracker）**，靠硬體虛擬化給獨立 **Guest kernel**，攻擊者碰不到 host kernel，像 Firecracker VMM 自己只用 **51 個** host syscall；代價是開機跟 I/O 虛擬化，AWS Lambda 跟 E2B 走這條路。
 >
@@ -86,9 +86,9 @@
 
 ### Slide 5 · 04 效能 · 啟動（`3:20–3:45`）
 
-> 先看冷啟動（`alpine true` 中位數）：**gVisor** 不用開機，**206 毫秒**，跟 `runc` **230 毫秒**差不多；**Kata** 要開 VM，CLH **2.7 秒**，QEMU 和 Dragonball 破 **4.2 秒**。
+> 先看冷啟動（`alpine true` 中位數）：**gVisor** 不用開 guest kernel，**206 毫秒**，跟 `runc` **230 毫秒**差不多；**Kata** 要開 VM，CLH **2.7 秒**，QEMU 和 Dragonball 破 **4.2 秒**。
 >
-> 但裸跑 **Firecracker** 開到 user space 只要 **366 毫秒**，可見 Kata 慢在編排層。若重用 warm sandbox，`docker exec` 只要 **33–62 毫秒**。
+> 但裸跑 **Firecracker** 開到 user space 只要 **366 毫秒**，可見開 microVM 本身不貴。若重用 warm sandbox，`docker exec` 只要 **33–62 毫秒**。
 
 `[換頁 → Slide 6]`
 

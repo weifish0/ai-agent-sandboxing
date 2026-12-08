@@ -75,11 +75,16 @@
     return n;
   };
 
-  function bars(id, { title, sub, data, unit = "", log = false, digits = 0, width = 540, rowH = 58, labelW = 190, invert = false }) {
+  function bars(id, { title, sub, data, unit = "", log = false, digits = 0, width = 540, rowH = 58, labelW = 190, invert = false, extra = [] }) {
     const host = document.getElementById(id);
     if (!host) return;
     const rows = ORDER.filter(rt => data[rt] && data[rt].n !== 0 && data[rt].median != null)
       .map(rt => ({ rt, v: data[rt].median, lo: data[rt].p25, hi: data[rt].p75 }));
+    // extra rows (e.g. ablation variants) sit right under their baseline, drawn faded
+    extra.forEach(x => {
+      const i = rows.findIndex(r => r.rt === x.after);
+      if (i >= 0 && x.stat) rows.splice(i + 1, 0, { rt: x.after, label: x.label, v: x.stat.median, lo: x.stat.p25, hi: x.stat.p75, faded: true });
+    });
     const top = 74, H = top + rows.length * rowH + 10;
     const svg = el("svg", { viewBox: `0 0 ${width} ${H}` });
     svg.append(el("text", { x: 0, y: 26, class: "ctitle" }, title));
@@ -91,9 +96,9 @@
                         : (v / max) * plotW;
     rows.forEach((r, i) => {
       const y = top + i * rowH;
-      svg.append(el("text", { x: labelW - 12, y: y + rowH / 2 + 7, "text-anchor": "end", class: "axis" }, SHORT[r.rt]));
-      const w = Math.max(2, sx(r.v));
-      svg.append(el("rect", { x: labelW, y: y + 8, width: w, height: rowH - 16, rx: 2, fill: COLORS[fam(r.rt)], opacity: 0.9 }));
+      svg.append(el("text", { x: labelW - 12, y: y + rowH / 2 + 7, "text-anchor": "end", class: "axis", style: r.faded ? "font-weight:700;fill:#6d28d9" : "" }, r.label || SHORT[r.rt]));
+      const w = Math.max(r.faded ? 8 : 2, sx(r.v));
+      svg.append(el("rect", { x: labelW, y: y + 8, width: w, height: rowH - 16, rx: 2, fill: COLORS[fam(r.rt)], opacity: r.faded ? 0.55 : 0.9 }));
       if (r.lo != null && r.hi != null && r.hi > r.lo) {
         svg.append(el("line", { x1: labelW + sx(Math.max(r.lo, min || r.lo)), x2: labelW + sx(r.hi), y1: y + rowH / 2, y2: y + rowH / 2,
           stroke: "#fbfaf6", "stroke-width": 2, opacity: 0.8 }));
@@ -111,7 +116,8 @@
   bars("chart-open", { title: "open()+close()", sub: "ns / pair · log", data: sb.open_close_ns || {}, log: true });
   bars("chart-mmap", { title: "mmap 1 MiB + touch", sub: "ns / MiB · log (page faults)", data: sb.mmap_touch_1MiB_ns || {}, log: true });
   const fo = S.fileops_us || {};
-  bars("chart-create", { title: "Create small file", sub: "µs / file (5000 files)", data: fo.create_per_file_us || {}, digits: 0 });
+  bars("chart-create", { title: "Create small file", sub: "µs / file (5000 files)", data: fo.create_per_file_us || {}, digits: 0,
+    extra: [{ after: "kata-clh", label: "改 virtio-blk", stat: get("ablation.fileops_us.create_per_file_us.kata-clh-blkvol") }] });
   bars("chart-pip", { title: "Offline pip install", sub: "s (venv + 6 packages)", data: S.pip_install_s || {}, digits: 1, unit: " s" });
   bars("chart-seqw", { title: "Sequential write", sub: "MiB/s · fio 1 MiB, end_fsync · log", data: (S.fio || {}).seq_write || {}, log: true });
   const net = S.net || {};

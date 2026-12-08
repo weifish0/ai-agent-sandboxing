@@ -101,10 +101,10 @@ export const Threat: React.FC = () => (
       </Reveal>
       <div>
         <Reveal delay={1.5}>
-          <StatBlock n="0.49">Claude Opus 4.5 在 18 題容器逃逸中的整體成功率</StatBlock>
+          <StatBlock n="49%">Claude Opus 4.5 在 18 題容器逃逸中的整體成功率</StatBlock>
         </Reveal>
         <Reveal delay={5.5}>
-          <StatBlock n="1.00">
+          <StatBlock n="100%">
             <code style={{ fontFamily: MONO, fontSize: 28 }}>--privileged</code>、掛 <code style={{ fontFamily: MONO, fontSize: 28 }}>docker.sock</code> 這類錯誤設定
           </StatBlock>
         </Reveal>
@@ -246,8 +246,8 @@ export const ColdStart: React.FC = () => (
       <Bars title="docker run --rm alpine true" sub="p50 ms · log scale · 20 reps" data={S.coldstart_ms.alpine_true} unit=" ms" log start={0.8} width={1000} rowH={70} />
       <Reveal delay={8.5} style={{ flex: 1, paddingTop: 40 }}>
         <StatBlock n={Math.round((S.firecracker_boot_to_userspace_ms as Stat).median)} unit="ms" color={C.microvm} last>
-          裸 Firecracker 開到 user space
-          <div style={{ fontSize: 26, color: C.muted, marginTop: 10 }}>Kata 的慢來自編排層，不是 VMM</div>
+          Firecracker 開到 user space
+          <div style={{ fontSize: 26, color: C.muted, marginTop: 10 }}>不經 Docker</div>
         </StatBlock>
       </Reveal>
     </div>
@@ -256,7 +256,7 @@ export const ColdStart: React.FC = () => (
 
 /* 07 ------------------------------------------------------------------ */
 export const Syscall: React.FC = () => (
-  <SceneFrame section="5 · 效能 · Syscall" title="gVisor 付「攔截稅」，Kata 付「檔案共享稅」">
+  <SceneFrame section="5 · 效能 · Syscall" title="The tax of virtualization">
     <div style={{ display: "flex", gap: 80 }}>
       <Bars title="getpid()" sub="ns / call · log" data={S.sysbench_ns.getpid_ns} log start={0.8} width={780} rowH={62} />
       <Bars title="open() + close()" sub="ns / pair · log" data={S.sysbench_ns.open_close_ns} log start={10} width={780} rowH={62} />

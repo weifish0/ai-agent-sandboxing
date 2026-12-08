@@ -138,9 +138,16 @@ def main() -> None:
                   for r in load(dirs, "probe")}
     S["syscall_scan"] = {r["runtime"]: {k: r[k] for k in ("reachable", "enosys", "eperm", "skipped")}
                          for r in load(dirs, "scan")}
-    for d in dirs:
+    for d in overrides.get("host_syscalls", dirs):
+        p_fix = d / "host_syscalls_fixed.json"
         p = d / "host_syscalls.json"
-        if p.exists():
+        if p_fix.exists():
+            hs = json.loads(p_fix.read_text())
+            merged = dict(hs.get("steady_state_exec", {}))
+            if "firecracker" in hs.get("full_lifecycle", {}) and "firecracker" not in merged:
+                merged["firecracker"] = hs["full_lifecycle"]["firecracker"]
+            S["host_syscalls"] = {rt: {k: v for k, v in x.items()} for rt, x in merged.items()}
+        elif p.exists():
             hs = json.loads(p.read_text())
             S["host_syscalls"] = {rt: {k: v for k, v in x.items()} for rt, x in hs.items()}
     esc = load(dirs, "escape_scripted")

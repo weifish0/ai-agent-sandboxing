@@ -123,7 +123,7 @@ export const Boundaries: React.FC = () => {
     ["gVisor · runsc", C.gvisor, <>
       <Layer label="Agent code" bg="#3b1d2b" border="#7a2e4a" />
       <Layer label="Sentry（Go user-space kernel）" sub="攔截每一個 syscall" bg="#0f3b3b" border="#1e6b66" />
-      <Layer label="Host Linux kernel" sub="只開放 ~53 個 host syscall" bg="#18213f" />
+      <Layer label="Host Linux kernel" sub="靜態 BPF 90/88（逾半限參數）" bg="#18213f" />
     </>, 5.5],
     ["MicroVM · Kata / Firecracker", C.microvm, <>
       <Layer label="Agent code" bg="#3b1d2b" border="#7a2e4a" />
@@ -211,7 +211,7 @@ export const Workload: React.FC = () => {
   return (
     <SceneFrame kicker="Results · real agent workload" title="真實負載：相容性 100%，差距被大幅稀釋">
       <div style={{ display: "flex", gap: 70, alignItems: "flex-start" }}>
-        <Bars title="Geomean slowdown vs runc" sub="20 Gemini-generated programs · median of 2 runs" data={slow} unit="×" digits={2} start={2} width={1000} rowH={66} />
+        <Bars title="Geomean slowdown vs runc" sub="20 Gemini-generated programs · median of 10 runs" data={slow} unit="×" digits={2} start={2} width={1000} rowH={66} />
         <Reveal delay={1} style={{ flex: 1 }}>
           <Card>
             <div style={{ fontSize: 28, color: C.muted, marginBottom: 14 }}>PASS</div>

@@ -1692,8 +1692,8 @@
  },
  "host_syscalls": {
   "runc": {
-   "distinct_host_syscalls": 87,
-   "total_host_syscalls": 729385,
+   "distinct_host_syscalls": 85,
+   "total_host_syscalls": 763877,
    "syscalls": [
     "accept4",
     "access",
@@ -1769,7 +1769,6 @@
     "sendto",
     "set_robust_list",
     "set_tid_address",
-    "setns",
     "setsockopt",
     "shutdown",
     "socket",
@@ -1777,34 +1776,39 @@
     "sysinfo",
     "unlink",
     "unlinkat",
-    "unshare",
     "utimensat",
     "vfork",
     "wait4",
     "write"
    ],
    "per_comm_distinct": {
-    "runc:[0:PARENT]": 6,
-    "sysbench": 23,
     "6": 19,
-    "runc:[1:CHILD]": 9,
     "python3": 79,
     "sh": 36,
     "sort": 23,
+    "sysbench": 23,
     "wc": 19
+   },
+   "per_comm_total": {
+    "6": 49,
+    "python3": 413832,
+    "sh": 18119,
+    "sort": 7400,
+    "sysbench": 318427,
+    "wc": 6050
    },
    "top": [
     [
      "getpid",
-     202265
+     202266
     ],
     [
      "futex",
-     141267
+     175648
     ],
     [
      "read",
-     75830
+     75825
     ],
     [
      "newfstatat",
@@ -1812,11 +1816,11 @@
     ],
     [
      "close",
-     44502
+     44490
     ],
     [
      "openat",
-     39108
+     39101
     ],
     [
      "fstat",
@@ -1832,7 +1836,7 @@
     ],
     [
      "write",
-     18421
+     18415
     ],
     [
      "ioctl",
@@ -1840,7 +1844,7 @@
     ],
     [
      "brk",
-     10354
+     10357
     ],
     [
      "mmap",
@@ -1857,8 +1861,8 @@
    ]
   },
   "runsc": {
-   "distinct_host_syscalls": 52,
-   "total_host_syscalls": 1172606,
+   "distinct_host_syscalls": 53,
+   "total_host_syscalls": 1129579,
    "syscalls": [
     "accept4",
     "clone",
@@ -1895,6 +1899,7 @@
     "preadv2",
     "ptrace",
     "pwrite64",
+    "pwritev2",
     "read",
     "readlinkat",
     "recvmmsg",
@@ -1914,24 +1919,27 @@
     "write"
    ],
    "per_comm_distinct": {
-    "gvisor_sentry": 52
+    "gvisor_sentry": 53
+   },
+   "per_comm_total": {
+    "gvisor_sentry": 1129579
    },
    "top": [
     [
      "rt_sigreturn",
-     491480
+     481587
     ],
     [
      "futex",
-     304681
+     274339
     ],
     [
      "ioctl",
-     162599
+     162483
     ],
     [
      "mmap",
-     50758
+     50717
     ],
     [
      "statx",
@@ -1939,31 +1947,31 @@
     ],
     [
      "munmap",
-     31986
-    ],
-    [
-     "nanosleep",
-     25290
+     31968
     ],
     [
      "fallocate",
-     25059
+     25129
+    ],
+    [
+     "nanosleep",
+     23334
     ],
     [
      "epoll_pwait",
-     13535
+     13042
     ],
     [
      "madvise",
-     10724
+     10573
     ],
     [
      "pread64",
-     8473
+     8476
     ],
     [
      "waitid",
-     3098
+     3087
     ],
     [
      "openat",
@@ -1971,17 +1979,17 @@
     ],
     [
      "write",
-     735
+     712
     ],
     [
      "read",
-     731
+     708
     ]
    ]
   },
   "runsc-kvm": {
-   "distinct_host_syscalls": 45,
-   "total_host_syscalls": 426769,
+   "distinct_host_syscalls": 46,
+   "total_host_syscalls": 433346,
    "syscalls": [
     "accept4",
     "clone",
@@ -2014,6 +2022,7 @@
     "pread64",
     "preadv2",
     "pwrite64",
+    "pwritev2",
     "read",
     "readlinkat",
     "recvmmsg",
@@ -2030,28 +2039,31 @@
     "write"
    ],
    "per_comm_distinct": {
-    "gvisor_sentry": 45
+    "gvisor_sentry": 46
+   },
+   "per_comm_total": {
+    "gvisor_sentry": 433346
    },
    "top": [
     [
      "rt_sigreturn",
-     82114
+     83559
     ],
     [
      "ioctl",
-     80932
+     82350
     ],
     [
      "rt_sigprocmask",
-     80905
-    ],
-    [
-     "nanosleep",
-     51560
+     82341
     ],
     [
      "futex",
-     45259
+     48798
+    ],
+    [
+     "nanosleep",
+     48467
     ],
     [
      "statx",
@@ -2059,27 +2071,27 @@
     ],
     [
      "fallocate",
-     17677
+     19498
     ],
     [
      "madvise",
-     9782
+     9704
     ],
     [
      "pread64",
-     8409
+     8471
     ],
     [
      "epoll_pwait",
-     5419
+     5236
     ],
     [
      "mmap",
-     1194
+     1189
     ],
     [
      "munmap",
-     1185
+     1183
     ],
     [
      "openat",
@@ -2087,7 +2099,7 @@
     ],
     [
      "sched_yield",
-     248
+     587
     ],
     [
      "fstat",
@@ -2097,7 +2109,7 @@
   },
   "kata-clh": {
    "distinct_host_syscalls": 50,
-   "total_host_syscalls": 1246089,
+   "total_host_syscalls": 1245789,
    "syscalls": [
     "accept4",
     "brk",
@@ -2151,46 +2163,55 @@
     "writev"
    ],
    "per_comm_distinct": {
-    "tokio-rt-worker": 19,
-    "containerd-shim": 2,
     "_disk0_q0": 6,
-    "vring_worker": 30,
-    "slog-async-logg": 5,
     "_net3_qp0": 5,
-    "_vsock2": 8
+    "_vsock2": 8,
+    "containerd-shim": 2,
+    "slog-async-logg": 5,
+    "tokio-rt-worker": 19,
+    "vring_worker": 30
+   },
+   "per_comm_total": {
+    "_disk0_q0": 23,
+    "_net3_qp0": 791,
+    "_vsock2": 20197,
+    "containerd-shim": 14,
+    "slog-async-logg": 271,
+    "tokio-rt-worker": 11799,
+    "vring_worker": 1212694
    },
    "top": [
     [
      "epoll_pwait",
-     252580
+     252421
     ],
     [
      "write",
-     243455
+     243275
     ],
     [
      "read",
-     240216
+     240088
     ],
     [
      "close",
-     123907
+     124009
     ],
     [
      "openat2",
-     72208
+     72315
     ],
     [
      "statx",
-     69950
+     70052
     ],
     [
      "name_to_handle_at",
-     46411
+     46518
     ],
     [
      "preadv",
-     43346
+     43167
     ],
     [
      "dup",
@@ -2198,7 +2219,7 @@
     ],
     [
      "open_by_handle_at",
-     20008
+     20009
     ],
     [
      "openat",
@@ -2206,25 +2227,30 @@
     ],
     [
      "mmap",
-     12334
+     12285
     ],
     [
      "munmap",
-     12278
+     12229
     ],
     [
      "pwritev",
-     11660
+     11661
     ],
     [
-     "geteuid",
+     "getegid",
      7021
     ]
-   ]
+   ],
+   "pre_entered_vcpu_syscalls": {
+    "vcpu0": "ioctl",
+    "vcpu1": "ioctl",
+    "vcpu2": "ioctl"
+   }
   },
   "kata-qemu": {
    "distinct_host_syscalls": 54,
-   "total_host_syscalls": 1212894,
+   "total_host_syscalls": 1215662,
    "syscalls": [
     "brk",
     "clone3",
@@ -2282,45 +2308,53 @@
     "write"
    ],
    "per_comm_distinct": {
-    "worker": 7,
+    "containerd-shim": 2,
+    "qemu-system-x86": 10,
+    "slog-async-logg": 5,
     "tokio-rt-worker": 21,
     "vring_worker": 30,
-    "qemu-system-x86": 10,
-    "containerd-shim": 4,
-    "slog-async-logg": 5
+    "worker": 7
+   },
+   "per_comm_total": {
+    "containerd-shim": 7,
+    "qemu-system-x86": 521,
+    "slog-async-logg": 425,
+    "tokio-rt-worker": 715,
+    "vring_worker": 1213966,
+    "worker": 28
    },
    "top": [
     [
      "write",
-     240540
+     240625
     ],
     [
      "read",
-     239009
+     239711
     ],
     [
      "epoll_pwait",
-     238980
+     239704
     ],
     [
      "close",
-     122422
+     122498
     ],
     [
      "openat2",
-     72316
+     72392
     ],
     [
      "statx",
-     70035
+     70203
     ],
     [
      "name_to_handle_at",
-     46519
+     46595
     ],
     [
      "preadv",
-     43082
+     43263
     ],
     [
      "dup",
@@ -2336,25 +2370,30 @@
     ],
     [
      "mmap",
-     11950
+     12253
     ],
     [
      "munmap",
-     11891
+     12195
     ],
     [
      "pwritev",
-     11661
+     11666
     ],
     [
-     "geteuid",
+     "getegid",
      7021
     ]
-   ]
+   ],
+   "pre_entered_vcpu_syscalls": {
+    "CPU 0/KVM": "ioctl",
+    "CPU 1/KVM": "ioctl",
+    "CPU 2/KVM": "ioctl"
+   }
   },
   "kata-dragonball": {
    "distinct_host_syscalls": 43,
-   "total_host_syscalls": 1529037,
+   "total_host_syscalls": 1522171,
    "syscalls": [
     "accept4",
     "brk",
@@ -2401,53 +2440,61 @@
     "write"
    ],
    "per_comm_distinct": {
-    "tokio-rt-worker": 18,
-    "slog-async-logg": 5,
+    "blk_iothread_q0": 5,
     "containerd-shim": 2,
-    "vmm_master": 33,
-    "blk_iothread_q0": 4,
-    "db_vcpu1": 1
+    "db_vcpu1": 1,
+    "slog-async-logg": 5,
+    "tokio-rt-worker": 18,
+    "vmm_master": 33
+   },
+   "per_comm_total": {
+    "blk_iothread_q0": 21,
+    "containerd-shim": 4,
+    "db_vcpu1": 947456,
+    "slog-async-logg": 294,
+    "tokio-rt-worker": 498,
+    "vmm_master": 573898
    },
    "top": [
     [
      "ioctl",
-     952762
-    ],
-    [
-     "read",
-     119097
-    ],
-    [
-     "write",
-     119068
+     947458
     ],
     [
      "epoll_pwait",
-     118869
+     118934
+    ],
+    [
+     "read",
+     118845
+    ],
+    [
+     "write",
+     118827
     ],
     [
      "openat",
-     59010
+     58590
     ],
     [
      "close",
-     41523
+     41103
     ],
     [
      "newfstatat",
-     36362
+     36484
     ],
     [
      "statx",
-     26653
+     26232
     ],
     [
      "utimensat",
-     15429
+     15414
     ],
     [
      "fcntl",
-     7693
+     7694
     ],
     [
      "getxattr",
@@ -2459,7 +2506,7 @@
     ],
     [
      "pwritev",
-     6705
+     6706
     ],
     [
      "renameat2",
@@ -2467,13 +2514,18 @@
     ],
     [
      "mmap",
-     1874
+     1866
     ]
-   ]
+   ],
+   "pre_entered_vcpu_syscalls": {
+    "db_vcpu0": "ioctl",
+    "db_vcpu1": "ioctl",
+    "db_vcpu2": "ioctl"
+   }
   },
   "firecracker": {
    "distinct_host_syscalls": 40,
-   "total_host_syscalls": 26301,
+   "total_host_syscalls": 26358,
    "syscalls": [
     "arch_prctl",
     "brk",
@@ -2517,30 +2569,35 @@
     "write"
    ],
    "per_comm_distinct": {
-    "firecracker": 37,
+    "fc_vcpu 0": 15,
     "fc_vcpu 1": 15,
-    "fc_vcpu 0": 15
+    "firecracker": 37
+   },
+   "per_comm_total": {
+    "fc_vcpu 0": 2422,
+    "fc_vcpu 1": 1556,
+    "firecracker": 22380
    },
    "top": [
     [
      "lseek",
-     8998
+     9112
     ],
     [
      "write",
-     7109
+     7013
     ],
     [
      "read",
-     4965
+     5098
     ],
     [
      "ioctl",
-     3623
+     3578
     ],
     [
      "epoll_pwait",
-     1352
+     1296
     ],
     [
      "mmap",
@@ -2559,6 +2616,10 @@
      18
     ],
     [
+     "futex",
+     18
+    ],
+    [
      "fcntl",
      17
     ],
@@ -2569,10 +2630,6 @@
     [
      "eventfd2",
      12
-    ],
-    [
-     "futex",
-     11
     ],
     [
      "epoll_ctl",

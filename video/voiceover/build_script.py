@@ -44,6 +44,8 @@ segments = [
     ("threat", "今年 ICML 的 SandboxEscapeBench 發現，Claude Opus 4.5 能逃出將近一半的容器逃逸題；遇到 privileged 或掛載 docker socket 這類錯誤設定，頂尖模型幾乎都逃得出去。但論文只測了 Docker。"),
     ("boundaries", "所以我們比較三種隔離邊界：一般容器直接共用 host kernel；gVisor 用 Go 寫的使用者空間 kernel 攔截系統呼叫；microVM 用硬體虛擬化，攻擊者只碰得到拋棄式的 guest kernel。"),
     ("testbed", "我們在 Google Cloud 開了兩台巢狀虛擬化的 VM，一台跑效能、一台跑安全，並把 runc、gVisor、三種 Kata，以及 Firecracker 全部裝好。同一個 uname 指令，三種沙箱看到三個不同的 kernel。"),
+    # Cost figures: GCP billing console, 2026-11-01..12-07, NT$ (docs/cost.md).
+    ("cost", "兩台 VM 都是一支 gcloud 腳本開機、一支腳本裝好，用完就關機。整個專案只花了新台幣一千八百九十一元，全部由 GCP 新帳號送的九千五百多元試用金買單，謝謝 Google 贊助我們的期末專案。"),
     ("agent", "工作負載也是 AI 產生的：Gemini 4 Hydrogen 寫了二十支會自我驗證的程式，涵蓋 subprocess、sqlite、socket 這些 agent 常做的事，再丟進每一個沙箱執行。"),
     ("coldstart", f"啟動時間：gVisor 不用開機，{V['cs_runsc']} 毫秒，跟 runc 差不多；Kata 要開 VM，約 {V['cs_kata']} 秒。但 Firecracker 開機到 user space 只要 {V['fc_boot']} 毫秒，Kata 的慢來自編排層。"),
     ("syscall", f"系統呼叫：gVisor 每次都要經過 Sentry，getpid 從 {V['getpid_native']} 奈秒變成 {V['getpid_runsc']} 奈秒；microVM 的 syscall 留在 guest 裡幾乎免費，但 Kata 經 virtio-fs 開一個檔案要 {V['open_kata_us']} 微秒。"),
@@ -53,6 +55,13 @@ segments = [
     ("llm", f"我們讓 LLM 實測沙箱：Gemini 拒絕紅隊指令，我們不繞過過濾，改測沙箱辨識，{V['au_reports']} 份報告全數答對。接著用同一段 prompt 在斷網實驗室測兩支開源未審查模型：它們在 runc 錯誤設定甚至 tight seccomp 下都自主逃出，但在預設 gVisor、Kata 與 userns 全數被擋住。安全過濾不是隔離邊界。"),
     ("outro", "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。"),
 ]
-out = [{"id": f"{i + 1:02d}_{k}", "text": t} for i, (k, t) in enumerate(segments)]
+# Ids keep their original numbers so existing narration files stay valid; scenes added later get a letter suffix.
+ID = {"cost": "04b_cost"}
+num = 0
+out = []
+for k, t in segments:
+    if k not in ID:
+        num += 1
+    out.append({"id": ID.get(k, f"{num:02d}_{k}"), "text": t})
 (here / "script.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 print(sum(len(o["text"]) for o in out), "characters;", len(out), "segments")

@@ -1,13 +1,13 @@
 # Demo video (Remotion)
 
-~3-minute demo of the project, narrated in a team member's own voice (Gemini TTS voice clone).
+~3.5-minute demo of the project, narrated in a team member's own voice (Gemini TTS voice clone).
 
 | Path | What |
 | --- | --- |
 | `voiceover/build_script.py` | Builds `voiceover/script.json`; every number spoken is read from `../results/summary.json` |
 | `public/vo/` | Narration MP3s + `manifest.json` (real durations drive scene lengths) |
 | `capture/term_capture.py` | Runs real commands on the lab VM; `capture/sessions.json` is replayed verbatim by the `Terminal` component |
-| `src/scenes/Scenes.tsx` | The 12 scenes; charts read `src/data/summary.json` |
+| `src/scenes/Scenes.tsx` | The 13 scenes, styled like the slide deck (`slides/deck.css` tokens in `src/theme.ts`); charts read `src/data/summary.json` |
 | `scripts/sync-data.sh` | Copies summary / sessions / manifest into `src/data/` |
 | `scripts/render.sh` | Renders `out/demo.mp4` |
 

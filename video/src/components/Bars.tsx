@@ -31,7 +31,7 @@ export const Bars: React.FC<{
     log ? ((Math.log10(v) - Math.log10(min)) / (Math.log10(max) - Math.log10(min))) * plotW : (v / max) * plotW;
   return (
     <div style={{ width, fontFamily: FONT }}>
-      <div style={{ fontSize: 30, fontWeight: 700 }}>{title}</div>
+      <div style={{ fontSize: 28, fontWeight: 700 }}>{title}</div>
       {sub ? <div style={{ fontSize: 21, color: C.muted, marginTop: 4 }}>{sub}</div> : null}
       <div style={{ marginTop: 18 }}>
         {rows.map((rt, i) => {
@@ -50,7 +50,7 @@ export const Bars: React.FC<{
                 style={{
                   width: Math.max(3, sx(v) * p),
                   height: rowH - 18,
-                  borderRadius: 6,
+                  borderRadius: 2,
                   background: C[FAMILY[rt]],
                 }}
               />

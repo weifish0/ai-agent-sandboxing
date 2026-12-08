@@ -2,7 +2,7 @@ import React from "react";
 import { Audio } from "@remotion/media";
 import { AbsoluteFill, Series, staticFile } from "remotion";
 import manifest from "./data/manifest.json";
-import { AgentWork, Boundaries, ColdStart, Escape, Intro, Llm, Outro, Surface, Syscall, Testbed, Threat, Workload } from "./scenes/Scenes";
+import { AgentWork, Boundaries, ColdStart, Cost, Escape, Intro, Llm, Outro, Surface, Syscall, Testbed, Threat, Workload } from "./scenes/Scenes";
 import { C } from "./theme";
 
 /** Extra frames after each narration segment so scenes breathe. */
@@ -12,6 +12,7 @@ const SCENES: Record<string, React.FC> = {
   "02_threat": Threat,
   "03_boundaries": Boundaries,
   "04_testbed": Testbed,
+  "04b_cost": Cost,
   "05_agent": AgentWork,
   "06_coldstart": ColdStart,
   "07_syscall": Syscall,

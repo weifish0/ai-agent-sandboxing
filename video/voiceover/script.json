@@ -16,6 +16,10 @@
   "text": "我們在 Google Cloud 開了兩台巢狀虛擬化的 VM，一台跑效能、一台跑安全，並把 runc、gVisor、三種 Kata，以及 Firecracker 全部裝好。同一個 uname 指令，三種沙箱看到三個不同的 kernel。"
  },
  {
+  "id": "04b_cost",
+  "text": "兩台 VM 都是一支 gcloud 腳本開機、一支腳本裝好，用完就關機。整個專案只花了新台幣一千八百九十一元，全部由 GCP 新帳號送的九千五百多元試用金買單，謝謝 Google 贊助我們的期末專案。"
+ },
+ {
   "id": "05_agent",
   "text": "工作負載也是 AI 產生的：Gemini 4 Hydrogen 寫了二十支會自我驗證的程式，涵蓋 subprocess、sqlite、socket 這些 agent 常做的事，再丟進每一個沙箱執行。"
  },

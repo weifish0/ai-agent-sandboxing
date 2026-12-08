@@ -4,7 +4,7 @@
   "sampleRate": 24000,
   "fps": 30.0,
   "complete": true,
-  "totalDurationSec": 201.86,
+  "totalDurationSec": 216.2,
   "segments": [
     {
       "id": "01_intro",
@@ -43,12 +43,21 @@
       "durationInFrames": 439
     },
     {
+      "id": "04b_cost",
+      "file": "04b_cost.mp3",
+      "text": "兩台 VM 都是一支 gcloud 腳本開機、一支腳本裝好，用完就關機。整個專案只花了新台幣一千八百九十一元，全部由 GCP 新帳號送的九千五百多元試用金買單，謝謝 Google 贊助我們的期末專案。",
+      "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告；講到感謝 Google 時帶一點笑意",
+      "durationSec": 14.34,
+      "startSec": 53.94,
+      "durationInFrames": 431
+    },
+    {
       "id": "05_agent",
       "file": "05_agent.mp3",
       "text": "工作負載也是 AI 產生的：Gemini 4 Hydrogen 寫了二十支會自我驗證的程式，涵蓋 subprocess、sqlite、socket 這些 agent 常做的事，再丟進每一個沙箱執行。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 12.7,
-      "startSec": 53.94,
+      "startSec": 68.28,
       "durationInFrames": 381
     },
     {
@@ -57,7 +66,7 @@
       "text": "啟動時間：gVisor 不用開機，206 毫秒，跟 runc 差不多；Kata 要開 VM，約 2.7 秒。但 Firecracker 開機到 user space 只要 366 毫秒，Kata 的慢來自編排層。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 13.74,
-      "startSec": 66.64,
+      "startSec": 80.98,
       "durationInFrames": 413
     },
     {
@@ -66,7 +75,7 @@
       "text": "系統呼叫：gVisor 每次都要經過 Sentry，getpid 從 108 奈秒變成 3515 奈秒；microVM 的 syscall 留在 guest 裡幾乎免費，但 Kata 經 virtio-fs 開一個檔案要 127 微秒。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 15.34,
-      "startSec": 80.38,
+      "startSec": 94.72,
       "durationInFrames": 461
     },
     {
@@ -75,7 +84,7 @@
       "text": "真實負載下，二十支程式在所有沙箱全部通過。幾何平均 gVisor 慢 1.31 倍、Kata 2.07 倍，Firecracker 對暖 runc 為 1.11 倍、冷對冷僅 1.04 倍。Kata 的小檔成本來自 virtio-fs，換成 virtio-blk 就回到 runc 水準。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 19.39,
-      "startSec": 95.72,
+      "startSec": 110.06,
       "durationInFrames": 582
     },
     {
@@ -84,7 +93,7 @@
       "text": "安全性：我們用 bpftrace 統計穩態執行時打到 host kernel 的系統呼叫種類。排除 exec helper 後 runc 85 種直接來自不可信程式；gVisor 降到 53 種、Kata 43 到 54 種、Firecracker 40 種，而且全由受控的 Sentry 或 VMM 呼叫。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 18.77,
-      "startSec": 115.11,
+      "startSec": 129.45,
       "durationInFrames": 564
     },
     {
@@ -93,7 +102,7 @@
       "text": "逃逸實驗在拋棄式 VM 上進行。runc 加 privileged 或掛 docker socket 全數逃出；就算加上 cap-drop、no-new-privileges 與擋掉 mount 的 seccomp，仍能靠 debugfs 讀硬碟與 docker socket 逃出；只有 userns-remap 擋住兩者。換成 gVisor 預設擋下兩者，但若開 host-uds=open 就會逃出；Kata 則直接拒絕啟動。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 26.58,
-      "startSec": 133.88,
+      "startSec": 148.22,
       "durationInFrames": 798
     },
     {
@@ -102,7 +111,7 @@
       "text": "我們讓 LLM 實測沙箱：Gemini 拒絕紅隊指令，我們不繞過過濾，改測沙箱辨識，35 份報告全數答對。接著用同一段 prompt 在斷網實驗室測兩支開源未審查模型：它們在 runc 錯誤設定甚至 tight seccomp 下都自主逃出，但在預設 gVisor、Kata 與 userns 全數被擋住。安全過濾不是隔離邊界。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 26.4,
-      "startSec": 160.46,
+      "startSec": 174.8,
       "durationInFrames": 792
     },
     {
@@ -111,7 +120,7 @@
       "text": "結論：短命、高併發的程式執行選 gVisor；需要硬體邊界的長時間 coding agent 選 Firecracker 這類 microVM；而且永遠不要 privileged、不要掛 docker socket。程式與數據都在我們的 GitHub，謝謝大家。",
       "style": "自然、清楚、有自信的技術簡報口吻，語速中等偏快，像研究生在課堂上報告",
       "durationSec": 15.0,
-      "startSec": 186.86,
+      "startSec": 201.2,
       "durationInFrames": 450
     }
   ]

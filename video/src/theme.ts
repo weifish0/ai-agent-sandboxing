@@ -1,26 +1,36 @@
 import { loadFont as loadInter } from "@remotion/google-fonts/Inter";
 import { loadFont as loadMono } from "@remotion/google-fonts/JetBrainsMono";
+import { loadFont as loadSerif } from "@remotion/google-fonts/NotoSerif";
 
-const inter = loadInter("normal", { weights: ["400", "600", "800"], subsets: ["latin"] });
+const inter = loadInter("normal", { weights: ["400", "600", "700"], subsets: ["latin"] });
 const mono = loadMono("normal", { weights: ["400", "600"], subsets: ["latin"] });
-// CJK glyphs: the macOS system font (render host). Google-hosted Noto Sans TC needs ~300 requests.
+const serif = loadSerif("normal", { weights: ["400", "700"], subsets: ["latin"] });
+// CJK glyphs: the macOS system fonts (render host). Google-hosted Noto CJK needs ~300 requests.
 const CJK = `"PingFang TC", "Noto Sans TC", "Microsoft JhengHei"`;
+const CJK_SERIF = `"Songti TC", "Noto Serif TC", "PMingLiU"`;
 
 export const FONT = `${inter.fontFamily}, ${CJK}, sans-serif`;
 export const MONO = `${mono.fontFamily}, ${CJK}, monospace`;
+/** Headlines and big numbers, matching the slide deck (slides/deck.css). */
+export const SERIF = `${serif.fontFamily}, ${CJK_SERIF}, serif`;
 
+/** Same tokens as slides/deck.css: warm paper, ink text, one accent, runtime family colours. */
 export const C = {
-  bg: "#0b1020",
-  card: "#151d3b",
-  line: "#26305a",
-  text: "#e8ecf8",
-  muted: "#9aa5c8",
-  container: "#f5a524",
-  gvisor: "#2dd4bf",
-  microvm: "#a78bfa",
-  native: "#94a3b8",
-  danger: "#f87171",
-  ok: "#4ade80",
+  bg: "#fbfaf6",
+  paper2: "#f3f1ea",
+  card: "#ffffff",
+  line: "#d8d4c8",
+  text: "#1d1e22",
+  ink2: "#3a3c43",
+  muted: "#6b6e76",
+  accent: "#1f3a5f",
+  container: "#c2410c",
+  gvisor: "#0f766e",
+  microvm: "#6d28d9",
+  native: "#9ca3af",
+  danger: "#b42318",
+  ok: "#1f7a3f",
+  term: "#16181d",
 };
 
 export const FAMILY: Record<string, keyof typeof C> = {

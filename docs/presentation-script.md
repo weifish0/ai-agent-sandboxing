@@ -118,17 +118,17 @@
 
 ### Slide 8 · 07 Network & Density（`5:10–5:35`）
 
-> 網路吞吐：`runc` **45 Gbit/s**、Firecracker **19.4**、gVisor **13.6**，Kata 經 tc 轉接只有 **2 到 6 Gbit/s**；且 HTTP **p99 尾延遲** Kata 拉長到 **13–14 ms**，其他都在 **1.5 ms** 內。
+> 網路吞吐：`runc` **46 Gbit/s**、Firecracker **24.9**、gVisor **14.4**，Kata 經 tc 轉接只有 **2.1 到 8.4 Gbit/s**；HTTP **p99 尾延遲**方面，Kata 容器啟動前約 40–50 秒拉長到 **10–16 ms**、穩態降至約 **1 ms**，Firecracker 則呈雙峰（11/20 輪為 **12–16 ms**，集中於後段）。
 >
-> 記憶體密度以 10 個 idle 沙箱換算：`runc` **12 MiB**、gVisor **19 MiB**、Firecracker **78 MiB**、Kata **179–202 MiB**。
+> 記憶體密度以 10 個 idle 沙箱換算：`runc` **9 MiB**、gVisor **18–19 MiB**、Firecracker **76 MiB**、Kata **179–203 MiB**。
 
 `[換頁 → Slide 9]`
 
 ### Slide 9 · 08 Real agent workload（`5:35–6:00`）
 
-> 真實負載由 `gemini-4-hydrogen` 寫 **20 支**涵蓋 subprocess、sqlite、socket 等程式，各跑兩次，**40/40 全部通過**。
+> 真實負載由 `gemini-4-hydrogen` 寫 **20 支**涵蓋 subprocess、sqlite、socket 等程式，各跑十輪，每種 runtime **200/200 全部通過**。
 >
-> 幾何平均 slowdown：**Firecracker 1.00×** 打平 `runc`，**gVisor 1.30×**，**Kata 2.0–2.7×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **5.5×**），Kata 怕小檔（`small_files` **10.0×**），純運算則全數接近 1.0×。
+> 幾何平均 slowdown：**Firecracker** 冷對冷 `runc` 為 **1.04×**（對暖重用 `runc` 為 **1.11×**），**gVisor 1.31×**，**Kata 2.0–2.6×**。痛點分明：gVisor 怕開行程（`subprocess_pipeline` **6.3×**），Kata 怕小檔（`small_files` **10.2×**），純運算則全數接近 1.0×。
 >
 > Kata 的 `/tmp` 換成 `virtio-blk` 後，`small_files` 從 **9.9×** 降到 **0.9×**，整體從 **2.1×** 降到 **1.6×**；剩下的差距約四分之三來自 rootfs 仍走 `virtio-fs`，包括約 **7×** 的 `subprocess_pipeline`；其餘約五分之一是跨 vCPU 喚醒（Log 14、16，tmpfs 版）。
 >
@@ -181,7 +181,7 @@
 
 ### Slide 13 · 12 Literature vs. our measurements（`8:30–8:50`）
 
-> 對照文獻：Directfs 確實大幅改善小檔（`small_files` 僅慢 **1.4×**），但我們從實機 kernel BPF 發現它也讓 gVisor Sentry 的靜態 seccomp 白名單從舊文件宣稱的 ~53 擴大到 **90（systrap）／88（KVM）**（穩態動態仍只用到 ~53）；此外相較文獻聚焦 MicroVM 開機成本，**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
+> 對照文獻：Directfs 確實大幅改善小檔（`small_files` 僅慢 **1.5×**），但我們從實機 kernel BPF 發現它也讓 gVisor Sentry 的靜態 seccomp 白名單從舊文件宣稱的 ~53 擴大到 **90（systrap）／88（KVM）**（穩態動態仍只用到 ~53）；此外相較文獻聚焦 MicroVM 開機成本，**檔案共享方式也是主要代價**——Kata 建小檔慢 **10×**，Firecracker（`virtio-blk`）僅 **1.9×**。
 
 `[換頁 → Slide 14]`
 
@@ -202,7 +202,7 @@
 
 ### Slide 16 · 15 Limitations & Conclusion（`9:35–10:00`）
 
-> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **40/40 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與安全過濾，皆列於未來工作；snapshot restore 補測為 149 ms，細節見 Q&A。完整程式碼與數據都在 GitHub，謝謝大家！
+> 總結三點：gVisor 付 syscall 攔截稅、Kata 付開機與 `virtio-fs` 稅、Firecracker 配 `virtio-blk` 執行期近乎 runc；真實負載 **200/200 全數通過**；強隔離能讓設定錯誤失效。限制包含 nested virt 與安全過濾，皆列於未來工作；snapshot restore 補測為 149 ms，細節見 Q&A。完整程式碼與數據都在 GitHub，謝謝大家！
 
 ---
 
@@ -210,14 +210,14 @@
 
 ### Workstream A · 柯俊安（效能與 MicroVM）
 - **Q：為什麼 Kata 慢這麼多？你們怎麼確定是 `virtio-fs` 而不是 VM 本身？**
-  - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載 `1.00×`（Log 13 重跑一輪為 `1.12×`，仍在 ±20% 內）；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。我們也做了單變因驗證（Log 13）：VMM、guest kernel、kata-agent 都不變，只把 `/work`、`/tmp` 換成 `virtio-blk` ext4（Kata direct volume），建小檔就從 `360 µs` 降到 `21 µs`、`small_files` 從 `9.9×` 降到 `0.88×`；換成 guest tmpfs 則是 `15 µs`、`0.75×`。只把 `virtio-fs` cache 改成 `always` 沒有幫助；DAX 在 Kata 4.4 runtime-rs 不會真的開啟（guest 回報 `No cache capability`）。
+  - 同樣是 MicroVM，Firecracker 用 `virtio-blk` + guest ext4，建小檔只要 `68 µs`、agent 負載冷對冷為 `1.04×`（Log 17 n=10 對暖重用 `runc` 為 `1.11×`，Log 13 n=5 的 `1.12×` 也是同一冷暖差異）；而 Kata 經 `virtio-fs` 建小檔要 `357–1,574 µs`、`open/close` 在外部 `virtiofsd` 高達 `127 µs`（內建的 Dragonball 降到 `1.0 µs`）。我們也做了單變因驗證（Log 13）：VMM、guest kernel、kata-agent 都不變，只把 `/work`、`/tmp` 換成 `virtio-blk` ext4（Kata direct volume），建小檔就從 `360 µs` 降到 `21 µs`、`small_files` 從 `9.9×` 降到 `0.88×`；換成 guest tmpfs 則是 `15 µs`、`0.75×`。只把 `virtio-fs` cache 改成 `always` 沒有幫助；DAX 在 Kata 4.4 runtime-rs 不會真的開啟（guest 回報 `No cache capability`）。
 - **Q：換掉儲存之後 Kata 還慢多少？是 VM 本身嗎？**
   - agent 負載從 `2.12×` 降到 `1.61×`（virtio-blk）／`1.38×`（tmpfs）。和同樣儲存的 runc 相比還差約 `1.6×`。最突出的是 `subprocess_pipeline`（約 `7×`），但不開行程的任務（如 `threads_queue`、`gzip_tar`、`env_and_proc`）也多在 `2×` 上下；每支程式的計時都包含啟動 `python3`，而 Kata 的 rootfs 仍走 virtio-fs。另外 virtio-blk 不是對所有 I/O 都免費：`file_append_fsync` 反而從 `0.44 s` 變成 `0.74 s`（runc 同條件的 `2.20×`），因為每次 fsync 都要經 virtio-blk 寫到 host 上的 loop 映像。剩下的差距我們在 Log 14、16 拆開了（tmpfs 版）：同一個沙箱裡，把 `python3`、函式庫和 shell 工具複製到 guest tmpfs 再跑，Kata 的行程啟動就和 runc 一樣快（在 rootfs 上 `python3` 啟動多 `17.7 ms`、import 12 個模組多 `104 ms`，換到 tmpfs 後只差約 `1 ms`）。Log 14 不用 chroot 搬，漏了 rootfs 上的 `/bin/sh`（`shell=True` 固定執行它）、工具的 ELF interpreter 和 `/etc`，所以只得到下限。Log 16 改用 chroot 進一份完整的 tmpfs 副本，連這些都搬走：19 個任務（排除要讀 `/proc` 的 `env_and_proc`）從 `1.52×` 降到 `1.10×`，以對數計約四分之三來自 rootfs。`subprocess_pipeline` 從 `6.94×` 降到 `1.48×`；`gzip_tar` 從 `2.17×` 降到 `0.98×`，原本無法解釋的部分其實是查 `/etc/passwd`、`/etc/group`。剩下的是跨 vCPU 喚醒：pipe 來回跨 vCPU 每次多 `25.7 µs`（同一顆 vCPU 上沒有額外成本），而把整個任務綁在一顆 CPU 上之後，Kata 降到 `1.02×`，約占差距的五分之一，幾乎都在 thread／IPC 類任務（`threads_queue` 從 `2.21×` 降到 `1.00×`）。綁 CPU 只是診斷手段，不是解法：`socket_echo` 和 `subprocess_pipeline` 綁了之後兩邊都變慢，比值下降有一部分只是分母變大；排除 `subprocess_pipeline` 重算，比例仍是約四分之三和五分之一。page fault 不是原因（`mmap_touch` 在 Kata 反而比較快）。實務上把工作目錄移出 virtio-fs，再把 `virtio_fs_cache` 設成 `always`，就能降到 `1.35×`。
 - **Q：Kata guest 看到 3 顆 vCPU，其他只有 2 顆，比較公平嗎？**
   - 第 3 顆來自 `overhead_vcpus = 0.2` 進位。我們設成 `0` 讓 guest 只看到 2 顆重測：單一沙箱的建小檔、agent、冷啟動、記憶體都沒有差異；但同時啟動 10 個沙箱快了約 10%（`6.43` → `5.76 s`，n=2），符合 10 台 VM 要的 vCPU 從 30 顆降到 20 顆、而 host 只有 8 vCPU 的超賣程度。
 - **Q：Nested virtualization 對 MicroVM 數據影響有多大？**
   - Nested virt 會放大 VM-exit 與開機成本（例如 Firecracker 論文在裸機精簡 kernel 是 `<125 ms`，我們在 GCE 巢狀虛擬化與 CI 6.1 kernel 是 `366 ms`；gVisor KVM 的 page fault 也因此飆升到 `4,727 µs/MiB`）。但這對 MicroVM 是保守估計——在裸機上 MicroVM 只會更快。
-- **Q：為什麼 Firecracker 記憶體是 `78 MiB`，而不是 NSDI ’20 說的 `<5 MiB`？**
+- **Q：為什麼 Firecracker 記憶體是 `76 MiB`，而不是 NSDI ’20 說的 `<5 MiB`？**
   - 論文 `<5 MiB` 是極精簡 guest 的 VMM 靜態 overhead；我們量的是啟動完整 Ubuntu + Python 沙箱後 host `MemAvailable` 的實降量，包含了 guest kernel 與開機觸碰到的記憶體頁。
 - **Q：為什麼 gVisor 的 sequential write（`3,346 MiB/s`）比 `runc`（`278 MiB/s`）快這麼多？**
   - gVisor 預設 `--overlay2=root:self`：寫入落在 overlay 上層，由 host 上的一個檔案支撐，不走 `runc` 測到的磁碟路徑。我們實測（Log 13）：`root:self` 是 `3,618 MiB/s`，`root:memory` 是 `6,024`，`none`（直接經 gofer 寫 rootfs）是 `273`，和 `runc` 的 `277` 相同。

@@ -128,6 +128,7 @@ pre.code b { color: #f2b37a; font-weight: 600; }
 .chart .csub { font-size: 18px; fill: var(--muted); }
 .caps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 56px; }
 .caps p { margin: 0; font-size: 24px; line-height: 1.5; color: var(--ink-2); border-top: 1px solid var(--rule); padding-top: 16px; }
+.caps strong { display: block; font-size: 30px; color: var(--ink); margin-bottom: 6px; }
 
 /* side takeaways next to a chart */
 .take { list-style: none; padding: 0; margin: 0; }

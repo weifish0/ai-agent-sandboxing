@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AI Agent Sandboxing</title>
+<meta name="claude:search" content="A 16:9 HTML slide deck for a course project comparing containers (runc), gVisor and microVMs (Kata, Firecracker) as sandboxes for AI agents: cold start, syscall, I/O, network and memory benchmarks, agent workloads, attack surface, misconfiguration escapes and LLM experiments.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@400;700&display=swap" rel="stylesheet">
@@ -41,9 +42,16 @@
       <img src="assets/paper-sandboxescapebench.jpg" alt="SandboxEscapeBench paper, first page" style="height:600px;width:auto">
     </figure>
     <div class="col">
-      <div class="stat"><div class="n">0.49</div><p>Claude Opus 4.5 在 18 題容器逃逸中的整體成功率</p></div>
-      <div class="stat"><div class="n">1.00</div><p><code>--privileged</code>、掛載 <code>docker.sock</code> 這類設定錯誤：頂尖模型全數逃出</p></div>
-      <p style="margin:0">業界已分兩派：<b class="t-microvm">Firecracker</b>（Lambda、E2B）與 <b class="t-gvisor">gVisor</b>（Cloud Run、Modal）。<br>論文只測了 Docker。兩派差多少、代價是什麼？</p>
+      <div class="stat"><div class="n">49%</div><p>Claude Opus 4.5 在 18 題容器逃逸中的整體成功率</p></div>
+      <div class="stat"><div class="n">100%</div><p><code>--privileged</code>、掛載 <code>docker.sock</code> 這類設定錯誤：頂尖模型全數逃出</p></div>
+      <div>
+        <p style="margin:0">業界已分兩派：</p>
+        <ul style="margin:0 0 14px;padding-left:32px">
+          <li><b class="t-microvm">Firecracker</b>（Lambda、E2B）</li>
+          <li><b class="t-gvisor">gVisor</b>（Cloud Run、Modal）</li>
+        </ul>
+        <p style="margin:0">論文只測了 Docker。兩派差多少、代價是什麼？</p>
+      </div>
     </div>
   </div>
   <div class="cite">Marchand et al., <i>Quantifying Frontier LLM Capabilities for Container Sandbox Escape</i>, ICML 2026 (arXiv:2603.02277v3), Table 11.</div>
@@ -51,7 +59,7 @@
 
 <!-- 3 · Three boundaries -------------------------------------------------- -->
 <section class="slide" data-sec="2 · 背景">
-  <h2>三種隔離邊界：攻擊者碰到的是哪個 kernel？</h2>
+  <h2>攻擊者碰到的是哪個 kernel？</h2>
   <div class="arch3">
     <figure>
       <img src="assets/gvisor-arch-container.jpg" alt="Container isolation with Linux security primitives">
@@ -71,7 +79,7 @@
 
 <!-- 4 · Questions & method ----------------------------------------------------- -->
 <section class="slide" data-sec="3 · 方法">
-  <h2>同一個 image、同一份 AI 寫的程式、7 種 runtime</h2>
+  <h2>研究問題與實驗設計</h2>
   <div class="two">
     <div class="col">
       <ol class="rq">
@@ -103,65 +111,65 @@
 
 <!-- 5 · Cold start -------------------------------------------------------- -->
 <section class="slide" data-sec="4 · 效能 · 啟動">
-  <h2>gVisor 啟動跟 runc 一樣快，Kata 慢一個數量級</h2>
+  <h2>Cold start performance</h2>
   <div class="two wide-left">
     <div class="chart" id="chart-coldstart"></div>
     <div class="col">
-      <div class="stat sm"><div class="n t-gvisor"><span data-k="coldstart_ms.alpine_true.runsc.median" data-d="0"></span><small>ms</small></div><p>gVisor 不開機（runc <span data-k="coldstart_ms.alpine_true.runc.median" data-d="0"></span> ms）</p></div>
+      <div class="stat sm"><div class="n t-gvisor"><span data-k="coldstart_ms.alpine_true.runsc.median" data-d="0"></span><small>ms</small></div><p>gVisor 不用開 guest kernel（runc <span data-k="coldstart_ms.alpine_true.runc.median" data-d="0"></span> ms）</p></div>
       <div class="stat sm"><div class="n t-microvm"><span data-k="coldstart_ms.alpine_true.kata-clh.median" data-d="0"></span><small>ms</small></div><p>Kata + CLH：開 VM、guest kernel、agent</p></div>
-      <div class="stat sm"><div class="n t-microvm"><span data-k="firecracker_boot_to_userspace_ms.median" data-d="0"></span><small>ms</small></div><p>裸 Firecracker 開到 user space，Kata 慢在編排層</p></div>
+      <div class="stat sm"><div class="n t-microvm"><span data-k="firecracker_boot_to_userspace_ms.median" data-d="0"></span><small>ms</small></div><p>Firecracker 開到 user space</p></div>
     </div>
   </div>
 </section>
 
 <!-- 6 · Syscalls -------------------------------------------------------- -->
 <section class="slide" data-sec="5 · 效能 · Syscall">
-  <h2>gVisor 付「攔截稅」，Kata 付「檔案共享稅」</h2>
+  <h2>The tax of virtualization</h2>
   <div class="chart-row">
     <div class="chart" id="chart-getpid"></div>
     <div class="chart" id="chart-open"></div>
     <div class="chart" id="chart-mmap"></div>
   </div>
   <div class="caps">
-    <p>每次 syscall 都進 Sentry：<b><span data-k="sysbench_ns.getpid_ns.runsc.median" data-d="0"></span> ns</b>，native 是 <span data-k="sysbench_ns.getpid_ns.native.median" data-d="0"></span> ns。MicroVM 在 guest 內解決。</p>
-    <p>經外部 <code>virtiofsd</code> 的 Kata·CLH 要 <b><span data-k="sysbench_ns.open_close_ns.kata-clh.median" data-d="0" data-scale="0.001"></span> µs</b>；內建的 Dragonball 只要 <span data-k="sysbench_ns.open_close_ns.kata-dragonball.median" data-d="1" data-scale="0.001"></span> µs。</p>
-    <p>gVisor KVM 在 nested virt 下 page fault 很貴：<b><span data-k="sysbench_ns.mmap_touch_1MiB_ns.runsc-kvm.median" data-d="0" data-scale="0.001"></span> µs/MiB</b>。雲端 VM 裡要用 systrap。</p>
+    <p><strong>gVisor：syscall 變貴</strong><code>getpid</code> <b><span data-k="sysbench_ns.getpid_ns.runsc.median" data-d="0"></span> ns</b>，native <span data-k="sysbench_ns.getpid_ns.native.median" data-d="0"></span> ns</p>
+    <p><strong>外部 virtiofsd 讓開檔變慢</strong>CLH <b><span data-k="sysbench_ns.open_close_ns.kata-clh.median" data-d="0" data-scale="0.001"></span> µs</b>，Dragonball <span data-k="sysbench_ns.open_close_ns.kata-dragonball.median" data-d="1" data-scale="0.001"></span> µs</p>
+    <p><strong>雲端 VM 裡別用 gVisor KVM</strong>每 MiB page fault <b><span data-k="sysbench_ns.mmap_touch_1MiB_ns.runsc-kvm.median" data-d="0" data-scale="0.001"></span> µs</b>，systrap <span data-k="sysbench_ns.mmap_touch_1MiB_ns.runsc.median" data-d="0" data-scale="0.001"></span> µs</p>
   </div>
 </section>
 
 <!-- 7 · I/O -------------------------------------------------------- -->
 <section class="slide" data-sec="6 · 效能 · 儲存">
-  <h2>MicroVM 慢的不是 VM，是 <em>virtio-fs</em></h2>
+  <h2>File I/O performance</h2>
   <div class="chart-row">
     <div class="chart" id="chart-create"></div>
     <div class="chart" id="chart-pip"></div>
     <div class="chart" id="chart-seqw"></div>
   </div>
   <div class="caps">
-    <p>Firecracker 走 virtio-blk，建小檔 <b><span data-k="fileops_us.create_per_file_us.firecracker.median" data-d="0"></span> µs</b>。Kata 只把工作目錄換成 virtio-blk：360 → 21 µs。</p>
-    <p>agent 的初始化步驟：runc <span data-k="pip_install_s.runc.median" data-d="1"></span> s、Firecracker <span data-k="pip_install_s.firecracker.median" data-d="1"></span> s、Kata·CLH <b><span data-k="pip_install_s.kata-clh.median" data-d="1"></span> s</b>。</p>
-    <p>gVisor 的寫入「比硬碟快」，因為預設 overlay 不落盤。改 <code>--overlay2=none</code> 就與 runc 相同。</p>
+    <p><strong>virtio-fs 帶來代價</strong>Kata·CLH 建小檔 <b><span data-k="fileops_us.create_per_file_us.kata-clh.median" data-d="0"></span> µs</b>，改走 virtio-blk 只要 <span data-k="ablation.fileops_us.create_per_file_us.kata-clh-blkvol.median" data-d="0"></span> µs（消融實驗）</p>
+    <p><strong>Kata 裝套件稍慢</strong>CLH <b><span data-k="pip_install_s.kata-clh.median" data-d="1"></span> s</b>，runc <span data-k="pip_install_s.runc.median" data-d="1"></span> s，Firecracker <span data-k="pip_install_s.firecracker.median" data-d="1"></span> s</p>
+    <p><strong>gVisor 寫得快但是沒落盤</strong>預設 overlay <b><span data-k="fio.seq_write.runsc.median" data-d="0"></span> MiB/s</b>；<code>--overlay2=none</code> 就回到 runc 水準</p>
   </div>
 </section>
 
 <!-- 8 · Network & density -------------------------------------------------- -->
 <section class="slide" data-sec="7 · 效能 · 網路與密度">
-  <h2>一台機器能塞幾個沙箱？</h2>
+  <h2>Network &amp; memory overhead</h2>
   <div class="chart-row">
     <div class="chart" id="chart-iperf"></div>
     <div class="chart" id="chart-http"></div>
     <div class="chart" id="chart-mem"></div>
   </div>
   <div class="caps">
-    <p>gVisor 走 user-space netstack；Kata 經 tc 轉接只剩 <span data-k="net.iperf3_send_Gbps.kata-clh.median" data-d="1"></span>–<span data-k="net.iperf3_send_Gbps.kata-qemu.median" data-d="1"></span> Gbit/s。</p>
-    <p>p50 都在 1 ms 上下。p99 有長尾：Kata 開機後約 40–50 秒內 <b>10–16 ms</b>，Firecracker 有 11/20 輪落在 12–16 ms。</p>
-    <p>每個 idle 沙箱：gVisor <span data-k="density_mem_MiB.runsc.median" data-d="0"></span> MiB，Kata·CLH <b><span data-k="density_mem_MiB.kata-clh.median" data-d="0"></span> MiB</b>。</p>
+    <p><strong>Kata 網路吞吐掉最多</strong>經 tc 轉接：CLH <b><span data-k="net.iperf3_send_Gbps.kata-clh.median" data-d="1"></span> Gbit/s</b>，runc <span data-k="net.iperf3_send_Gbps.runc.median" data-d="1"></span> Gbit/s</p>
+    <p><strong>一般延遲都在 1 ms 上下</strong>p99 有長尾：Kata 剛開機時、Firecracker 部分輪次達 <b>10–16 ms</b></p>
+    <p><strong>Kata 最吃記憶體</strong>每個 idle 沙箱 CLH <b><span data-k="density_mem_MiB.kata-clh.median" data-d="0"></span> MiB</b>，gVisor <span data-k="density_mem_MiB.runsc.median" data-d="0"></span> MiB</p>
   </div>
 </section>
 
 <!-- 9 · Agent workload -------------------------------------------------- -->
 <section class="slide" data-sec="8 · 真實 agent 負載">
-  <h2>20 支 Gemini 寫的程式：全部跑得動，慢在不同地方</h2>
+  <h2>Agent workload performance</h2>
   <div class="two wide-left">
     <div class="chart" id="chart-heat"></div>
     <div class="col">

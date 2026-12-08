@@ -188,7 +188,7 @@
   </div>
   <div class="insights row">
     <p><b>吞吐</b>：runc 走 host 網路堆疊 <span data-k="net.iperf3_send_Gbps.runc.median" data-d="0"></span> Gbit/s；gVisor 的 user-space netstack <span data-k="net.iperf3_send_Gbps.runsc.median" data-d="1"></span>；Firecracker virtio-net <span data-k="net.iperf3_send_Gbps.firecracker.median" data-d="1"></span>；Kata 經 tc 轉接只有 <span data-k="net.iperf3_send_Gbps.kata-clh.median" data-d="1"></span>–<span data-k="net.iperf3_send_Gbps.kata-qemu.median" data-d="1"></span>。</p>
-    <p><b>延遲</b>：agent 呼叫工具 / API 是小請求。p50 都在 1 ms 上下，但 Kata 的 <b>p99 拉長到 ~<span data-k="net.http_p99_ms.kata-clh.median" data-d="0"></span> ms</b>（其他 &lt; 1.5 ms）。</p>
+    <p><b>延遲</b>：agent 呼叫工具 / API 是小請求。p50 都在 1 ms 上下；Kata 容器啟動初期（約前 40–50 秒）<b>p99 為 10–16 ms</b>，穩態降至 ≈ 1 ms；Firecracker 呈雙峰（11/20 輪為 12–16 ms，集中於後段）。</p>
     <p><b>記憶體</b>：10 個 idle 沙箱同時啟動後 host <code>MemAvailable</code> 下降 / 10 —— runc <span data-k="density_mem_MiB.runc.median" data-d="0"></span>、gVisor <span data-k="density_mem_MiB.runsc.median" data-d="0"></span>、Firecracker <span data-k="density_mem_MiB.firecracker.median" data-d="0"></span>、Kata·CLH <span data-k="density_mem_MiB.kata-clh.median" data-d="0"></span> MiB。</p>
   </div>
 </section>
@@ -203,7 +203,7 @@
       <p>由 <code>gemini-4-hydrogen</code>（thinking: high）產生、自帶驗證、印出 PASS 的程式；涵蓋 subprocess、sqlite、socket、multiprocessing、mmap…</p>
       <ul>
         <li>相容性：<span id="agent-pass"></span></li>
-        <li>幾何平均 slowdown（vs runc）：<span id="agent-slow"></span></li>
+        <li>幾何平均 slowdown（vs runc）：<span id="agent-slow"></span>（Firecracker 每輪冷開機；冷對冷為 1.04×）</li>
         <li>gVisor 最痛的是<b>開行程</b>（<code>subprocess_pipeline</code> <span id="slow-gv-sub"></span>）；Kata 最痛的是<b>小檔案</b>（<code>small_files</code> <span id="slow-kata-small"></span>）</li>
         <li>純運算（<code>matrix_pure</code>、<code>text_index</code>）在所有沙箱都 ≈ 1.0×</li>
       </ul>
@@ -344,9 +344,9 @@
     </div>
   </div>
   <div class="kpis">
-    <div><b>40/40</b><span>每個 runtime 的 agent 程式全數 PASS</span></div>
+    <div><b>200/200</b><span>每個 runtime 的 agent 程式全數 PASS（10 輪 × 20 題）</span></div>
     <div><b class="t-gvisor"><span data-k="host_syscalls.runsc.distinct_host_syscalls" data-d="0"></span></b><span>gVisor 實際碰到的 host syscall 種類</span></div>
-    <div><b class="t-microvm"><span data-k="agent.firecracker.geomean_slowdown_vs_runc" data-d="2"></span>×</b><span>Firecracker 跑 agent 負載 vs runc</span></div>
+    <div><b class="t-microvm"><span data-k="agent.firecracker.geomean_slowdown_vs_runc" data-d="2"></span>×</b><span>Firecracker 跑 agent vs 暖 runc（冷對冷 1.04×）</span></div>
     <div><b><span class="t-container">2/2</span> → 0/2</b><span>錯誤設定逃逸：runc → gVisor / Kata</span></div>
   </div>
   <div class="thanks">Thank you · github.com/weifish0/ai-agent-sandboxing</div>

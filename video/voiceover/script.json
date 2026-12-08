@@ -29,7 +29,7 @@
  },
  {
   "id": "08_workload",
-  "text": "真實負載下，二十支程式在所有沙箱全部通過。幾何平均 gVisor 慢 1.30 倍、Kata 2.09 倍，Firecracker 則是 1.00 倍。Kata 的小檔成本來自 virtio-fs，換成 virtio-blk 就回到 runc 水準。"
+  "text": "真實負載下，二十支程式在所有沙箱全部通過。幾何平均 gVisor 慢 1.31 倍、Kata 2.07 倍，Firecracker 對暖 runc 為 1.11 倍、冷對冷僅 1.04 倍。Kata 的小檔成本來自 virtio-fs，換成 virtio-blk 就回到 runc 水準。"
  },
  {
   "id": "09_surface",

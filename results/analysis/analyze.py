@@ -8,6 +8,7 @@ slides never show a number that is not traceable to a raw record.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import math
 import pathlib
@@ -61,42 +62,61 @@ def geomean(xs):
 
 
 def main() -> None:
-    dirs = [pathlib.Path(a) for a in sys.argv[1:]]
+    ap = argparse.ArgumentParser(description="Aggregate raw JSONL results into results/summary.json and results/RESULTS.md.")
+    ap.add_argument("dirs", nargs="+", type=pathlib.Path, help="Input raw result directories")
+    ap.add_argument("--override", action="append", default=[], metavar="SUITES=DIR",
+                    help="Use DIR exclusively for comma-separated suite names (e.g. net,agent,density=results/raw/perf-reps20-...)")
+    args = ap.parse_args()
+    dirs: list[pathlib.Path] = args.dirs
+    overrides: dict[str, list[pathlib.Path]] = {}
+    for spec in args.override:
+        if "=" not in spec:
+            ap.error(f"--override must be SUITES=DIR, got: {spec}")
+        suites_str, dir_str = spec.split("=", 1)
+        d = pathlib.Path(dir_str)
+        for s in suites_str.split(","):
+            s = s.strip()
+            if s:
+                overrides.setdefault(s, []).append(d)
+
+    def load_suite(name: str) -> list[dict]:
+        return load(overrides.get(name, dirs), name)
+
     S: dict = {"labels": LABEL, "family": FAMILY, "order": ORDER}
     hosts = [json.loads((d / "host.json").read_text()) for d in dirs if (d / "host.json").exists()]
     S["host"] = hosts[0] if hosts else {}
 
-    cs = load(dirs, "coldstart")
+    cs = load_suite("coldstart")
     S["coldstart_ms"] = {p: by_rt(cs, lambda r: r["ms"], lambda r, p=p: r["probe"] == p and r.get("rc", 0) == 0)
                          for p in ("alpine_true", "python_print")}
     S["coldstart_failures"] = {rt: sum(1 for r in cs if r["runtime"] == rt and r.get("rc", 0) != 0)
                                for rt in ORDER if any(r["runtime"] == rt for r in cs)}
     S["firecracker_boot_to_userspace_ms"] = stats([r["ready_ms"] for r in cs if r["runtime"] == "firecracker"])
-    S["exec_ms"] = by_rt(load(dirs, "exec"), lambda r: r["ms"])
+    S["exec_ms"] = by_rt(load_suite("exec"), lambda r: r["ms"])
 
-    sb = load(dirs, "sysbench")
+    sb = load_suite("sysbench")
     metrics = [k for k in (sb[0] if sb else {}) if k.endswith("_ns")]
     S["sysbench_ns"] = {m: by_rt(sb, lambda r, m=m: r[m]) for m in metrics}
-    fo = load(dirs, "fileops")
+    fo = load_suite("fileops")
     S["fileops_us"] = {m: by_rt(fo, lambda r, m=m: r[m]) for m in
                        ("create_per_file_us", "stat_per_file_us", "read_per_file_us", "delete_per_file_us")}
-    fio = load(dirs, "fio")
+    fio = load_suite("fio")
     S["fio"] = {j: by_rt(fio, lambda r: r["bw_MiBps"] if j != "rand_read_4k" else r["iops"],
                          lambda r, j=j: r["job"] == j) for j in ("seq_write", "seq_read", "rand_read_4k")}
-    S["pip_install_s"] = by_rt(load(dirs, "pip"), lambda r: r["pip_install_s"])
-    net = load(dirs, "net")
+    S["pip_install_s"] = by_rt(load_suite("pip"), lambda r: r["pip_install_s"])
+    net = load_suite("net")
     S["net"] = {m: by_rt(net, lambda r: r["value"], lambda r, m=m: r["metric"] == m)
                 for m in ("iperf3_send_Gbps", "http_p50_ms", "http_p99_ms")}
-    dens = load(dirs, "density")
+    dens = load_suite("density")
     S["density_mem_MiB"] = by_rt(dens, lambda r: r["mem_per_sandbox_MiB"])
     S["density_launch10_s"] = by_rt(dens, lambda r: r["launch_all_s"])
 
     # Agent workload: per-task median wall time, slowdown vs runc, pass rate.
-    ag = load(dirs, "agent")
+    ag = load_suite("agent")
     per = defaultdict(lambda: defaultdict(list))
     ok = defaultdict(lambda: [0, 0])
     for r in ag:
-        if r.get("wall_s") is not None:
+        if r.get("ok") and r.get("wall_s") is not None:
             per[r["runtime"]][r["task"]].append(r["wall_s"])
         ok[r["runtime"]][0] += bool(r.get("ok"))
         ok[r["runtime"]][1] += 1
